@@ -1,14 +1,14 @@
 {
   "name": "Ledger",
   "short_name": "Ledger",
-  "description": "Expenses, income, investments, gold and net worth in one place.",
+  "description": "Expenses, trips, investments, gold and net worth in one place.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0c1122",
-  "theme_color": "#0c1122",
+  "background_color": "#F4F6FA",
+  "theme_color": "#F4F6FA",
   "categories": [
     "finance",
     "productivity"
