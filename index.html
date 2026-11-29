@@ -3042,7 +3042,14 @@ function monthSpark({ now, before, days, from, prevFrom, b }) {
     svg.appendChild(s('path', { d: path(now) + `L${(fx(now.length - 1) * W).toFixed(1)},${H}L0,${H}Z`, class: 'mc-area' }));
     const line = s('path', { d: path(now), class: 'mc-now draw' });
     svg.appendChild(line);
-    requestAnimationFrame(() => { try { const L = line.getTotalLength(); line.style.setProperty('--len', L); line.style.strokeDasharray = L; } catch { /* hidden */ } });
+    /* the line is stretched to the card, so measure it at its stretched size; once drawn, drop the dash so it can never be cut short */
+    requestAnimationFrame(() => { try {
+      const r = svg.getBoundingClientRect(), k = Math.max(r.width / W, r.height / H, 1);
+      const L = Math.ceil(line.getTotalLength() * k) + 4;
+      line.style.setProperty('--len', L); line.style.strokeDasharray = L;
+      line.addEventListener('animationend', () => { line.style.strokeDasharray = 'none'; }, { once: true });
+      setTimeout(() => { line.style.strokeDasharray = 'none'; }, 2500);
+    } catch { /* hidden */ } });
   }
   const guide = h('i', { class: 'mc-guide' });
   const dotNow = h('i', { class: 'mc-pt pop' }), dotBefore = h('i', { class: 'mc-pt ghost' });
