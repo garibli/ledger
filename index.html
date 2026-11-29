@@ -165,19 +165,19 @@
   --accent: #B45309; --accent-ink: #92400E; --accent-soft: #FCF0E1; --accent-deep: #6E2F07; --accent-glow: rgba(180,83,9,.28); --on-accent: #FFFFFF;
   --c1: #B45309; --card-1: #E0861E; --card-2: #B45309; --card-3: #6B2C06;
   --page: #F7F5F2; --surface: #FFFFFF; --surface-2: #FAF8F5; --surface-3: #F1EDE7; --line: #ECE6DD; --line-2: #DCD3C7;
-  --ink: #1F1712; --ink-2: #57493E; --muted: #7D6E61; --bar-muted: #E3D9CC; --grid: #F1ECE5; --axis: #DCD3C7;
+  --ink: #1F1712; --ink-2: #57493E; --muted: #7D6E61; --bar-muted: #E3D9CC; --grid: #F1ECE5; --axis: #DCD3C7; --glass: rgba(255,253,250,.93);
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"])[data-palette="autumn"] {
   --accent: #F5A04A; --accent-ink: #FFC98F; --accent-soft: rgba(245,160,74,.15); --accent-deep: #7A3B0C; --accent-glow: rgba(245,160,74,.32); --on-accent: #1C0E02;
   --c1: #F5A04A; --card-1: #C9701A; --card-2: #9A4508; --card-3: #4E2105;
   --page: #13100D; --surface: #1C1814; --surface-2: #211C17; --surface-3: #2A231D; --line: #332A23; --line-2: #45392F;
-  --ink: #F5EEE7; --ink-2: #CDBFB2; --muted: #9E8F82; --bar-muted: #3B3129; --grid: #251F1A; --axis: #45392F;
+  --ink: #F5EEE7; --ink-2: #CDBFB2; --muted: #9E8F82; --bar-muted: #3B3129; --grid: #251F1A; --axis: #45392F; --glass: rgba(28,24,20,.92);
 } }
 :root[data-theme="dark"][data-palette="autumn"] {
   --accent: #F5A04A; --accent-ink: #FFC98F; --accent-soft: rgba(245,160,74,.15); --accent-deep: #7A3B0C; --accent-glow: rgba(245,160,74,.32); --on-accent: #1C0E02;
   --c1: #F5A04A; --card-1: #C9701A; --card-2: #9A4508; --card-3: #4E2105;
   --page: #13100D; --surface: #1C1814; --surface-2: #211C17; --surface-3: #2A231D; --line: #332A23; --line-2: #45392F;
-  --ink: #F5EEE7; --ink-2: #CDBFB2; --muted: #9E8F82; --bar-muted: #3B3129; --grid: #251F1A; --axis: #45392F;
+  --ink: #F5EEE7; --ink-2: #CDBFB2; --muted: #9E8F82; --bar-muted: #3B3129; --grid: #251F1A; --axis: #45392F; --glass: rgba(28,24,20,.92);
 }
 :root[data-palette="graphite"] {
   --accent: #18202E; --accent-ink: #18202E; --accent-soft: #ECEEF2; --accent-deep: #0B0F17; --accent-glow: rgba(24,32,46,.25); --on-accent: #FFFFFF;
@@ -1062,11 +1062,27 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 .mc-chip { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 999px; background: rgba(255,255,255,.14); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .mc-chip.up { background: rgba(74,222,160,.2); color: #CFF8E6; }
 .mc-chip.down { background: rgba(255,180,140,.2); color: #FFE2D2; }
-.mc-spark { display: block; width: 100%; height: 70px; margin: 14px 0 6px; overflow: visible; }
+.mc-chart { position: relative; height: 70px; margin: 14px 0 6px; touch-action: pan-y; cursor: crosshair; outline: none; border-radius: 8px; }
+.mc-chart:focus-visible { box-shadow: 0 0 0 2px rgba(255,255,255,.6); }
+.mc-spark { display: block; width: 100%; height: 70px; overflow: visible; }
+.mc-guide { position: absolute; top: -6px; bottom: -2px; width: 1px; background: rgba(255,255,255,.55); transform: translateX(-.5px); opacity: 0; transition: opacity .15s; pointer-events: none; }
+.mc-chart.reading .mc-guide { opacity: 1; }
+.mc-pt { position: absolute; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2.5px var(--card-2), 0 0 0 7px rgba(255,255,255,.18); pointer-events: none; }
+.mc-pt.ghost { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; background: transparent; box-shadow: 0 0 0 2px rgba(255,255,255,.75); }
+.mc-chart:not(.reading) .mc-pt:not(.ghost) { animation: mcPulse 2.6s ease-out infinite; }
+@keyframes mcPulse { 0% { box-shadow: 0 0 0 2.5px var(--card-2), 0 0 0 0 rgba(255,255,255,.45); } 70%, 100% { box-shadow: 0 0 0 2.5px var(--card-2), 0 0 0 12px rgba(255,255,255,0); } }
+.mc-tip { position: absolute; bottom: calc(100% + 10px); left: 0; min-width: 200px; max-width: 280px; padding: 10px 12px; border-radius: 14px; background: rgba(8,12,24,.78); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: #fff; font-size: 12.5px; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .14s, transform .14s; z-index: 3; box-shadow: 0 12px 28px -10px rgba(0,0,0,.45); }
+.mc-tip.show { opacity: 1; transform: none; }
+.mc-tip-title { font-weight: 750; font-size: 12px; letter-spacing: .02em; color: rgba(255,255,255,.7); margin-bottom: 6px; }
+.mc-tip-row { display: grid; grid-template-columns: 12px 1fr; column-gap: 8px; align-items: center; margin-top: 4px; }
+.mc-tip-row span { font-weight: 500; } .mc-tip-row b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.mc-tip-row small { grid-column: 2; color: rgba(255,255,255,.66); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.mc-tip .k { width: 10px; height: 10px; border-radius: 50%; }
+.mc-tip .k.now { background: #fff; } .mc-tip .k.before { border: 2px dashed rgba(255,255,255,.8); }
+.mc-tip-gap { margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,.14); font-weight: 650; }
 .mc-spark .mc-now { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .mc-spark .mc-before { fill: none; stroke: rgba(255,255,255,.45); stroke-width: 1.6; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
 .mc-spark .mc-area { fill: rgba(255,255,255,.1); }
-.mc-spark .mc-dot { fill: #fff; stroke: var(--card-2); stroke-width: 2; transform-box: fill-box; transform-origin: center; }
 .mc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 6px; }
 .mc-proj { font-size: 13.5px; font-weight: 500; color: rgba(255,255,255,.82); max-width: 40ch; }
 .mc-add { background: #fff; color: var(--card-2); height: 44px; box-shadow: 0 8px 20px -8px rgba(0,0,0,.35); }
@@ -1103,6 +1119,184 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 .insight > .ico svg { width: 18px; height: 18px; }
 .home-panel .trip-banner { margin: 0 0 12px; }
 .list.flat { box-shadow: none; }
+
+/* cash and bank links */
+.acct-note { margin-top: 10px; font-size: 13.5px; color: var(--ink-2); font-weight: 500; }
+.acct-note b { color: var(--ink); font-weight: 750; font-variant-numeric: tabular-nums; }
+.acct-tag { margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: var(--surface-3); color: var(--ink-2); font-size: 11.5px; font-weight: 650; white-space: nowrap; }
+.acct-open { cursor: pointer; text-align: left; background: none; border: 0; padding: 0; color: inherit; font: inherit; min-width: 0; }
+.bubble.acct-open { display: grid; place-items: center; }
+.acct-open:hover .row-title { color: var(--accent-ink); }
+.acct-cur { font-size: 26px; font-weight: 800; color: var(--muted); }
+.mini-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.mini-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; font-size: 14px; }
+.mini-row + .mini-row { border-top: 1px solid var(--line); }
+.mini-row .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; font-weight: 600; }
+.mini-row small { color: var(--muted); font-weight: 500; font-size: 12px; }
+.mini-row b { font-variant-numeric: tabular-nums; }
+
+/* refresh prices */
+.home-cur { display: flex; align-items: center; gap: 10px; }
+.refresh-btn { display: inline-flex; align-items: center; gap: 10px; height: 46px; padding: 0 16px 0 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); text-align: left; transition: border-color .15s, transform .35s var(--spring), box-shadow .2s; }
+.refresh-btn:hover { border-color: var(--line-2); box-shadow: 0 6px 18px -10px var(--accent-glow); }
+.refresh-btn:active { transform: scale(.96); }
+.rf-ico { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-ink); }
+.rf-ico .ico svg { width: 18px; height: 18px; }
+.rf-text { display: flex; flex-direction: column; line-height: 1.15; }
+.rf-text b { font-size: 13.5px; font-weight: 700; }
+.rf-text small { font-size: 11.5px; color: var(--muted); font-weight: 550; }
+.refresh-btn.busy .rf-ico svg, #btnRefreshTop.busy svg { animation: spin .9s linear infinite; }
+.refresh-btn.busy { pointer-events: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 720px) { .home-cur .refresh-btn { display: none; } }
+@media (min-width: 721px) { #btnRefreshTop { display: none; } }
+
+/* ───────────────────────── analysis: the glowing deck ───────────────────────── */
+.an-deck {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 22px 32px;
+  margin: 4px 0 18px; padding: 24px 26px; border-radius: 26px;
+  background:
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 62%),
+    radial-gradient(60% 90% at 0% 100%, color-mix(in srgb, var(--c2) 9%, transparent), transparent 70%),
+    var(--surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--line));
+  box-shadow: 0 24px 60px -40px var(--accent-glow);
+}
+/* a faint grid, fading out from the ring side */
+.an-deck::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(color-mix(in srgb, var(--accent) 10%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, transparent) 1px, transparent 1px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(70% 90% at 85% 40%, #000 0%, transparent 75%); mask-image: radial-gradient(70% 90% at 85% 40%, #000 0%, transparent 75%);
+}
+/* one light sweep when the page opens */
+.an-deck::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--accent) 14%, transparent), transparent);
+  animation: deckSweep 1.6s .25s cubic-bezier(.4,0,.2,1) both;
+}
+@keyframes deckSweep { from { transform: translateX(0); } to { transform: translateX(360%); } }
+.deck-main { min-width: 0; }
+.deck-main .hero-nums { margin-top: 6px; }
+.deck-verdict { display: inline-flex; align-items: center; gap: 9px; margin-top: 14px; padding: 8px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 600; background: var(--surface-2); border: 1px solid var(--line); max-width: 52ch; }
+.deck-verdict i { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--muted); box-shadow: 0 0 0 4px color-mix(in srgb, var(--muted) 18%, transparent); }
+.deck-verdict.hot i { background: var(--red); box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 20%, transparent), 0 0 12px var(--red); }
+.deck-verdict.cool i { background: var(--green); box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 20%, transparent), 0 0 12px var(--green); }
+.deck-verdict.even i { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), 0 0 12px var(--accent); }
+.deck-ring { display: flex; align-items: center; gap: 18px; }
+.ring { position: relative; width: 168px; height: 168px; flex: none; }
+.ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.ring-track { fill: none; stroke: var(--surface-3); stroke-width: 10; }
+.ring-track.thin { stroke-width: 6; }
+.ring-ticks { fill: none; stroke: color-mix(in srgb, var(--accent) 35%, transparent); stroke-width: 1.2; stroke-dasharray: 1 5.28; transform-origin: 64px 64px; animation: ringSpin 40s linear infinite; }
+@keyframes ringSpin { to { transform: rotate(360deg); } }
+.ring-arc { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dasharray 1.4s cubic-bezier(.22,1,.36,1); filter: drop-shadow(0 0 5px var(--accent-glow)); }
+.ring-arc.over { stroke: var(--red); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--red) 55%, transparent)); transition-delay: 1.1s; }
+.ring-arc.time { stroke: var(--ink-2); stroke-width: 6; opacity: .55; filter: none; transition-delay: .2s; }
+.ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.ring-num { font-family: var(--font-display); font-size: 34px; font-weight: 750; letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1; }
+.ring-center small { margin-top: 4px; font-size: 12px; color: var(--muted); font-weight: 600; max-width: 90px; }
+.ring-key { display: flex; flex-direction: column; gap: 10px; font-size: 12.5px; color: var(--ink-2); font-weight: 550; max-width: 170px; }
+.ring-key span { display: flex; gap: 8px; align-items: flex-start; }
+.ring-key .k { width: 14px; height: 4px; border-radius: 2px; margin-top: 7px; flex: none; }
+.ring-key .k.money { background: linear-gradient(90deg, var(--card-1), var(--accent)); box-shadow: 0 0 8px var(--accent-glow); }
+.ring-key .k.money.good { background: linear-gradient(90deg, var(--card-1), var(--green)); }
+.ring-key .k.time { background: var(--ink-2); opacity: .55; }
+@media (max-width: 720px) {
+  .an-deck { grid-template-columns: 1fr; padding: 20px 18px; gap: 18px; }
+  .deck-ring { justify-content: flex-start; }
+  .ring { width: 138px; height: 138px; }
+  .ring-num { font-size: 28px; }
+}
+
+/* tiles with a small trend */
+.fx-stats .stat { position: relative; display: flex; flex-direction: column; transition: background .2s; }
+.fx-stats .stat:hover { background: var(--surface-2); }
+.fx-spark { margin-top: auto; padding-top: 10px; }
+.fx-spark .chart { height: 46px; }
+.spark-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 4px var(--accent-glow)); }
+.spark-bar { transform-box: fill-box; transform-origin: bottom; animation: growY .6s cubic-bezier(.22,1,.36,1) both; opacity: .85; }
+.spark-guide { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 2 3; }
+.spark-dot { stroke: var(--surface); stroke-width: 2; }
+@keyframes growY { from { transform: scaleY(0); } }
+
+/* glow on the analysis page */
+#view-analysis .panel { position: relative; transition: border-color .25s, box-shadow .25s; }
+#view-analysis .panel:hover { border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); box-shadow: 0 20px 44px -34px var(--accent-glow); }
+#view-analysis .chart .bar, #view-analysis .chart rect.col { transition: filter .2s; }
+#view-analysis .chart .hot { filter: drop-shadow(0 0 8px var(--accent-glow)); }
+
+/* the flow chart */
+.flow text, .radar text { font-size: 11px; fill: var(--muted); font-weight: 550; font-variant-numeric: tabular-nums; }
+.fl-grid { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 2 4; }
+.fl-axis { stroke: var(--axis); stroke-width: 1; }
+.fl-before { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 5 5; opacity: .8; }
+.fl-now { fill: none; stroke: var(--accent); stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--accent-glow)); }
+.fl-area { animation: fadeIn .9s .3s both; }
+.fl-gap { animation: fadeIn .6s both; }
+.fl-end { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.fl-pulse { fill: var(--accent); opacity: .25; transform-box: fill-box; transform-origin: center; animation: flPulse 2.4s ease-out infinite; }
+@keyframes flPulse { 0% { transform: scale(.4); opacity: .45; } 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes fadeIn { from { opacity: 0; } }
+.fl-cross { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 3 3; opacity: 0; pointer-events: none; }
+.fl-hot { fill: var(--accent); stroke: var(--surface); stroke-width: 2.5; opacity: 0; pointer-events: none; filter: drop-shadow(0 0 6px var(--accent-glow)); }
+.fl-hot.ghost { fill: var(--surface); stroke: var(--muted); stroke-width: 2; filter: none; }
+.fl-lab { opacity: 0; pointer-events: none; }
+.fl-lab rect { fill: var(--accent); }
+.fl-lab text { fill: var(--on-accent); font-weight: 750; font-size: 11px; }
+.flow.reading .fl-cross, .flow.reading .fl-hot, .flow.reading .fl-lab { opacity: 1; }
+.flow.reading .fl-pulse { opacity: 0; animation: none; }
+
+/* donut */
+.donut-cq { container-type: inline-size; }
+.donut { display: grid; grid-template-columns: 1fr; justify-items: center; gap: 18px; align-items: center; }
+.donut-legend { width: 100%; }
+@container (min-width: 640px) { .donut { grid-template-columns: 210px minmax(0, 1fr); justify-items: stretch; gap: 26px; } }
+.donut-fig { position: relative; width: 210px; height: 210px; }
+.donut-svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.donut-track { fill: none; stroke: var(--surface-3); stroke-width: 22; }
+.donut-orbit { fill: none; stroke: color-mix(in srgb, var(--accent) 30%, transparent); stroke-width: 1; stroke-dasharray: 2 6; transform-origin: 100px 100px; animation: ringSpin 60s linear infinite reverse; }
+.donut-slice { fill: none; stroke-width: 22; cursor: pointer; transition: stroke-dasharray 1.1s cubic-bezier(.22,1,.36,1), stroke-width .25s var(--spring), opacity .2s, filter .2s; }
+.donut.has-hot .donut-slice { opacity: .3; }
+.donut.has-hot .donut-slice.hot { opacity: 1; stroke-width: 30; filter: drop-shadow(0 0 8px var(--accent-glow)); }
+.donut-center { position: absolute; inset: 34px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; padding: 6px; }
+.dc-name { font-size: 12.5px; font-weight: 650; color: var(--muted); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dc-val { font-family: var(--font-display); font-size: 22px; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.dc-pct { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.donut-legend { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dl-row { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto 48px; grid-template-rows: auto 4px; column-gap: 10px; row-gap: 5px; align-items: center; padding: 8px 10px; border-radius: 12px; transition: background .15s; }
+.dl-row.pick { cursor: pointer; }
+.dl-row:hover, .dl-row.hot, .dl-row:focus-visible { background: var(--surface-2); outline: none; }
+.donut-legend:has(.hot) .dl-row:not(.hot) { opacity: .55; }
+.dl-sw { width: 10px; height: 10px; border-radius: 3px; }
+.dl-name { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-val { font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; }
+.dl-pct { font-size: 12.5px; color: var(--muted); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.dl-row .chip { font-size: 11px; padding: 2px 7px; }
+.dl-bar { grid-column: 2 / -1; height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+.dl-bar i { display: block; height: 100%; border-radius: 2px; transform-origin: left; animation: growX .8s cubic-bezier(.22,1,.36,1) both; }
+@keyframes growX { from { transform: scaleX(0); } }
+
+/* radar */
+.rd-ring { fill: none; stroke: var(--grid); stroke-width: 1; }
+.rd-ring:last-of-type { stroke: var(--axis); }
+.rd-spoke { stroke: var(--grid); stroke-width: 1; }
+.rd-lab.top { fill: var(--accent-ink); font-weight: 800; }
+.rd-prev { fill: none; stroke: var(--muted); stroke-dasharray: 4 4; stroke-width: 1.5; }
+.rd-shape { fill: color-mix(in srgb, var(--accent) 20%, transparent); stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; filter: drop-shadow(0 0 8px var(--accent-glow)); animation: rdGrow 1s cubic-bezier(.22,1,.36,1) both; }
+@keyframes rdGrow { from { transform: scale(0) rotate(-20deg); opacity: 0; } }
+.rd-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2.2; animation: popIn .4s var(--spring) both; transition: r .2s; pointer-events: none; }
+.rd-dot.hot { fill: var(--accent); r: 6; filter: drop-shadow(0 0 6px var(--accent-glow)); }
+@keyframes popIn { from { transform: scale(0); } }
+
+/* scroll reveal */
+.rv { opacity: 0; transform: translateY(18px); transition: opacity .7s cubic-bezier(.22,1,.36,1) var(--rv-d, 0ms), transform .8s cubic-bezier(.22,1,.36,1) var(--rv-d, 0ms); }
+.rv.rv-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .an-deck::after, .ring-ticks, .donut-orbit, .fl-pulse, .mc-chart .mc-pt { animation: none !important; }
+  .rd-shape, .rd-dot, .dl-bar i, .spark-bar { animation: none; }
+}
 
 /* appearance sheet */
 .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -1151,6 +1345,7 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
   <header class="topbar" id="topbar">
     <div class="wordmark"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8h12M6 12h9M6 16h6"/></svg></span>Ledger</div>
     <div class="top-actions">
+      <button class="round-btn" id="btnRefreshTop" aria-label="Refresh prices"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5A8 8 0 1 0 17.7 17"/><path d="M20 5v6.5h-6.5"/></svg></span></button>
       <button class="round-btn emo" id="btnThemeTop" aria-label="Switch light or dark mode"></button>
       <button class="round-btn avatar" id="btnAccount" aria-label="Account"></button>
     </div>
@@ -1219,6 +1414,7 @@ const ICONS = {
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   arrow: '<path d="M9 6l6 6-6 6"/>',
+  refresh: '<path d="M20 11.5A8 8 0 1 0 17.7 17"/><path d="M20 5v6.5h-6.5"/>',
   palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-1 1.4-2-.6-1.2.3-2.3 1.5-2.3H17a3.5 3.5 0 0 0 3.5-3.5c0-5.3-3.8-9.2-8.5-9.2z"/><circle cx="7.6" cy="11.2" r="1.1"/><circle cx="10.2" cy="7.4" r="1.1"/><circle cx="14.6" cy="7.6" r="1.1"/>',
 };
 function ico(name) {
@@ -2052,6 +2248,7 @@ function buildNav() {
     h('button', { class: 'dock-btn', id: 'dockMore', dataset: { more: '1' }, onclick: openMoreSheet }, ico('more'), h('span', null, 'More')));
   $('railAdd').addEventListener('click', primaryAction);
   $('btnThemeTop').addEventListener('click', openAppearanceSheet);
+  $('btnRefreshTop').addEventListener('click', refreshMarkets);
   $('btnThemeRail').addEventListener('click', openAppearanceSheet);
   $('btnSignOutRail').addEventListener('click', () => db.auth.signOut());
   $('btnAccount').addEventListener('click', openAccountSheet);
@@ -2340,11 +2537,11 @@ function entryRow(e) {
   const x = shown(e.amount, cur), sign = isIn ? '+' : '−';
   return h('div', { class: 'row' + (ui.flashKey === key ? ' row-new' : '') },
     h('div', { class: 'bubble emo' + (isIn ? ' in' : ''), 'aria-hidden': 'true' }, emojiFor(e)),
-    h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, e.description), h('div', { class: 'row-sub' }, catLabel(e))),
+    h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, e.description), h('div', { class: 'row-sub' }, catLabel(e), (() => { const l = entryLink(e), a = l && acctById(l.a); return a ? h('span', { class: 'acct-tag' }, (isIn ? 'into ' : 'from ') + a.name) : null; })())),
     h('div', null,
       h('div', { class: 'amt' + (isIn ? ' in' : '') }, sign + money(x.v, x.cur)),
       x.cur !== cur ? h('div', { class: 'amt-sub', title: 'What you entered' }, sign + money(e.amount, cur)) : null),
-    delBtn(() => removeRow('entries', e.id, 'this entry'), 'Delete ' + e.description));
+    delBtn(() => removeEntry(e), 'Delete ' + e.description));
 }
 /* the month in one currency: everything converted at your rates */
 function convertedBlock(rows, b) {
@@ -2764,15 +2961,17 @@ function renderNetWorth() {
     const inBase = conv(a.balance, a.currency, b);
     const [emo] = ACCOUNT_KINDS[a.kind] || ACCOUNT_KINDS.other;
     acctList.appendChild(h('div', { class: 'row' },
-      h('div', { class: 'bubble emo', 'aria-hidden': 'true' }, emo),
-      h('div', { class: 'row-main' },
+      h('button', { class: 'bubble emo acct-open', 'aria-label': 'Change ' + a.name, onclick: () => openAdjustSheet(a) }, emo),
+      h('button', { class: 'row-main acct-open', onclick: () => openAdjustSheet(a) },
         h('div', { class: 'row-title' }, a.name),
         h('div', { class: 'row-sub wrap' }, [ready && a.currency !== b && Number.isFinite(inBase) ? 'About ' + money(inBase, b) : null, a.note || null,
           a.updated_at ? dateOf(String(a.updated_at).slice(0, 10)).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : null].filter(Boolean).join(', '))),
       h('div', { style: { display: 'flex', alignItems: 'center', gap: '6px' } }, h('span', { class: 'amt-sub', style: { fontSize: '14px', fontWeight: 800 } }, SYM[a.currency] || a.currency), inp),
       delBtn(() => removeRow('accounts', a.id, 'this account'), 'Delete ' + a.name)));
   });
-  root.appendChild(section('Cash and bank', 'Tap a balance to change it. It saves when you leave the box.', acctList));
+  const linkedSome = cache.entries.some(e => entryLink(e));
+  root.appendChild(sectionWith('Cash and bank', 'Type a new balance in the box, or tap an account to add or take money. Expenses and income you link to an account change it for you.',
+    acctCol() === false && cache.accounts.length ? h('button', { class: 'btn btn-ghost sm', onclick: openAcctSetupSheet }, linkedSome ? 'Sync links' : 'Link setup') : null, acctList));
 
   /* snapshot */
   const dateIn = h('input', { class: 'input', type: 'date', value: todayStr() });
@@ -2828,21 +3027,69 @@ function cumByDay(from, to, b) {
   for (let d = from; d <= to; d = shiftDays(d, 1)) { run += by.get(d) || 0; out.push(run); }
   return out;
 }
-/* a small running total line for the cobalt card, this month against last month */
-function monthSpark(now, before, days) {
+/* the running total on the colour card, this month against last month.
+   The lines stretch with the card; the dots and the guide are plain HTML so they stay round.
+   Hover (or slide a finger) to read any day: what you spent that day and the total so far, for both months. */
+function monthSpark({ now, before, days, from, prevFrom, b }) {
   const W = 320, H = 70, max = Math.max(1, ...now, ...before);
-  const x = i => (days <= 1 ? 0 : i / (days - 1) * W), y = v => H - 4 - v / max * (H - 10);
-  const path = arr => arr.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1)).join('');
-  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', class: 'mc-spark', role: 'img', 'aria-label': 'Running total this month against last month' });
-  if (before.length) svg.appendChild(s('path', { d: path(before.slice(0, days)), class: 'mc-before' }));
+  const len = Math.max(days, before.length);
+  const fx = i => (len <= 1 ? 0 : i / (len - 1));                // 0..1 across the card
+  const fy = v => (H - 4 - v / max * (H - 10)) / H;               // 0..1 down the chart
+  const path = arr => arr.map((v, i) => (i ? 'L' : 'M') + (fx(i) * W).toFixed(1) + ',' + (fy(v) * H).toFixed(1)).join('');
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', class: 'mc-spark', 'aria-hidden': 'true' });
+  if (before.length) svg.appendChild(s('path', { d: path(before), class: 'mc-before' }));
   if (now.length) {
-    svg.appendChild(s('path', { d: path(now) + `L${x(now.length - 1)},${H}L0,${H}Z`, class: 'mc-area' }));
+    svg.appendChild(s('path', { d: path(now) + `L${(fx(now.length - 1) * W).toFixed(1)},${H}L0,${H}Z`, class: 'mc-area' }));
     const line = s('path', { d: path(now), class: 'mc-now draw' });
     svg.appendChild(line);
     requestAnimationFrame(() => { try { const L = line.getTotalLength(); line.style.setProperty('--len', L); line.style.strokeDasharray = L; } catch { /* hidden */ } });
-    svg.appendChild(s('circle', { cx: x(now.length - 1), cy: y(now[now.length - 1]), r: 4.5, class: 'mc-dot pop' }));
   }
-  return svg;
+  const guide = h('i', { class: 'mc-guide' });
+  const dotNow = h('i', { class: 'mc-pt pop' }), dotBefore = h('i', { class: 'mc-pt ghost' });
+  const tip = h('div', { class: 'mc-tip', role: 'status', 'aria-live': 'polite' });
+  const wrap = h('div', { class: 'mc-chart', tabindex: '0', role: 'img', 'aria-label': 'Running total this month against last month. Use the arrow keys to read each day.' }, svg, guide, dotBefore, dotNow, tip);
+  const daily = arr => arr.map((v, i) => v - (i ? arr[i - 1] : 0));
+  const dNow = daily(now), dBefore = daily(before);
+  const place = (el, i, arr) => { if (i < arr.length) { el.style.left = fx(i) * 100 + '%'; el.style.top = fy(arr[i]) * 100 + '%'; el.hidden = false; } else el.hidden = true; };
+  const rest = () => {
+    wrap.classList.remove('reading'); tip.classList.remove('show'); dotBefore.hidden = true;
+    if (now.length) place(dotNow, now.length - 1, now); else dotNow.hidden = true;
+  };
+  let cur = now.length - 1;
+  const read = i => {
+    cur = i = Math.max(0, Math.min(len - 1, i));
+    wrap.classList.add('reading');
+    guide.style.left = fx(i) * 100 + '%';
+    place(dotNow, i, now); place(dotBefore, i, before);
+    clear(tip);
+    const dNowDate = shiftDays(from, i), dPrevDate = shiftDays(prevFrom, i);
+    tip.appendChild(h('div', { class: 'mc-tip-title' }, 'Day ' + (i + 1)));
+    if (i < now.length) tip.appendChild(h('div', { class: 'mc-tip-row' }, h('i', { class: 'k now' }),
+      h('span', null, h('b', null, money(dNow[i], b)), ' on ' + dateOf(dNowDate).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })),
+      h('small', null, money(now[i], b) + ' so far')));
+    else if (i < days) tip.appendChild(h('div', { class: 'mc-tip-row' }, h('i', { class: 'k now' }), h('span', null, shortDate(dNowDate) + ' is still to come')));
+    if (i < before.length) tip.appendChild(h('div', { class: 'mc-tip-row' }, h('i', { class: 'k before' }),
+      h('span', null, h('b', null, money(dBefore[i], b)), ' on ' + dateOf(dPrevDate).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })),
+      h('small', null, money(before[i], b) + ' by then')));
+    if (i < now.length && i < before.length) {
+      const g = now[i] - before[i];
+      tip.appendChild(h('div', { class: 'mc-tip-gap' }, Math.abs(g) < 0.005 ? 'Level with last month' : money(Math.abs(g), b) + (g > 0 ? ' more' : ' less') + ' than last month by this day'));
+    }
+    tip.classList.add('show');
+    /* keep the box inside the card */
+    const wR = wrap.clientWidth, tw = tip.offsetWidth, x = fx(i) * wR;
+    tip.style.left = Math.max(0, Math.min(wR - tw, x - tw / 2)) + 'px';
+  };
+  const at = e => { const r = wrap.getBoundingClientRect(); return Math.round((e.clientX - r.left) / (r.width || 1) * (len - 1)); };
+  wrap.addEventListener('pointermove', e => read(at(e)));
+  wrap.addEventListener('pointerdown', e => read(at(e)));
+  wrap.addEventListener('pointerleave', rest);
+  wrap.addEventListener('pointercancel', rest);
+  wrap.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); read(cur + (e.key === 'ArrowRight' ? 1 : -1)); } if (e.key === 'Escape') rest(); });
+  wrap.addEventListener('focus', () => read(cur));
+  wrap.addEventListener('blur', rest);
+  rest();
+  return wrap;
 }
 function renderHome() {
   const root = beginView('home');
@@ -2853,7 +3100,7 @@ function renderHome() {
 
   root.appendChild(h('div', { class: 'home-hello' },
     h('div', null, h('h1', { class: 'home-title' }, greeting()), h('div', { class: 'home-date' }, dateOf(t).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }))),
-    h('div', { class: 'home-cur' }, seg([['GBP', '£'], ['AZN', '₼'], ['USD', '$']], b, setBase))));
+    h('div', { class: 'home-cur' }, refreshButton(), seg([['GBP', '£'], ['AZN', '₼'], ['USD', '$']], b, setBase))));
 
   /* the cobalt card */
   const monthRows = spendRows(mb.first, t);
@@ -2871,7 +3118,7 @@ function renderHome() {
     h('div', { class: 'mc-chips' },
       h('span', { class: 'mc-chip' }, money(today, b) + ' today'),
       sameDay > 0 ? h('span', { class: 'mc-chip ' + (gap <= 0 ? 'up' : 'down') }, (gap <= 0 ? '▼ ' : '▲ ') + money(Math.abs(gap), b) + (gap <= 0 ? ' less' : ' more') + ' than this point in ' + monthShort(pym)) : null),
-    now.length > 1 || before.length ? monthSpark(now, before, dim) : null,
+    now.length > 1 || before.length ? monthSpark({ now, before, days: dim, from: mb.first, prevFrom: pmb.first, b }) : null,
     h('div', { class: 'mc-foot' },
       h('div', { class: 'mc-proj' }, dayN > 2 ? 'On track for ' + money(proj, b) + ' by ' + dim + ' ' + dateOf(t).toLocaleDateString('en-GB', { month: 'short' }) + (lastMonth ? '. ' + monthShort(pym) + ' was ' + money(lastMonth, b) + '.' : '.') : 'A new month. Every entry counts from here.'),
       h('button', { class: 'btn mc-add', onclick: () => openEntrySheet() }, h('span', { class: 'plus', 'aria-hidden': 'true' }, '+'), 'Add expense')),
@@ -3235,30 +3482,55 @@ function spendDashboard(root, { r, end, b, rows, all }) {
   const prevSpent = prevR ? sumBase(prevRows, b) : null;
   const filtered = catOn() || !!anQ;
 
-  /* the big number */
+  /* the deck: the big number, two rings, and four tiles that each carry a small trend */
   const delta = deltaChip(spent, prevSpent, false);
-  root.appendChild(h('div', { class: 'hero' },
-    h('div', { class: 'hero-label' }, periodPhrase(r) + (filtered ? ' on ' + (catOn() ? filterText() : 'matches') : '')),
-    h('div', { class: 'hero-nums' }, countEl(spent, v => money(v, b))),
-    h('div', { class: 'hero-sub' }, delta, prevR ? h('span', null, 'compared with ' + prevR.label) : null,
-      filtered && everything > 0 ? h('span', { class: 'chip neutral' }, Math.round(spent / everything * 100) + '% of all spending') : null)));
-
-  /* key numbers */
   const avgDay = n ? spent / n : 0;
   const prevN = prevR ? daysBetween(prevR.from, prevR.to) + 1 : 0;
   const vals = upto.map(e => ({ e, v: inBase(e, b) })).filter(x => Number.isFinite(x.v));
   const big = vals.reduce((m, x) => !m || x.v > m.v ? x : m, null);
   const daysWith = new Set(upto.map(e => e.date)).size;
+  const fullPrevR = previousRange(r, true);
+  const prevFull = fullPrevR ? sumBase(spendRows(fullPrevR.from, fullPrevR.to).filter(matchAll), b) : 0;
+  const totalDays = daysBetween(r.from, r.to) + 1, tFrac = totalDays ? n / totalDays : 1;
+  const mFrac = prevFull > 0 ? spent / prevFull : null;
+  const tag = !fullPrevR ? '' : range.kind === 'month' ? monthShort(fullPrevR.from.slice(0, 7)) : (fullPrevR.short || fullPrevR.label);
+  let verdict = null;
+  if (mFrac !== null && r.current && tFrac < 1) verdict = mFrac > tFrac + .04 ? ['hot', 'Running ahead. You have used ' + Math.round(mFrac * 100) + '% of ' + tag + '’s total with ' + Math.round(tFrac * 100) + '% of the time gone.']
+    : mFrac < tFrac - .04 ? ['cool', 'Running behind. Only ' + Math.round(mFrac * 100) + '% of ' + tag + '’s total with ' + Math.round(tFrac * 100) + '% of the time gone.'] : ['even', 'Right on the line with ' + tag + '.'];
+  else if (mFrac !== null) verdict = [mFrac > 1.02 ? 'hot' : mFrac < .98 ? 'cool' : 'even', Math.round(mFrac * 100) + '% of what ' + tag + ' cost.'];
+  root.appendChild(h('section', { class: 'an-deck', 'aria-label': 'Summary' },
+    h('div', { class: 'deck-main' },
+      h('div', { class: 'hero-label' }, periodPhrase(r) + (filtered ? ' on ' + (catOn() ? filterText() : 'matches') : '')),
+      h('div', { class: 'hero-nums' }, countEl(spent, v => money(v, b))),
+      h('div', { class: 'hero-sub' }, delta, prevR ? h('span', null, 'compared with ' + prevR.label) : null,
+        filtered && everything > 0 ? h('span', { class: 'chip neutral' }, Math.round(spent / everything * 100) + '% of all spending') : null),
+      verdict ? h('div', { class: 'deck-verdict ' + verdict[0] }, h('i', { 'aria-hidden': 'true' }), verdict[1]) : null),
+    mFrac !== null ? h('div', { class: 'deck-ring' },
+      ringDeck({ money: mFrac, time: tFrac, big: countEl(Math.round(mFrac * 100), v => Math.round(v) + '%', 'ring-num'), small: 'of ' + tag }),
+      h('div', { class: 'ring-key' },
+        h('span', null, h('i', { class: 'k money' }), 'Money against all of ' + fullPrevR?.label + ', ' + money(prevFull, b)),
+        h('span', null, h('i', { class: 'k time' }), 'Time, ' + n + ' of ' + totalDays + (totalDays === 1 ? ' day' : ' days')))) : null));
+
+  const byDay = new Map(), cntDay = new Map();
+  upto.forEach(e => { const v = inBase(e, b); if (Number.isFinite(v)) { byDay.set(e.date, (byDay.get(e.date) || 0) + v); cntDay.set(e.date, (cntDay.get(e.date) || 0) + 1); } });
+  const bkS = buckets(r.from, end, byDay), bkC = buckets(r.from, end, cntDay);
+  const sLabels = bkS.items.map(x => x.title);
+  const cum = []; bkS.items.reduce((a, x) => { cum.push(a + x.value); return a + x.value; }, 0);
   let fourth;
   if (range.kind === 'month' && r.current && n > 0) {
     const dim = Number(r.to.slice(8, 10)), proj = spent / n * dim;
     const pm = monthBounds(addMonths(r.from.slice(0, 7), -1)), last = sumBase(spendRows(pm.first, pm.last).filter(matchAll), b);
-    fourth = stat('On track for', money(proj, b), 'by ' + shortDate(r.to) + (last > 0 ? ', ' + monthShort(pm.first.slice(0, 7)) + ' was ' + money(last, b) : ' at this pace'));
-  } else fourth = stat('Days with spending', daysWith + ' of ' + n, n ? Math.round(daysWith / n * 100) + '% of days' : '');
-  root.appendChild(h('div', { class: 'stats four' },
-    stat('Per day', money(avgDay, b), prevR && prevN ? 'was ' + money(prevSpent / prevN, b) : 'over ' + n + (n === 1 ? ' day' : ' days')),
-    stat('Expenses', String(upto.length), upto.length ? money(spent / upto.length, b) + ' on average' : 'none'),
-    stat('Biggest one', big ? money(big.v, b) : '—', big ? (big.e.description || big.e.category) + ', ' + shortDate(big.e.date) : ''),
+    fourth = sparkStat('On track for', money(proj, b), 'by ' + shortDate(r.to) + (last > 0 ? ', ' + monthShort(pm.first.slice(0, 7)) + ' was ' + money(last, b) : ' at this pace'),
+      bkS.items.length > 1 ? spark(cum, { labels: sLabels.map(t => 'By ' + t), fmt: v => money(v, b) + ' so far', color: 'var(--c2)' }) : null);
+  } else fourth = sparkStat('Days with spending', daysWith + ' of ' + n, n ? Math.round(daysWith / n * 100) + '% of days' : '',
+    bkS.items.length > 1 ? spark(cum, { labels: sLabels.map(t => 'By ' + t), fmt: v => money(v, b) + ' so far', color: 'var(--c2)' }) : null);
+  root.appendChild(h('div', { class: 'stats four fx-stats' },
+    sparkStat('Per day', money(avgDay, b), prevR && prevN ? 'was ' + money(prevSpent / prevN, b) : 'over ' + n + (n === 1 ? ' day' : ' days'),
+      bkS.items.length > 1 ? spark(bkS.items.map(x => x.value), { labels: sLabels, fmt: v => money(v, b) }) : null),
+    sparkStat('Expenses', String(upto.length), upto.length ? money(spent / upto.length, b) + ' on average' : 'none',
+      bkC.items.length > 1 ? spark(bkC.items.map(x => x.value), { labels: bkC.items.map(x => x.title), fmt: v => v + (v === 1 ? ' expense' : ' expenses'), kind: 'bars', color: 'var(--c3)' }) : null),
+    sparkStat('Biggest one', big ? money(big.v, b) : '—', big ? (big.e.description || big.e.category) + ', ' + shortDate(big.e.date) : '',
+      vals.length > 2 ? spark([...vals].sort((x, y) => y.v - x.v).slice(0, 12).map(x => x.v), { labels: [...vals].sort((x, y) => y.v - x.v).slice(0, 12).map(x => (x.e.description || x.e.category) + ', ' + shortDate(x.e.date)), fmt: v => money(v, b), kind: 'bars', color: 'var(--c4)' }) : null),
     fourth));
 
   if (!upto.length && !rows.length) {
@@ -3284,14 +3556,14 @@ function spendDashboard(root, { r, end, b, rows, all }) {
     const pace = paceSeries(r, end, fullPrev, b);
     if (pace.now.length > 1 || pace.before.some(v => v > 0)) {
       const i = pace.now.length - 1, gap = pace.now[i] - (pace.before[Math.min(i, pace.before.length - 1)] || 0);
-      const tag = fullPrev.short || fullPrev.label;
+      const tagP = fullPrev.short || fullPrev.label;
       const lead = r.current && end < r.to ? 'So far you are ' : 'You ended ';
-      root.appendChild(section('Pace', Math.abs(gap) < 0.5 ? lead + 'level with the same point in ' + tag + '.' : lead + money(Math.abs(gap), b) + (gap > 0 ? ' above ' : ' below ') + 'where you were at the same point in ' + tag + '.',
+      root.appendChild(section('Pace', Math.abs(gap) < 0.5 ? lead + 'level with the same point in ' + tagP + '.' : lead + money(Math.abs(gap), b) + (gap > 0 ? ' above ' : ' below ') + 'where you were at the same point in ' + tagP + '. Red shading means ahead of last time, green means behind.',
         h('div', { class: 'panel' },
           h('div', { class: 'chart-key legend2' },
             h('span', { class: 'sw' }, h('b', { style: { background: 'var(--accent)' } }), r.label),
             h('span', { class: 'sw' }, h('b', { class: 'dash' }), fullPrev.label)),
-          paceChart({ now: pace.now, before: pace.before, from: r.from, prevFrom: fullPrev.from, cur: b, nowName: r.label, beforeName: fullPrev.label }))));
+          flowChart({ now: pace.now, before: pace.before, from: r.from, prevFrom: fullPrev.from, cur: b, nowName: r.label, beforeName: fullPrev.label }))));
     }
   }
 
@@ -3309,18 +3581,18 @@ function spendDashboard(root, { r, end, b, rows, all }) {
       setFilter([], keys.map(k => subKey('Trip', k)));
     };
     bars = sectionWith('Trip spending by kind', 'Click a kind to see only that.', h('button', { class: 'btn btn-ghost sm', onclick: () => setFilter([], []) }, '‹ All categories'),
-      h('div', { class: 'panel' }, catBars(kinds, b, { prev: prevK, max: 12, onPick: pickKind })));
+      h('div', { class: 'panel' }, donut(kinds, b, { prev: prevK, max: 8, onPick: pickKind, centerLabel: 'All trip spending' })));
   } else if (one) {
     const subRows = categoryRows(upto.map(e => ({ ...e, category: e.subcategory || 'No kind given', subcategory: null })), e => inBase(e, b))
       .map(x => ({ ...x, emoji: SUB_EMOJI[x.key] || CAT_EMOJI[x.key] || CAT_EMOJI[one] || '📦' }));
     const prevSub = prevR ? new Map(categoryRows(prevRows.map(e => ({ ...e, category: e.subcategory || 'No kind given', subcategory: null })), e => inBase(e, b)).map(c => [c.key, c.value])) : null;
     bars = sectionWith('Inside ' + one, 'Click a kind to see only that.', h('button', { class: 'btn btn-ghost sm', onclick: () => setFilter([], []) }, '‹ All categories'),
-      h('div', { class: 'panel' }, catBars(subRows, b, { prev: prevSub, max: 12, onPick: x => x.key === 'No kind given' ? null : setFilter([], [subKey(one, x.key)]), active: new Set(fState().subs.map(s2 => s2.split(SUBSEP)[1])) })));
+      h('div', { class: 'panel' }, donut(subRows, b, { prev: prevSub, max: 8, centerLabel: 'All of ' + one, onPick: x => x.key === 'No kind given' || x.key === '__rest' ? null : setFilter([], [subKey(one, x.key)]) })));
   } else {
     const cats = categoryRows(upto, e => inBase(e, b));
     const prevCats = prevR ? new Map(categoryRows(prevRows, e => inBase(e, b)).map(c => [c.key, c.value])) : null;
     bars = section('Where it went', (prevR ? 'Arrows compare with ' + prevR.label + '. ' : '') + (finePointer() ? 'Click' : 'Tap') + ' a category to look inside it.',
-      h('div', { class: 'panel' }, catBars(cats, b, { prev: prevCats, max: 12, onPick: x => x.key === '__rest' ? openFilterSheet('expense') : setFilter([x.key], []) })));
+      h('div', { class: 'panel' }, donut(cats, b, { prev: prevCats, max: 8, centerLabel: 'All spending', onPick: x => x.key === '__rest' ? openFilterSheet('expense') : setFilter([x.key], []) })));
   }
   bars.style.margin = 0;
   twoA.appendChild(bars);
@@ -3348,7 +3620,7 @@ function spendDashboard(root, { r, end, b, rows, all }) {
       h('div', { class: 'section-head' }, h('div', null, h('h2', { class: 'section-title' }, 'By day of the week'),
         h('div', { class: 'section-note' }, 'Most on ' + ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'][topD] + ', about ' + money(wkMax, b) + '. ' +
           (wkDay > 0 ? 'Weekend days cost ' + (wkEnd >= wkDay ? Math.round((wkEnd / wkDay - 1) * 100) + '% more' : Math.round((1 - wkEnd / wkDay) * 100) + '% less') + ' than weekdays.' : '')))),
-      h('div', { class: 'panel' }, columnChart({ items: wkAvg.map((v, i) => ({ label: WEEKDAYS[i], title: 'Average ' + WEEKDAYS[i], value: v, highlight: i === topD, note: 'on average' })), cur: b, emphasis: true, labelHighlight: true, height: 190, label: 'Average spending by weekday' }))));
+      h('div', { class: 'panel' }, radar(wkAvg, b, { counts: wkCount }))));
   }
   if (daysBetween(r.from, r.to) + 1 <= 92 && end >= r.from) {
     twoB.appendChild(h('section', { class: 'section', style: { margin: 0 } },
@@ -3370,6 +3642,7 @@ function spendDashboard(root, { r, end, b, rows, all }) {
   }
 
   root.appendChild(entryList(rows, b, 'expense'));
+  anReveal(root);
 }
 
 /* ── income ── */
@@ -3381,10 +3654,19 @@ function incomeDashboard(root, { r, end, b, rows, all }) {
   const sources = categoryRows(upto, e => inBase(e, b));
   const totalIn = sumBase(all.filter(e => e.date <= end), b);
   const rate = totalIn > 0 ? left / totalIn * 100 : null;
-  root.appendChild(h('div', { class: 'hero' },
-    h('div', { class: 'hero-label' }, periodPhrase(r, 'Income') + (catOn() ? ' from ' + filterText() : '')),
-    h('div', { class: 'hero-nums' }, countEl(income, v => money(v, b))),
-    h('div', { class: 'hero-sub' }, deltaChip(income, prevIncome, true), prevR ? h('span', null, 'compared with ' + prevR.label) : null)));
+  const nI = Math.max(0, daysBetween(r.from, end) + 1), totI = daysBetween(r.from, r.to) + 1;
+  root.appendChild(h('section', { class: 'an-deck', 'aria-label': 'Summary' },
+    h('div', { class: 'deck-main' },
+      h('div', { class: 'hero-label' }, periodPhrase(r, 'Income') + (catOn() ? ' from ' + filterText() : '')),
+      h('div', { class: 'hero-nums' }, countEl(income, v => money(v, b))),
+      h('div', { class: 'hero-sub' }, deltaChip(income, prevIncome, true), prevR ? h('span', null, 'compared with ' + prevR.label) : null),
+      rate !== null ? h('div', { class: 'deck-verdict ' + (rate >= 20 ? 'cool' : rate >= 0 ? 'even' : 'hot') }, h('i', { 'aria-hidden': 'true' }),
+        rate >= 0 ? 'You kept ' + Math.round(rate) + '% of what came in, ' + money(left, b) + '.' : 'You spent ' + money(-left, b) + ' more than came in.') : null),
+    rate !== null ? h('div', { class: 'deck-ring' },
+      ringDeck({ money: Math.max(0, rate / 100), time: totI ? nI / totI : 1, big: countEl(Math.max(0, Math.round(rate)), v => Math.round(v) + '%', 'ring-num'), small: 'kept', tone: 'good' }),
+      h('div', { class: 'ring-key' },
+        h('span', null, h('i', { class: 'k money good' }), 'Share of income not spent'),
+        h('span', null, h('i', { class: 'k time' }), 'Time, ' + nI + ' of ' + totI + (totI === 1 ? ' day' : ' days')))) : null));
   root.appendChild(h('div', { class: 'stats four' },
     stat('Spent', money(spent, b), 'all spending in this period'),
     stat('Left over', h('span', { class: left >= 0 ? 'pos' : 'neg' }, signed(left, b)), left >= 0 ? 'all income minus spending' : 'you spent more than came in'),
@@ -3392,7 +3674,7 @@ function incomeDashboard(root, { r, end, b, rows, all }) {
     stat('Biggest source', sources[0] ? sources[0].emoji + ' ' + sources[0].label : '—', sources[0] ? money(sources[0].value, b) + ', ' + Math.round(sources[0].value / (income || 1) * 100) + '%' : '')));
   const prevSrc = prevR ? new Map(categoryRows(incomeRows(prevR.from, prevR.to).filter(matchAll), e => inBase(e, b)).map(c => [c.key, c.value])) : null;
   root.appendChild(section('Where it came from', (prevR ? 'Arrows compare with ' + prevR.label + '. Green means more came in. ' : '') + (finePointer() ? 'Click' : 'Tap') + ' a source to see only that.',
-    h('div', { class: 'panel' }, catBars(sources, b, { prev: prevSrc, max: 10, upIsGood: true, emptyText: 'No income in this period.', fillColor: 'var(--c3)', onPick: x => x.key === '__rest' ? openFilterSheet('income') : setFilter(oneCat() === x.key ? [] : [x.key], []) }))));
+    h('div', { class: 'panel' }, sources.length ? donut(sources, b, { prev: prevSrc, max: 8, upIsGood: true, centerLabel: 'All income', palette: ['var(--c3)', 'var(--c1)', 'var(--c4)', 'var(--c5)', 'var(--c6)', 'var(--c7)', 'var(--c8)', 'var(--c2)'], onPick: x => x.key === '__rest' ? openFilterSheet('income') : setFilter(oneCat() === x.key ? [] : [x.key], []) }) : h('div', { class: 'empty' }, 'No income in this period.'))));
   const endYm = end.slice(0, 7), months = [];
   for (let i = 11; i >= 0; i--) {
     const ym = addMonths(endYm, -i), mb = monthBounds(ym);
@@ -3409,6 +3691,7 @@ function incomeDashboard(root, { r, end, b, rows, all }) {
         pairedChart({ items: months, cur: b, aName: 'Income', bName: 'Spending', aColor: 'var(--c3)', bColor: 'var(--c2)', label: 'Income and spending by month' }))));
   }
   root.appendChild(entryList(rows, b, 'income'));
+  anReveal(root);
 }
 
 /* each trip in the period: what it cost, before and during, per day, budget */
@@ -3532,6 +3815,259 @@ function paceChart({ now, before, from, prevFrom, cur, nowName, beforeName, heig
     svg.appendChild(hit);
     return svg;
   }, height, 'Running total against the period before');
+}
+
+/* ══════════════════════════ analysis visuals ══════════════════════════
+   A glowing deck with two rings, spark tiles, a flow chart with a scanning crosshair,
+   a donut you can hover, and a weekday radar. Every mark answers the pointer. */
+let fxSeq = 0;
+const calmMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fxId = p => p + (++fxSeq);
+
+/* two rings: the outer one is money against the period before, the inner one is how much of the period has gone */
+function ringDeck({ money: mFrac, time: tFrac, big, small, tone = 'accent' }) {
+  const C1 = 2 * Math.PI * 52, C2 = 2 * Math.PI * 38;
+  const g = fxId('rg');
+  const over = mFrac > 1;
+  const svg = s('svg', { viewBox: '0 0 128 128', class: 'ring-svg', 'aria-hidden': 'true' },
+    s('defs', null,
+      s('linearGradient', { id: g, x1: '0', y1: '0', x2: '1', y2: '1' },
+        s('stop', { offset: '0%', 'stop-color': 'var(--card-1)' }), s('stop', { offset: '100%', 'stop-color': tone === 'good' ? 'var(--green)' : 'var(--accent)' }))),
+    s('circle', { cx: 64, cy: 64, r: 60, class: 'ring-ticks' }),
+    s('circle', { cx: 64, cy: 64, r: 52, class: 'ring-track' }),
+    s('circle', { cx: 64, cy: 64, r: 38, class: 'ring-track thin' }));
+  const arc1 = s('circle', { cx: 64, cy: 64, r: 52, class: 'ring-arc', stroke: `url(#${g})`, 'stroke-dasharray': `0 ${C1}` });
+  const arc1b = over ? s('circle', { cx: 64, cy: 64, r: 52, class: 'ring-arc over', 'stroke-dasharray': `0 ${C1}` }) : null;
+  const arc2 = s('circle', { cx: 64, cy: 64, r: 38, class: 'ring-arc time', 'stroke-dasharray': `0 ${C2}` });
+  svg.append(arc1, ...(arc1b ? [arc1b] : []), arc2);
+  const set = () => {
+    arc1.setAttribute('stroke-dasharray', `${Math.min(1, mFrac) * C1} ${C1}`);
+    if (arc1b) arc1b.setAttribute('stroke-dasharray', `${Math.min(1, mFrac - 1) * C1} ${C1}`);
+    arc2.setAttribute('stroke-dasharray', `${Math.max(0, Math.min(1, tFrac)) * C2} ${C2}`);
+  };
+  if (calmMotion()) set(); else requestAnimationFrame(() => requestAnimationFrame(set));
+  return h('div', { class: 'ring' }, svg, h('div', { class: 'ring-center' }, big, h('small', null, small)));
+}
+
+/* a small line in a tile; hover to read each point */
+function spark(values, { labels = [], fmt = v => String(v), color = 'var(--accent)', height = 46, kind = 'line' } = {}) {
+  return chart((W, H) => {
+    const n = values.length, max = Math.max(1e-9, ...values);
+    const x = i => n <= 1 ? W / 2 : i / (n - 1) * (W - 4) + 2, y = v => H - 3 - v / max * (H - 8);
+    const g = fxId('sp');
+    const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: 'spark' },
+      s('defs', null, s('linearGradient', { id: g, x1: 0, y1: 0, x2: 0, y2: 1 }, s('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': .32 }), s('stop', { offset: '100%', 'stop-color': color, 'stop-opacity': 0 }))));
+    if (kind === 'bars') {
+      const bw = Math.max(1.5, (W - 4) / n - 2);
+      values.forEach((v, i) => svg.appendChild(s('rect', { x: (i / n) * (W - 4) + 2, y: y(v), width: bw, height: Math.max(1, H - 3 - y(v)), rx: 1.5, class: 'spark-bar', style: { fill: color, animationDelay: i * 12 + 'ms' } })));
+    } else {
+      const d = values.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1)).join('');
+      svg.appendChild(s('path', { d: d + `L${x(n - 1)},${H}L${x(0)},${H}Z`, style: { fill: `url(#${g})` } }));
+      const line = s('path', { d, class: 'spark-line draw', style: { stroke: color } });
+      svg.appendChild(line);
+      requestAnimationFrame(() => { try { const L = line.getTotalLength(); line.style.setProperty('--len', L); line.style.strokeDasharray = L; } catch { /* hidden */ } });
+    }
+    const dot = s('circle', { r: 3.5, class: 'spark-dot', style: { fill: color, opacity: 0 } });
+    const guide = s('line', { y1: 0, y2: H, class: 'spark-guide', style: { opacity: 0 } });
+    svg.append(guide, dot);
+    const hit = s('rect', { x: 0, y: 0, width: W, height: H, class: 'hit' });
+    const show = e => {
+      const r = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round((e.clientX - r.left) / (W || 1) * (n - 1))));
+      const cx = kind === 'bars' ? (i + .5) / n * (W - 4) + 2 : x(i);
+      dot.setAttribute('cx', cx); dot.setAttribute('cy', y(values[i])); dot.style.opacity = 1;
+      guide.setAttribute('x1', cx); guide.setAttribute('x2', cx); guide.style.opacity = 1;
+      showTip(r.left + cx, r.top + y(values[i]), { title: labels[i] || '', rows: [{ value: fmt(values[i]), color }] });
+      tipOwner = { hit, mark: null, chart: null };
+    };
+    hit.addEventListener('pointermove', show);
+    hit.addEventListener('pointerdown', e => { e.stopPropagation(); show(e); });
+    hit.addEventListener('pointerleave', e => { dot.style.opacity = 0; guide.style.opacity = 0; if (e.pointerType === 'mouse') hideTip(); });
+    svg.appendChild(hit);
+    return svg;
+  }, height, 'Trend');
+}
+function sparkStat(label, value, note, sp, tone = '') {
+  return h('div', { class: 'stat fx-stat' + (tone ? ' ' + tone : '') }, h('div', { class: 'stat-label' }, label), h('div', { class: 'stat-value' }, value), note ? h('div', { class: 'stat-note' }, note) : null, sp ? h('div', { class: 'fx-spark' }, sp) : null);
+}
+
+/* the running total against the period before, with the gap between them shaded */
+function flowChart({ now, before, from, prevFrom, cur, nowName, beforeName, height = 250 }) {
+  return chart((W, H) => {
+    const padL = 54, padR = 16, padT = 18, padB = 28, iw = W - padL - padR, ih = H - padT - padB;
+    const len = Math.max(now.length, before.length), max = Math.max(1, ...now, ...before);
+    const step = niceStep(max, 4), yMax = Math.ceil(max / step) * step;
+    const x = i => padL + (len <= 1 ? iw / 2 : i / (len - 1) * iw), y = v => padT + ih - v / yMax * ih;
+    const g = fxId('fl'), gUp = fxId('fu'), gDn = fxId('fd');
+    const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: 'flow' },
+      s('defs', null,
+        s('linearGradient', { id: g, x1: 0, y1: 0, x2: 0, y2: 1 }, s('stop', { offset: '0%', 'stop-color': 'var(--accent)', 'stop-opacity': .34 }), s('stop', { offset: '100%', 'stop-color': 'var(--accent)', 'stop-opacity': 0 })),
+        s('linearGradient', { id: gUp, x1: 0, y1: 0, x2: 0, y2: 1 }, s('stop', { offset: '0%', 'stop-color': 'var(--red)', 'stop-opacity': .28 }), s('stop', { offset: '100%', 'stop-color': 'var(--red)', 'stop-opacity': .06 })),
+        s('linearGradient', { id: gDn, x1: 0, y1: 0, x2: 0, y2: 1 }, s('stop', { offset: '0%', 'stop-color': 'var(--green)', 'stop-opacity': .06 }), s('stop', { offset: '100%', 'stop-color': 'var(--green)', 'stop-opacity': .26 }))));
+    for (let t = 0; t <= yMax + 1e-9; t += step) {
+      svg.appendChild(s('line', { x1: padL, x2: W - padR, y1: y(t), y2: y(t), class: t === 0 ? 'fl-axis' : 'fl-grid' }));
+      svg.appendChild(s('text', { x: padL - 8, y: y(t) + 4, 'text-anchor': 'end' }, compact(t, cur)));
+    }
+    const tickEvery = len > 20 ? 7 : len > 10 ? 3 : 1;
+    for (let i = 0; i < len; i += tickEvery) svg.appendChild(s('text', { x: x(i), y: H - 8, 'text-anchor': i === 0 ? 'start' : 'middle' }, String(Number(shiftDays(from, i).slice(8)))));
+    const path = arr => arr.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(v).toFixed(1)).join('');
+    /* the gap: red where you are ahead of last time, green where you are behind */
+    const m = Math.min(now.length, before.length);
+    for (let i = 0; i < m - 1; i++) {
+      const a = now[i] - before[i], b2 = now[i + 1] - before[i + 1];
+      if (Math.abs(a) + Math.abs(b2) < 1e-6) continue;
+      svg.appendChild(s('path', { d: `M${x(i)},${y(now[i])}L${x(i + 1)},${y(now[i + 1])}L${x(i + 1)},${y(before[i + 1])}L${x(i)},${y(before[i])}Z`, class: 'fl-gap', style: { fill: `url(#${(a + b2) > 0 ? gUp : gDn})`, animationDelay: (i / m * 700) + 'ms' } }));
+    }
+    if (before.length) svg.appendChild(s('path', { d: path(before), class: 'fl-before' }));
+    if (now.length) {
+      svg.appendChild(s('path', { d: path(now) + `L${x(now.length - 1).toFixed(1)},${y(0)}L${x(0)},${y(0)}Z`, style: { fill: `url(#${g})` }, class: 'fl-area' }));
+      const line = s('path', { d: path(now), class: 'fl-now draw' });
+      svg.appendChild(line);
+      requestAnimationFrame(() => { try { const L = line.getTotalLength(); line.style.setProperty('--len', L); line.style.strokeDasharray = L; } catch { /* hidden */ } });
+      const ex = x(now.length - 1), ey = y(now[now.length - 1]);
+      svg.append(s('circle', { cx: ex, cy: ey, r: 10, class: 'fl-pulse' }), s('circle', { cx: ex, cy: ey, r: 4.5, class: 'fl-end' }));
+    }
+    const cross = s('line', { y1: padT, y2: padT + ih, class: 'fl-cross' });
+    const d1 = s('circle', { r: 5, class: 'fl-hot' }), d2 = s('circle', { r: 4, class: 'fl-hot ghost' });
+    const lab = s('g', { class: 'fl-lab' }, s('rect', { rx: 6, height: 20 }), s('text', { y: 14 }));
+    svg.append(cross, d2, d1, lab);
+    const hit = s('rect', { x: padL - 10, y: padT, width: iw + 20, height: ih, class: 'hit' });
+    const hide = () => { svg.classList.remove('reading'); hideTip(); };
+    const show = i => {
+      svg.classList.add('reading');
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i));
+      if (i < now.length) { d1.setAttribute('cx', x(i)); d1.setAttribute('cy', y(now[i])); d1.style.display = ''; } else d1.style.display = 'none';
+      if (i < before.length) { d2.setAttribute('cx', x(i)); d2.setAttribute('cy', y(before[i])); d2.style.display = ''; } else d2.style.display = 'none';
+      const t = lab.querySelector('text'); t.textContent = 'Day ' + (i + 1);
+      const tw = t.getComputedTextLength?.() || 40, lx = Math.max(padL, Math.min(W - padR - tw - 14, x(i) - tw / 2 - 7));
+      lab.setAttribute('transform', `translate(${lx},${H - padB + 2})`); lab.querySelector('rect').setAttribute('width', tw + 14); t.setAttribute('x', 7);
+      const rr = svg.getBoundingClientRect(), rowsT = [];
+      const dayVal = (arr, k) => arr[k] - (k ? arr[k - 1] : 0);
+      if (i < now.length) rowsT.push({ color: 'var(--accent)', value: money(now[i], cur), label: 'by ' + shortDate(shiftDays(from, i)) + ', ' + money(dayVal(now, i), cur) + ' that day' });
+      if (i < before.length) rowsT.push({ color: 'var(--muted)', value: money(before[i], cur), label: 'by ' + shortDate(shiftDays(prevFrom, i)) + ', ' + money(dayVal(before, i), cur) + ' that day' });
+      if (i < now.length && i < before.length) { const gp = now[i] - before[i]; rowsT.push({ value: Math.abs(gp) < .005 ? 'Level' : (gp > 0 ? '▲ ' : '▼ ') + money(Math.abs(gp), cur), label: Math.abs(gp) < .005 ? 'with ' + beforeName : (gp > 0 ? 'more than ' : 'less than ') + beforeName }); }
+      showTip(rr.left + x(i), rr.top + y(Math.max(now[Math.min(i, now.length - 1)] || 0, before[Math.min(i, before.length - 1)] || 0)), { title: nowName + ', day ' + (i + 1), rows: rowsT });
+      tipOwner = { hit, mark: null, chart: null };
+    };
+    const at = cx => Math.max(0, Math.min(len - 1, Math.round((cx - padL) / (iw || 1) * (len - 1))));
+    const move = e => { const rr = svg.getBoundingClientRect(); show(at(e.clientX - rr.left)); };
+    hit.addEventListener('pointermove', move);
+    hit.addEventListener('pointerdown', e => { e.stopPropagation(); move(e); });
+    hit.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hide(); });
+    svg.appendChild(hit);
+    return svg;
+  }, height, 'Running total against the period before');
+}
+
+/* donut with a legend; hover either side to light up a slice */
+function donut(rows, cur, { prev = null, upIsGood = false, onPick = null, max = 7, centerLabel = 'Total', palette = SERIES } = {}) {
+  if (!rows.length) return h('div', { class: 'empty' }, 'Nothing in this period.');
+  let list = rows;
+  if (rows.length > max) {
+    const rest = rows.slice(max - 1);
+    list = rows.slice(0, max - 1).concat([{ key: '__rest', emoji: '➕', label: rest.length + ' more', value: rest.reduce((a, r) => a + r.value, 0), sub: rest.map(r => r.label).join(', ') }]);
+  }
+  const total = list.reduce((a, r) => a + r.value, 0) || 1;
+  const R = 78, C = 2 * Math.PI * R, GAP = list.length > 1 ? 2.2 : 0;
+  const svg = s('svg', { viewBox: '0 0 200 200', class: 'donut-svg', 'aria-hidden': 'true' }, s('circle', { cx: 100, cy: 100, r: R, class: 'donut-track' }), s('circle', { cx: 100, cy: 100, r: 94, class: 'donut-orbit' }));
+  const cName = h('div', { class: 'dc-name' }, centerLabel), cVal = h('div', { class: 'dc-val' }, money(total, cur)), cPct = h('div', { class: 'dc-pct' }, list.length + (list.length === 1 ? ' part' : ' parts'));
+  const center = h('div', { class: 'donut-center' }, cName, cVal, cPct);
+  const box = h('div', { class: 'donut' }, h('div', { class: 'donut-fig' }, svg, center));
+  const color = (r, i) => r.key === '__rest' ? 'var(--bar-muted)' : palette[i % palette.length];
+  let off = 0;
+  const slices = [], legendRows = [];
+  const focus = i => {
+    box.classList.toggle('has-hot', i !== null);
+    slices.forEach((sl, k) => sl.classList.toggle('hot', k === i));
+    legendRows.forEach((lr, k) => lr.classList.toggle('hot', k === i));
+    if (i === null) { cName.textContent = centerLabel; cVal.textContent = money(total, cur); cPct.textContent = list.length + (list.length === 1 ? ' part' : ' parts'); return; }
+    const r = list[i];
+    cName.textContent = (r.emoji ? r.emoji + ' ' : '') + r.label; cVal.textContent = money(r.value, cur); cPct.textContent = plainPct(r.value / total * 100) + ' of it';
+  };
+  list.forEach((r, i) => {
+    const len = Math.max(0.0001, r.value / total * C - GAP);
+    const sl = s('circle', { cx: 100, cy: 100, r: R, class: 'donut-slice', stroke: color(r, i), 'stroke-dasharray': `0 ${C}`, 'stroke-dashoffset': -off, style: { transitionDelay: (i * 70) + 'ms' } });
+    const L = len;
+    if (calmMotion()) sl.setAttribute('stroke-dasharray', `${L} ${C - L}`);
+    else requestAnimationFrame(() => requestAnimationFrame(() => sl.setAttribute('stroke-dasharray', `${L} ${C - L}`)));
+    off += r.value / total * C;
+    sl.addEventListener('pointerenter', () => focus(i));
+    sl.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') focus(null); });
+    if (onPick) pickable(sl, () => onPick(r));
+    slices.push(sl); svg.appendChild(sl);
+  });
+  const legend = h('div', { class: 'donut-legend' }, list.map((r, i) => {
+    let chip = null;
+    if (prev && r.key !== '__rest') {
+      const p = prev.get(r.key) || 0;
+      if (p <= 0) chip = h('span', { class: 'chip neutral' }, 'new');
+      else { const d = (r.value - p) / p * 100; chip = Math.abs(d) < 1 ? h('span', { class: 'chip neutral' }, 'same') : h('span', { class: 'chip ' + ((d > 0) !== upIsGood ? 'bad' : 'good') }, (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(0) + '%'); }
+    }
+    const row = h('div', { class: 'dl-row' + (onPick ? ' pick' : ''), role: onPick ? 'button' : null, tabindex: onPick ? '0' : null, title: r.sub || null },
+      h('i', { class: 'dl-sw', style: { background: color(r, i) } }),
+      h('span', { class: 'dl-name' }, h('span', { class: 'emo', 'aria-hidden': 'true' }, r.emoji || ''), ' ', r.label),
+      chip,
+      h('span', { class: 'dl-val' }, money(r.value, cur)),
+      h('span', { class: 'dl-pct' }, plainPct(r.value / total * 100)),
+      h('span', { class: 'dl-bar' }, h('i', { style: { width: (r.value / list[0].value * 100).toFixed(1) + '%', background: color(r, i), animationDelay: (i * 60) + 'ms' } })));
+    row.addEventListener('pointerenter', () => focus(i));
+    row.addEventListener('pointerleave', () => focus(null));
+    row.addEventListener('focus', () => focus(i)); row.addEventListener('blur', () => focus(null));
+    if (onPick) { row.addEventListener('click', () => onPick(r)); row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPick(r); } }); }
+    legendRows.push(row);
+    return row;
+  }));
+  box.appendChild(legend);
+  return h('div', { class: 'donut-cq' }, box);
+}
+
+/* seven spokes, one per weekday; the shape shows which days cost most */
+function radar(values, cur, { counts = [], prev = null, prevName = '' } = {}) {
+  return chart((W, H) => {
+    const cx = W / 2, cy = H / 2 + 4, R = Math.min(W, H) / 2 - 30;
+    const max = Math.max(1e-9, ...values, ...(prev || []));
+    const ang = i => -Math.PI / 2 + i / 7 * Math.PI * 2;
+    const pt = (i, v) => [cx + Math.cos(ang(i)) * R * v / max, cy + Math.sin(ang(i)) * R * v / max];
+    const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: 'radar' });
+    [.25, .5, .75, 1].forEach(k => svg.appendChild(s('polygon', { points: [0, 1, 2, 3, 4, 5, 6].map(i => { const a = ang(i); return (cx + Math.cos(a) * R * k).toFixed(1) + ',' + (cy + Math.sin(a) * R * k).toFixed(1); }).join(' '), class: 'rd-ring' })));
+    for (let i = 0; i < 7; i++) {
+      const [ex, ey] = [cx + Math.cos(ang(i)) * R, cy + Math.sin(ang(i)) * R];
+      svg.appendChild(s('line', { x1: cx, y1: cy, x2: ex, y2: ey, class: 'rd-spoke' }));
+      const [lx, ly] = [cx + Math.cos(ang(i)) * (R + 16), cy + Math.sin(ang(i)) * (R + 16)];
+      svg.appendChild(s('text', { x: lx, y: ly + 4, 'text-anchor': 'middle', class: 'rd-lab' + (values[i] === Math.max(...values) ? ' top' : '') }, WEEKDAYS[i]));
+    }
+    const poly = arr => arr.map((v, i) => pt(i, v).map(n => n.toFixed(1)).join(',')).join(' ');
+    if (prev) svg.appendChild(s('polygon', { points: poly(prev), class: 'rd-prev' }));
+    const shape = s('polygon', { points: poly(values), class: 'rd-shape', style: { transformOrigin: `${cx}px ${cy}px` } });
+    svg.appendChild(shape);
+    const dots = values.map((v, i) => { const [px, py] = pt(i, v); const d = s('circle', { cx: px, cy: py, r: 4, class: 'rd-dot', style: { transformOrigin: `${px}px ${py}px`, animationDelay: (300 + i * 50) + 'ms' } }); svg.appendChild(d); return d; });
+    /* one wedge per day to hover */
+    for (let i = 0; i < 7; i++) {
+      const a0 = ang(i) - Math.PI / 7, a1 = ang(i) + Math.PI / 7, RR = R + 24;
+      const wedge = s('path', { d: `M${cx},${cy}L${cx + Math.cos(a0) * RR},${cy + Math.sin(a0) * RR}A${RR},${RR} 0 0 1 ${cx + Math.cos(a1) * RR},${cy + Math.sin(a1) * RR}Z`, class: 'hit' });
+      const show = () => {
+        svg.classList.add('reading'); dots.forEach((d, k) => d.classList.toggle('hot', k === i));
+        const rr = svg.getBoundingClientRect(), [px, py] = pt(i, values[i]);
+        const rowsT = [{ color: 'var(--accent)', value: money(values[i], cur), label: 'on an average ' + ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][i] }];
+        if (prev) rowsT.push({ color: 'var(--muted)', value: money(prev[i], cur), label: prevName });
+        if (counts[i]) rowsT.push({ value: String(counts[i]), label: counts[i] === 1 ? 'day like this in the period' : 'days like this in the period' });
+        showTip(rr.left + px, rr.top + py, { title: ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'][i], rows: rowsT });
+        tipOwner = { hit: wedge, mark: null, chart: null };
+      };
+      wedge.addEventListener('pointerenter', show);
+      wedge.addEventListener('pointerdown', e => { e.stopPropagation(); show(); });
+      wedge.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { svg.classList.remove('reading'); dots.forEach(d => d.classList.remove('hot')); hideTip(); } });
+      svg.appendChild(wedge);
+    }
+    return svg;
+  }, 270, 'Average spending by weekday');
+}
+
+/* sections fade up as you scroll to them, once */
+function anReveal(root) {
+  if (calmMotion() || !('IntersectionObserver' in window)) return;
+  const els = [...root.querySelectorAll(':scope > .section, :scope > .an-deck, :scope > .stats')];
+  const io = new IntersectionObserver(list => list.forEach(en => { if (en.isIntersecting) { en.target.classList.add('rv-in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  els.forEach((el, i) => { el.classList.add('rv'); el.style.setProperty('--rv-d', Math.min(i, 3) * 70 + 'ms'); io.observe(el); });
 }
 
 /* clicks on chart parts: a click with a mouse, two taps on a touch screen (the first shows the numbers) */
@@ -5163,22 +5699,53 @@ function openEntrySheet(preset = {}) {
   const subWrap = h('div', { class: 'field', hidden: true }, h('span', { class: 'field-label' }, 'What kind?'));
   const subGrid = h('div', { class: 'pill-grid' }); subWrap.appendChild(subGrid);
   const tripWrap = h('div', { class: 'trip-pick', hidden: true });
+  const acctWrap = h('div', { class: 'field acct-pick' });
+  st.acct = preset.acct !== undefined ? preset.acct : (acctById(load('ledger.lastAcct', null)) ? load('ledger.lastAcct', null) : null);
   const saveBtn = h('button', { class: 'btn btn-primary' }, 'Save expense');
   const label = () => {
     const a = parseAmount(amount.value);
     const kind = st.type === 'expense' ? (st.cat === 'Trip' ? 'trip expense' : 'expense') : 'income';
     saveBtn.textContent = a > 0 ? 'Save ' + money(a, st.cur) + ' ' + kind : 'Save ' + kind;
   };
-  amount.addEventListener('input', label);
+  /* which account the money leaves or lands in, with a live preview of the new balance */
+  const acctNote = h('div', { class: 'acct-note' });
+  const paintAcctNote = () => {
+    const a = acctById(st.acct), amt = parseAmount(amount.value);
+    clear(acctNote);
+    if (!a) { acctNote.textContent = cache.accounts.length ? 'Pick one and its balance changes for you.' : ''; return; }
+    if (!(amt > 0)) { acctNote.append('Balance now ', h('b', null, money(num(a.balance), a.currency))); return; }
+    const d = acctDelta(st.type, amt, st.cur, a.currency);
+    if (d === null) { acctNote.append(h('span', { class: 'neg' }, 'Set your exchange rates first to move ' + SYM[st.cur] + ' into a ' + SYM[a.currency] + ' account.')); return; }
+    acctNote.append(st.type === 'income' ? 'Adds ' : 'Takes ', h('b', null, money(Math.abs(d), a.currency)), ', ' + a.name + ' goes from ' + money(num(a.balance), a.currency) + ' to ', h('b', null, money(num(a.balance) + d, a.currency)));
+  };
+  const paintAcct = () => {
+    clear(acctWrap);
+    acctWrap.hidden = !cache.accounts.length;
+    if (!cache.accounts.length) return;
+    acctWrap.append(
+      h('span', { class: 'field-label' }, st.type === 'income' ? 'Goes into' : 'Paid from'),
+      h('div', { class: 'pill-grid' },
+        h('button', { type: 'button', class: 'pill' + (st.acct === null ? ' on' : ''), onclick: () => { st.acct = null; paintAcct(); } }, 'None'),
+        cache.accounts.map(a => h('button', { type: 'button', class: 'pill' + (String(st.acct) === String(a.id) ? ' on' : ''), onclick: () => {
+          st.acct = a.id;
+          /* match the money to the account when that currency can be typed here */
+          const list = st.cat === 'Trip' ? TRIP_CURS : ['GBP', 'AZN', 'USD'];
+          if (list.includes(a.currency) && !parseAmount(amount.value)) { st.cur = a.currency; paintCur(); }
+          paintAcct();
+        } }, h('span', { class: 'emo', 'aria-hidden': 'true' }, (ACCOUNT_KINDS[a.kind] || ACCOUNT_KINDS.other)[0]), a.name, h('small', { class: 'pill-note' }, money(num(a.balance), a.currency))))),
+      acctNote);
+    paintAcctNote();
+  };
+  amount.addEventListener('input', () => { label(); paintAcctNote(); });
   amount.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); amount.blur(); } });
   desc.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveBtn.click(); } });
 
   const curBox = h('div', { class: 'cur-box' });
   const paintCur = () => {
-    const list = st.cat === 'Trip' ? TRIP_CURS : ['GBP', 'AZN'];
+    const list = st.cat === 'Trip' ? TRIP_CURS : ['GBP', 'AZN', 'USD'];
     if (!list.includes(st.cur)) st.cur = list[0];
-    clear(curBox); curBox.appendChild(seg(list.map(c => [c, SYM[c]]), st.cur, v => { st.cur = v; label(); }));
-    label();
+    clear(curBox); curBox.appendChild(seg(list.map(c => [c, SYM[c]]), st.cur, v => { st.cur = v; label(); paintAcctNote(); }));
+    label(); paintAcctNote();
   };
   const pickCat = c => {
     const wasTrip = st.cat === 'Trip';
@@ -5233,9 +5800,9 @@ function openEntrySheet(preset = {}) {
           h('span', { class: 'emo', 'aria-hidden': 'true' }, SUB_EMOJI[sb] || ''), sb)))) : null]);
   };
   const typeSeg = seg([['expense', 'Expense', 'out'], ['income', 'Income', 'in']], st.type, v => {
-    st.type = v; st.cat = null; st.sub = null; paintCats(); paintSubs(); paintTrip(); paintCur();
+    st.type = v; st.cat = null; st.sub = null; paintCats(); paintSubs(); paintTrip(); paintCur(); paintAcct();
   }, { full: true });
-  paintCats(); paintSubs(); paintTrip(); paintCur();
+  paintCats(); paintSubs(); paintTrip(); paintCur(); paintAcct();
 
   saveBtn.addEventListener('click', async () => {
     const a = parseAmount(amount.value);
@@ -5245,21 +5812,38 @@ function openEntrySheet(preset = {}) {
     const d = desc.value.trim() || st.sub || st.cat;
     const row = { date: st.date, type: st.type, amount: a, currency: st.cur, description: d, category: st.cat, subcategory: st.sub, user_id: user.id };
     if (isTrip && tripStore === 'db' && st.trip) row.trip_id = st.trip;
+    const acct = acctById(st.acct);
+    const delta = acct ? acctDelta(st.type, a, st.cur, acct.currency) : null;
+    if (acct && delta === null) return toast('Set your exchange rates first, or pick an account in ' + SYM[st.cur], 'error');
+    if (acct && acctCol() !== false) { row.account_id = String(acct.id); row.account_amount = delta; }
     saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
-    let { error } = await db.from('entries').insert([row]);
+    const ins = r2 => db.from('entries').insert([r2]).select();
+    let { data: made, error } = await ins(row);
+    if (error && /account_(id|amount)/.test(error.message || '')) {
+      /* the balance still moves; deleting it later puts the money back once the column exists */
+      delete row.account_id; delete row.account_amount; ({ data: made, error } = await ins(row));
+    }
     if (error && row.trip_id && /trip_id/.test(error.message || '')) {
       /* the trips table is there but the expenses column is not: save it anyway, linked by date */
-      delete row.trip_id; ({ error } = await db.from('entries').insert([row]));
+      delete row.trip_id; ({ data: made, error } = await ins(row));
       if (!error) toast('Saved. Run the trips SQL again to link expenses to a trip yourself', 'error');
     }
     saveBtn.disabled = false; label();
     if (error) return toast('Could not save: ' + error.message, 'error');
+    let moved = '';
+    if (acct) {
+      const newId = Array.isArray(made) && made[0] ? made[0].id : null;
+      if (!row.account_id && newId != null) { const m = load('ledger.entryAcct', {}); m[newId] = { a: String(acct.id), v: delta }; save('ledger.entryAcct', m); }
+      const nb = await moveBalance(acct.id, delta);
+      if (nb !== null) moved = '. ' + acct.name + ' is now ' + money(nb, acct.currency);
+      save('ledger.lastAcct', acct.id);
+    } else save('ledger.lastAcct', null);
     save(isTrip ? 'ledger.lastTripCur' : 'ledger.lastCur', st.cur);
     ui.day = st.date; ui.month = ui.day.slice(0, 7);
     ui.flashKey = ui.day + '|' + d + '|' + a;
     closeSheet();
     const tr = isTrip ? (row.trip_id ? tripById(row.trip_id) : tripForDate(st.date)) : null;
-    toast(st.type === 'income' ? 'Income saved' : tr ? 'Saved to ' + tr.name : 'Expense saved');
+    toast((st.type === 'income' ? 'Income saved' : tr ? 'Saved to ' + tr.name : 'Expense saved') + moved);
     if (st.cur === 'TRY' && !tryPerUsd() && ratesReady()) fetchLiveRates();   // so lira can be converted
     refreshAll();
   });
@@ -5268,7 +5852,7 @@ function openEntrySheet(preset = {}) {
     h('div', { class: 'field' }, typeSeg),
     h('div', { class: 'amount-wrap' }, amount, curBox),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Category'), catGrid),
-    subWrap, tripWrap,
+    subWrap, tripWrap, acctWrap,
     field('Note', desc)),
     { onOpen: () => amount.focus(), footer: h('div', { class: 'foot-row' }, dateChip, saveBtn) });
 }
@@ -5447,6 +6031,90 @@ function openAccountSheet() {
 }
 
 /* ══════════════════════════ ACTIONS ══════════════════════════ */
+/* ── cash and bank: entries can move a balance ── */
+const acctById = id => id == null ? null : cache.accounts.find(a => String(a.id) === String(id)) || null;
+/* does the expenses table have the account columns? null when there is nothing to tell by */
+const acctCol = () => cache.entries.length ? ('account_id' in cache.entries[0]) : null;
+/* how much a balance moves: income adds, an expense takes away, in the account's own currency */
+function acctDelta(type, amount, cur, acctCur) {
+  const v = cur === acctCur ? amount : conv(amount, cur, acctCur);
+  if (!Number.isFinite(v)) return null;
+  return Math.round((type === 'income' ? v : -v) * 100) / 100;
+}
+/* the account an entry moved, and by how much */
+function entryLink(e) {
+  if (e.account_id != null && e.account_id !== '') return { a: String(e.account_id), v: num(e.account_amount) };
+  const m = load('ledger.entryAcct', {});
+  return m[e.id] || null;
+}
+async function moveBalance(id, delta) {
+  const a = acctById(id);
+  if (!a || !Number.isFinite(delta)) return null;
+  const nb = Math.round((num(a.balance) + delta) * 100) / 100, now = new Date().toISOString();
+  const { error } = await db.from('accounts').update({ balance: nb, updated_at: now }).eq('id', a.id);
+  if (error) { toast('Saved, but ' + a.name + ' could not be updated: ' + error.message, 'error'); return null; }
+  a.balance = nb; a.updated_at = now;
+  return nb;
+}
+async function removeEntry(e) {
+  const link = entryLink(e), a = link ? acctById(link.a) : null;
+  const back = a && link.v ? ' ' + money(Math.abs(link.v), a.currency) + (link.v < 0 ? ' goes back to ' : ' comes off ') + a.name + '.' : '';
+  if (!confirm('Delete this entry?' + back + ' This cannot be undone.')) return;
+  const { error } = await db.from('entries').delete().eq('id', e.id);
+  if (error) return toast('Could not delete: ' + error.message, 'error');
+  let msg = 'Deleted';
+  if (a && link.v) { const nb = await moveBalance(a.id, -link.v); if (nb !== null) msg += '. ' + a.name + ' is back to ' + money(nb, a.currency); }
+  const m = load('ledger.entryAcct', {}); if (m[e.id]) { delete m[e.id]; save('ledger.entryAcct', m); }
+  toast(msg); refreshAll();
+}
+const ACCTS_SQL = `-- Ledger: link expenses and income to your accounts. Run this once in Supabase, SQL Editor, New query.
+alter table public.entries add column if not exists account_id text;
+alter table public.entries add column if not exists account_amount numeric;`;
+function openAcctSetupSheet() {
+  openSheet('Remember which account', h('div', null,
+    h('p', { class: 'hint' }, 'Balances already change when you pick an account. Run this once so Ledger also remembers which account each entry used. Then deleting an entry puts the money back on any device.'),
+    h('ol', { class: 'm-steps-howto' },
+      h('li', null, 'Open your project on supabase.com.'),
+      h('li', null, 'Go to SQL Editor and click New query.'),
+      h('li', null, 'Paste the text below and press Run.')),
+    h('pre', { class: 'm-sql' }, ACCTS_SQL),
+    h('div', { class: 'hint box', style: { marginTop: '12px' } }, 'This adds two empty columns to your expenses. Nothing you saved is changed.')),
+    { footer: h('div', { class: 'foot-row' },
+      h('button', { class: 'btn btn-ghost', onclick: () => copyText(ACCTS_SQL) }, 'Copy SQL'),
+      h('button', { class: 'btn btn-primary', onclick: async () => { closeSheet(); await refreshAll(); toast(acctCol() ? 'Linked. Ledger now remembers the account' : 'Not there yet. Run the SQL, then try again', acctCol() ? 'ok' : 'error'); } }, 'Check again')) });
+}
+/* change a balance by hand: type the new balance, or add or take an amount */
+function openAdjustSheet(a) {
+  const cur = a.currency, sym = SYM[cur] || cur;
+  let mode = 'set';
+  const inp = h('input', { class: 'amount-input', type: 'text', inputmode: 'decimal', value: String(num(a.balance)), 'aria-label': 'Amount', autocomplete: 'off' });
+  const prev = h('div', { class: 'acct-note' });
+  const btn = h('button', { class: 'btn btn-primary' }, 'Save balance');
+  const target = () => { const v = parseAmount(inp.value); if (!Number.isFinite(v)) return null; return mode === 'set' ? v : mode === 'add' ? num(a.balance) + v : num(a.balance) - v; };
+  const paint = () => {
+    const t = target(); clear(prev);
+    if (t === null) prev.textContent = 'Type an amount';
+    else prev.append('From ' + money(num(a.balance), cur) + ' to ', h('b', null, money(t, cur)));
+    btn.textContent = mode === 'set' ? 'Save balance' : mode === 'add' ? 'Add money' : 'Take money out';
+  };
+  inp.addEventListener('input', paint);
+  const modeSeg = seg([['set', 'New balance'], ['add', '＋ Add'], ['take', '－ Take out']], mode, v => { mode = v; inp.value = v === 'set' ? String(num(a.balance)) : ''; paint(); inp.focus(); }, { full: true });
+  btn.addEventListener('click', async () => {
+    const t = target(); if (t === null) return shake(inp);
+    btn.disabled = true; await saveBalance(a.id, Math.round(t * 100) / 100); closeSheet();
+  });
+  const linked = cache.entries.filter(e => { const l = entryLink(e); return l && l.a === String(a.id); }).slice(0, 6);
+  paint();
+  openSheet((ACCOUNT_KINDS[a.kind] || ACCOUNT_KINDS.other)[0] + ' ' + a.name, h('div', null,
+    h('div', { class: 'field' }, modeSeg),
+    h('div', { class: 'amount-wrap' }, inp, h('span', { class: 'acct-cur' }, sym)),
+    prev,
+    linked.length ? h('div', { class: 'field', style: { marginTop: '18px' } }, h('span', { class: 'field-label' }, 'Latest entries that moved it'),
+      h('div', { class: 'mini-list' }, linked.map(e => { const l = entryLink(e); return h('div', { class: 'mini-row' },
+        h('span', { class: 'emo', 'aria-hidden': 'true' }, emojiFor(e)), h('span', { class: 'grow' }, e.description, h('small', null, shortDate(e.date))),
+        h('b', { class: l.v >= 0 ? 'pos' : 'neg' }, signed(l.v, cur))); }))) : null),
+    { onOpen: () => { inp.focus(); inp.select?.(); }, footer: btn });
+}
 async function removeRow(table, id, label) {
   if (!confirm('Delete ' + label + '? This cannot be undone.')) return;
   const { error } = await db.from(table).delete().eq('id', id);
@@ -5562,6 +6230,64 @@ async function fetchGoldPrice(want, btn) {
   } catch (err) {
     toast('Could not fetch gold (' + (err.message || err) + '). Type it in instead.', 'error');
     btn.disabled = false; btn.textContent = '↻ Fetch live';
+  }
+}
+/* one button: investment prices, the gold price and live exchange rates together */
+let marketsBusy = false;
+function marketsStamp() {
+  const t = [cache.priceStamp, load('ledger.marketsAt', null)].filter(Boolean).sort().pop();
+  if (!t) return 'Not refreshed yet';
+  const min = Math.round((Date.now() - new Date(t)) / 60000);
+  return min < 1 ? 'Updated just now' : min < 60 ? 'Updated ' + min + ' min ago' : min < 1440 ? 'Updated ' + Math.round(min / 60) + ' h ago' : 'Updated ' + new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+function refreshButton(cls = '') {
+  const lab = h('span', { class: 'rf-text' }, h('b', null, 'Refresh prices'), h('small', null, marketsStamp()));
+  return h('button', { class: 'refresh-btn ' + cls + (marketsBusy ? ' busy' : ''), title: 'Refresh investment prices, gold and exchange rates', 'aria-label': 'Refresh investment prices, gold and exchange rates', onclick: refreshMarkets },
+    h('span', { class: 'rf-ico', 'aria-hidden': 'true' }, ico('refresh')), cls.includes('icon-only') ? null : lab);
+}
+async function refreshMarkets() {
+  if (!user || marketsBusy) return;
+  marketsBusy = true;
+  document.querySelectorAll('.refresh-btn, #btnRefreshTop').forEach(x => x.classList.add('busy'));
+  const tickers = [...new Set(buildHoldings().open.map(x => x.ticker))];
+  const done = [], failed = [];
+  try {
+    const { data, error } = await db.functions.invoke('quotes', { body: { tickers: [...tickers, 'GC=F', ...FX_TICKERS], tr_gold: true } });
+    if (error) throw error;
+    if (applyLiveRates(data?.prices)) done.push('rates');
+    const now = new Date().toISOString();
+    /* investments */
+    const got = Object.fromEntries(Object.entries(data?.prices || {}).filter(([t]) => tickers.includes(t)));
+    const names = Object.keys(got);
+    if (names.length) {
+      const { error: e2 } = await db.from('prices').upsert(names.map(t => ({ user_id: user.id, ticker: t, price: Number(got[t]), updated_at: now })), { onConflict: 'user_id,ticker' });
+      if (!e2) { names.forEach(t => { cache.prices[t] = Number(got[t]); }); cache.priceStamp = now; done.push(names.length + (names.length === 1 ? ' price' : ' prices')); }
+    }
+    tickers.filter(t => !names.includes(t)).forEach(t => failed.push(t));
+    /* gold, in the currency you price it in */
+    if (data?.tr_gold?.items?.gram) { trGold = { items: data.tr_gold.items, usdTry: data.prices?.['TRY=X'] || tryPerUsd(), at: now }; save('ledger.trGold', trGold); }
+    const oz = data?.prices?.['GC=F'];
+    let usdG = oz ? oz / GRAMS_PER_TROY_OZ : null;
+    if (!usdG && trGold?.items?.gram && tryPerUsd()) usdG = (trGold.items.gram.buy + trGold.items.gram.sell) / 2 / tryPerUsd();
+    if (usdG) {
+      const want = goldSpot.cur || 'USD', aznPerUsd = data?.prices?.['AZN=X'];
+      let value = usdG, cur = 'USD';
+      if (want === 'TRY' && trGold?.items?.gram && trGold.at === now) { value = (trGold.items.gram.buy + trGold.items.gram.sell) / 2; cur = 'TRY'; }
+      else if (want === 'TRY' && tryPerUsd()) { value = usdG * tryPerUsd(); cur = 'TRY'; }
+      else if (want === 'AZN' && aznPerUsd) { value = usdG * aznPerUsd; cur = 'AZN'; }
+      else if (want === 'GBP' && ratesReady()) { value = usdG * rates.usdAzn / rates.gbpAzn; cur = 'GBP'; }
+      goldSpot = { price: Number(value.toFixed(2)), cur }; save('ledger.goldSpot', goldSpot); pushSettings();
+      ui.goldStamp = (oz ? 'Gold is ' + money(oz, 'USD') + ' an ounce. ' : '') + 'Fetched ' + new Date(now).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '.';
+      done.push('gold');
+    } else failed.push('gold');
+    if (!done.length) throw new Error('nothing came back');
+    save('ledger.marketsAt', now);
+    toast('Updated ' + done.join(', ') + (failed.length ? '. ' + failed.join(', ') + ' failed' : ''), failed.length ? 'error' : 'ok');
+  } catch (err) {
+    toast('Could not refresh (' + (err.message || err) + '). Try again in a minute.', 'error');
+  } finally {
+    marketsBusy = false;
+    renderAll();
   }
 }
 async function saveBalance(id, balance) {
