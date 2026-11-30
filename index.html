@@ -1427,7 +1427,7 @@ function ico(name) {
 const PRIMARY = {};
 const EXPENSE_CATS = ['Restaurant','Food Order','Market','Meat','Cigarettes','Transport','Trip','Shopping','Health','Entertainment','Monthly Payments','Date & Romantic','Other'];
 const INCOME_CATS  = ['Scholarship','Mama','Manat','Salary','Freelance','Cashback','VAT','Other'];
-const SUBCATS = { 'Transport': ['Taxi','Bus','Metro','Train','Airplane','Car Rental'], 'Monthly Payments': ['Subscriptions','Credit'] };
+const SUBCATS = { 'Transport': ['Taxi','Bus','Metro','Train','Airplane','Car Rental'], 'Monthly Payments': ['Subscriptions','Credit','Lebara','iCloud'] };
 const CAT_EMOJI = {
   'Restaurant':'🍽️','Food Order':'🛵','Market':'🛒','Meat':'🥩','Cigarettes':'🚬','Transport':'🚕','Shopping':'🛍️','Health':'💊',
   'Entertainment':'🎬','Monthly Payments':'🧾','Date & Romantic':'💕','Other':'📦',
@@ -1436,7 +1436,7 @@ const CAT_EMOJI = {
   'Cashback':'🪙','VAT':'🏛️',
   'Trip':'🧳','Hotel / Hostel':'🏨','Coffee & Snacks':'☕','Gifts & Souvenirs':'🎁','Tickets & Tours':'🎟️','SIM & Internet':'📶','Visa & Insurance':'🛂'
 };
-const SUB_EMOJI = { 'Taxi':'🚕','Bus':'🚌','Metro':'🚇','Train':'🚆','Airplane':'✈️','Ferry':'⛴️','Car Rental':'🚗', 'Subscriptions':'🔁','Credit':'💳' };
+const SUB_EMOJI = { 'Taxi':'🚕','Bus':'🚌','Metro':'🚇','Train':'🚆','Airplane':'✈️','Ferry':'⛴️','Car Rental':'🚗', 'Subscriptions':'🔁','Credit':'💳','Lebara':'📱','iCloud':'☁️' };
 const KARATS = [[24,'99.9%'],[22,'91.6%'],[21,'87.5%'],[18,'75%'],[14,'58.5%'],[9,'37.5%']];
 const KARAT_FINENESS = { 24: 0.999, 22: 0.916, 21: 0.875, 18: 0.750, 14: 0.585, 9: 0.375 };
 const SYM = { GBP: '£', AZN: '₼', USD: '$', TRY: '₺', EUR: '€' };
@@ -3189,8 +3189,9 @@ function homeInsights(b, monthRows, spent, sameDay, pym) {
   }
   const mp = monthRows.filter(e => e.category === 'Monthly Payments');
   if (mp.length) {
-    const subs = sumBase(mp.filter(e => e.subcategory === 'Subscriptions'), b), credit = sumBase(mp.filter(e => e.subcategory === 'Credit'), b);
-    out.push({ emoji: '🔁', title: 'Monthly payments: ' + money(sumBase(mp, b), b), sub: (subs ? 'Subscriptions ' + money(subs, b) : '') + (subs && credit ? ', ' : '') + (credit ? 'credit ' + money(credit, b) : '') + (subs || credit ? '. ' : '') + 'These repeat, so they are the easiest to cut.', onclick: toCat('Monthly Payments') });
+    const parts = SUBCATS['Monthly Payments'].map(k => [k, sumBase(mp.filter(e => e.subcategory === k), b)]).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]);
+    const list = parts.map(([k, v], i) => (i ? k === 'Credit' ? 'credit' : k : k) + ' ' + money(v, b)).join(', ');
+    out.push({ emoji: '🔁', title: 'Monthly payments: ' + money(sumBase(mp, b), b), sub: (list ? list + '. ' : '') + 'These repeat, so they are the easiest to cut.', onclick: toCat('Monthly Payments') });
   }
   const days = Number(t.slice(8, 10)), spentDays = new Set(monthRows.map(e => e.date)).size, free = days - spentDays;
   if (days >= 5 && free > 0) out.push({ emoji: '✨', title: free + (free === 1 ? ' day' : ' days') + ' with no spending this month', sub: 'Out of ' + days + ' so far. Small streaks add up.', onclick: () => go('expenses') });
@@ -3299,10 +3300,23 @@ function matchCat(e) {
   if (!f.cats.length && !f.subs.length) return true;
   return f.cats.includes(e.category || 'Other') || (e.subcategory && f.subs.includes(subKey(e.category, e.subcategory)));
 }
+/* the words in the search box: spaces or commas split them, "quotes" keep a phrase together */
+function searchTerms(q = anQ) {
+  const out = [], re = /"([^"]+)"|([^\s,]+)/g;
+  let m;
+  while ((m = re.exec(q))) { const t = (m[1] || m[2]).trim().toLowerCase(); if (t && !out.includes(t)) out.push(t); }
+  return out;
+}
+/* an entry matches if it contains any of the words */
 function matchQ(e) {
-  if (!anQ) return true;
-  const q = anQ.toLowerCase();
-  return [e.description, e.category, e.subcategory, e.category === 'Trip' ? tripOf(e)?.name : ''].join(' ').toLowerCase().includes(q);
+  const terms = searchTerms();
+  if (!terms.length) return true;
+  const text = [e.description, e.category, e.subcategory, e.category === 'Trip' ? tripOf(e)?.name : ''].join(' ').toLowerCase();
+  return terms.some(t => text.includes(t));
+}
+function dropTerm(t) {
+  anQ = searchTerms().filter(x => x !== t).map(x => /[\s,]/.test(x) ? '"' + x + '"' : x).join(' ');
+  anLimit = 30; renderAnalysis();
 }
 const matchAll = e => matchCat(e) && matchQ(e);
 /* the one category everything is filtered to, if there is one */
@@ -3400,7 +3414,7 @@ function timePicker(r) {
 function filterBar(type) {
   const f = fState();
   const n = f.cats.length + f.subs.length;
-  const search = h('input', { class: 'input an-search', id: 'anSearch', type: 'search', placeholder: '🔎 Search notes', value: anQ, 'aria-label': 'Search notes and categories', autocomplete: 'off' });
+  const search = h('input', { class: 'input an-search', id: 'anSearch', type: 'search', placeholder: '🔎 Search, e.g. lebara icloud', value: anQ, 'aria-label': 'Search notes and categories', autocomplete: 'off' });
   search.addEventListener('input', () => {
     clearTimeout(anQTimer);
     anQTimer = setTimeout(() => {
@@ -3418,7 +3432,7 @@ function filterBar(type) {
       search,
       h('button', { class: 'btn ' + (n ? 'btn-soft' : 'btn-ghost') + ' sm an-cat-btn', onclick: () => openFilterSheet(type) }, '☰ Categories', n ? h('span', { class: 'm-count' }, String(n)) : null)),
     n || anQ ? h('div', { class: 'an-chips' }, chips,
-      anQ ? h('button', { class: 'chip-x', onclick: () => { anQ = ''; renderAnalysis(); } }, '“' + anQ + '”', h('span', { 'aria-hidden': 'true' }, '✕')) : null,
+      searchTerms().map(t => h('button', { class: 'chip-x', 'aria-label': 'Remove ' + t + ' from search', onclick: () => dropTerm(t) }, '“' + t + '”', h('span', { 'aria-hidden': 'true' }, '✕'))),
       h('button', { class: 'an-clear', onclick: () => { anQ = ''; setFilter([], []); } }, 'Clear all')) : null);
 }
 
