@@ -1298,6 +1298,84 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
   .rd-shape, .rd-dot, .dl-bar i, .spark-bar { animation: none; }
 }
 
+/* ───────── analysis: cards and accounts ───────── */
+.sub-title { font-size: 14px; font-weight: 700; color: var(--ink-2); margin: 0 0 10px 2px; }
+.acct-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 14px; margin-bottom: 18px; perspective: 900px; }
+@media (max-width: 720px) { .acct-cards { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 10px; margin: 0 -2px 14px; scrollbar-width: none; } .acct-cards::-webkit-scrollbar { display: none; } .acct-card { scroll-snap-align: start; } }
+.acct-card {
+  --rx: 0deg; --ry: 0deg; --gx: 30%; --gy: 0%;
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 4px;
+  min-height: 196px; padding: 16px 18px 14px; border-radius: 20px; color: #fff;
+  background:
+    radial-gradient(120% 90% at var(--gx) var(--gy), rgba(255,255,255,.22), transparent 55%),
+    linear-gradient(140deg, color-mix(in srgb, var(--ac) 88%, #fff 12%) 0%, var(--ac) 45%, color-mix(in srgb, var(--ac) 55%, #000 45%) 100%);
+  box-shadow: 0 18px 36px -22px color-mix(in srgb, var(--ac) 80%, transparent), inset 0 1px 0 rgba(255,255,255,.25);
+  transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d;
+  transition: transform .25s ease-out, opacity .25s, box-shadow .25s, filter .25s;
+  animation: acIn .7s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i) * 70ms);
+}
+@keyframes acIn { from { opacity: 0; transform: translateY(16px) rotateX(18deg); } }
+/* fine stripes, like a printed card */
+.acct-card::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .14;
+  background: repeating-linear-gradient(115deg, transparent 0 14px, rgba(255,255,255,.5) 14px 15px); -webkit-mask-image: linear-gradient(90deg, transparent 30%, #000); mask-image: linear-gradient(90deg, transparent 30%, #000); }
+.acct-card:hover { box-shadow: 0 26px 44px -22px color-mix(in srgb, var(--ac) 95%, transparent), inset 0 1px 0 rgba(255,255,255,.3); }
+.acct-card.on { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--ac), 0 26px 44px -22px color-mix(in srgb, var(--ac) 95%, transparent); }
+.acct-cards.has-pick .acct-card:not(.on) { opacity: .45; filter: saturate(.6); }
+.acct-cards.has-pick .acct-card:not(.on):hover { opacity: .85; filter: none; }
+.acct-card.none { color: var(--ink); background: var(--surface-2); border: 1.5px dashed var(--line-2); box-shadow: none; }
+.acct-card.none::before { display: none; }
+.ac-hit { position: absolute; inset: 0; z-index: 2; background: none; border: 0; border-radius: inherit; cursor: pointer; }
+.ac-hit:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ac-top { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14.5px; }
+.ac-emo { font-size: 17px; }
+.ac-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ac-cur { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.2); font-weight: 800; font-size: 13px; }
+.ac-chipset { display: block; width: 30px; height: 22px; margin: 8px 0 2px; border-radius: 5px; background: linear-gradient(135deg, #f6e3a6, #c9a24c 60%, #f2dc9b); box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); position: relative; }
+.ac-chipset::after { content: ''; position: absolute; inset: 5px 9px; border: 1px solid rgba(0,0,0,.25); border-radius: 2px; }
+.acct-card.none .ac-top { margin-bottom: 26px; }
+.acct-card { container-type: inline-size; }
+.ac-amt { font-family: var(--font-display); font-size: min(30px, 12.5cqi); white-space: nowrap; font-weight: 750; letter-spacing: -.035em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.ac-sub { font-size: 12.5px; font-weight: 600; opacity: .85; }
+.ac-share { height: 5px; border-radius: 3px; background: rgba(255,255,255,.22); margin-top: 8px; overflow: hidden; }
+.acct-card.none .ac-share { background: var(--surface-3); }
+.ac-share i { display: block; height: 100%; border-radius: 3px; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.7); transform-origin: left; animation: growX 1s .25s cubic-bezier(.22,1,.36,1) both; }
+.acct-card.none .ac-share i { background: var(--muted); box-shadow: none; }
+.ac-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 650; opacity: .9; margin-top: 2px; }
+.ac-chip { padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.2); font-size: 11.5px; font-weight: 750; }
+.acct-card.none .ac-chip { background: var(--surface-3); }
+.ac-spark { margin-top: 6px; opacity: .95; }
+.ac-spark .chart { height: 34px; }
+.ac-spark .spark-dot { stroke: var(--ac); }
+.ac-spark .hit { pointer-events: none; }
+.ac-bal { font-size: 11.5px; font-weight: 600; opacity: .8; margin-top: 2px; }
+.ac-bal b { font-weight: 800; }
+.acct-grid { align-items: start; }
+/* hovering a card lights its colour in both charts */
+.acct-sec .fade { opacity: .22 !important; transition: opacity .2s; }
+.stk-svg text { font-size: 11px; fill: var(--muted); font-weight: 550; font-variant-numeric: tabular-nums; }
+.stk-col { transform-box: fill-box; transform-origin: bottom; animation: growY .7s cubic-bezier(.22,1,.36,1) both; transition: opacity .15s; }
+.stk-col.dim { opacity: .35; }
+.stk-seg { transition: opacity .2s; }
+.acct-mix { display: flex; flex-direction: column; gap: 16px; }
+.mix-row { animation: acIn .6s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i) * 80ms); transition: opacity .2s; }
+.mix-head { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; margin-bottom: 7px; }
+.mix-head b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.mix-dot { width: 10px; height: 10px; border-radius: 3px; }
+.mix-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mix-bar { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; background: var(--surface-3); }
+.mix-bar i { display: block; height: 100%; min-width: 3px; transform-origin: left; animation: growX .9s cubic-bezier(.22,1,.36,1) both; transition: filter .15s, transform .15s; outline: none; }
+.mix-bar i:hover, .mix-bar i:focus-visible { filter: brightness(1.15) drop-shadow(0 0 6px var(--accent-glow)); transform: scaleY(1.25); }
+.mix-top { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.mix-top span { display: inline-flex; align-items: center; gap: 5px; }
+.mix-top i { width: 7px; height: 7px; border-radius: 2px; }
+.acct-empty { display: flex; align-items: center; gap: 22px; }
+.acct-empty b { font-size: 15px; }
+.acct-empty p { margin: 6px 0 12px; color: var(--ink-2); font-size: 14px; max-width: 56ch; }
+.acct-empty-cards { position: relative; width: 120px; height: 86px; flex: none; }
+.acct-empty-cards i { position: absolute; width: 96px; height: 62px; border-radius: 10px; background: linear-gradient(140deg, color-mix(in srgb, var(--ac) 85%, #fff), var(--ac)); left: calc(var(--i) * 10px); top: calc(var(--i) * 10px); transform: rotate(calc(-8deg + var(--i) * 6deg)); box-shadow: 0 8px 18px -10px var(--ac); animation: acIn .7s both; animation-delay: calc(var(--i) * 90ms); }
+@media (max-width: 560px) { .acct-empty { flex-direction: column; align-items: flex-start; } }
+@media (prefers-reduced-motion: reduce) { .acct-card, .mix-row, .stk-col, .ac-share i, .mix-bar i, .acct-empty-cards i { animation: none !important; } .acct-card { transform: none !important; } }
+
 /* appearance sheet */
 .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 @media (min-width: 520px) { .theme-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
@@ -3318,7 +3396,7 @@ function dropTerm(t) {
   anQ = searchTerms().filter(x => x !== t).map(x => /[\s,]/.test(x) ? '"' + x + '"' : x).join(' ');
   anLimit = 30; renderAnalysis();
 }
-const matchAll = e => matchCat(e) && matchQ(e);
+const matchAll = e => matchCat(e) && matchQ(e) && matchAcct(e);
 /* the one category everything is filtered to, if there is one */
 function oneCat() {
   const f = fState();
@@ -3369,7 +3447,7 @@ function renderAnalysis() {
   const rows = all.filter(matchAll);
   root.appendChild(h('div', { class: 'caption an-caption' },
     fmtDate(r.from) + ' to ' + fmtDate(r.to) + ', ' + rows.length + (rows.length === 1 ? (isInc ? ' payment' : ' expense') : (isInc ? ' payments' : ' expenses')) +
-    (catOn() || anQ ? ' match your filter, out of ' + all.length : '')));
+    (catOn() || anQ || anAcct ? ' match your filter, out of ' + all.length : '')));
 
   if (!ready) {
     root.appendChild(ratesCallout());
@@ -3431,9 +3509,10 @@ function filterBar(type) {
     h('div', { class: 'an-filter-row' },
       search,
       h('button', { class: 'btn ' + (n ? 'btn-soft' : 'btn-ghost') + ' sm an-cat-btn', onclick: () => openFilterSheet(type) }, '☰ Categories', n ? h('span', { class: 'm-count' }, String(n)) : null)),
-    n || anQ ? h('div', { class: 'an-chips' }, chips,
+    n || anQ || anAcct ? h('div', { class: 'an-chips' }, chips,
+      anAcct ? h('button', { class: 'chip-x', title: 'Remove this filter', onclick: () => setAcct(null) }, h('span', { class: 'emo', 'aria-hidden': 'true' }, acctEmo(String(anAcct))), acctName(String(anAcct)), h('span', { 'aria-hidden': 'true' }, '✕')) : null,
       searchTerms().map(t => h('button', { class: 'chip-x', 'aria-label': 'Remove ' + t + ' from search', onclick: () => dropTerm(t) }, '“' + t + '”', h('span', { 'aria-hidden': 'true' }, '✕'))),
-      h('button', { class: 'an-clear', onclick: () => { anQ = ''; setFilter([], []); } }, 'Clear all')) : null);
+      h('button', { class: 'an-clear', onclick: () => { anQ = ''; anAcct = null; save('ledger.anAcct', null); setFilter([], []); } }, 'Clear all')) : null);
 }
 
 function openFilterSheet(type) {
@@ -3501,7 +3580,7 @@ function spendDashboard(root, { r, end, b, rows, all }) {
   const prevR = previousRange(r);
   const prevRows = prevR ? spendRows(prevR.from, prevR.to).filter(matchAll) : [];
   const prevSpent = prevR ? sumBase(prevRows, b) : null;
-  const filtered = catOn() || !!anQ;
+  const filtered = catOn() || !!anQ || !!anAcct;
 
   /* the deck: the big number, two rings, and four tiles that each carry a small trend */
   const delta = deltaChip(spent, prevSpent, false);
@@ -3521,7 +3600,7 @@ function spendDashboard(root, { r, end, b, rows, all }) {
   else if (mFrac !== null) verdict = [mFrac > 1.02 ? 'hot' : mFrac < .98 ? 'cool' : 'even', Math.round(mFrac * 100) + '% of what ' + tag + ' cost.'];
   root.appendChild(h('section', { class: 'an-deck', 'aria-label': 'Summary' },
     h('div', { class: 'deck-main' },
-      h('div', { class: 'hero-label' }, periodPhrase(r) + (filtered ? ' on ' + (catOn() ? filterText() : 'matches') : '')),
+      h('div', { class: 'hero-label' }, periodPhrase(r) + (catOn() || anQ ? ' on ' + (catOn() ? filterText() : 'matches') : '') + (anAcct ? ' from ' + acctName(String(anAcct)) : '')),
       h('div', { class: 'hero-nums' }, countEl(spent, v => money(v, b))),
       h('div', { class: 'hero-sub' }, delta, prevR ? h('span', null, 'compared with ' + prevR.label) : null,
         filtered && everything > 0 ? h('span', { class: 'chip neutral' }, Math.round(spent / everything * 100) + '% of all spending') : null),
@@ -3555,7 +3634,7 @@ function spendDashboard(root, { r, end, b, rows, all }) {
     fourth));
 
   if (!upto.length && !rows.length) {
-    root.appendChild(h('div', { class: 'list' }, empty('🔍', filtered ? 'Nothing matches your filter in this period.' : 'Nothing spent in this period.', filtered ? { label: 'Clear filters', onclick: () => { anQ = ''; setFilter([], []); } } : null)));
+    root.appendChild(h('div', { class: 'list' }, empty('🔍', filtered ? 'Nothing matches your filter in this period.' : 'Nothing spent in this period.', filtered ? { label: 'Clear filters', onclick: () => { anQ = ''; anAcct = null; save('ledger.anAcct', null); setFilter([], []); } } : null)));
     return;
   }
 
@@ -3627,6 +3706,7 @@ function spendDashboard(root, { r, end, b, rows, all }) {
       h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, x.e.description || x.e.category), h('div', { class: 'row-sub' }, shortDate(x.e.date) + ', ' + catLabel(x.e))),
       h('div', { class: 'amt' }, money(x.v, b)))))));
   root.appendChild(h('div', { class: 'section' }, twoA));
+  { const ac = accountsSection({ r, end, b, type: 'expense' }); if (ac) root.appendChild(ac); }
   if (one === 'Trip') { const ts = tripsInAnalysis(upto, b); if (ts) root.appendChild(ts); }
 
   /* habits: weekday and calendar */
@@ -3678,7 +3758,7 @@ function incomeDashboard(root, { r, end, b, rows, all }) {
   const nI = Math.max(0, daysBetween(r.from, end) + 1), totI = daysBetween(r.from, r.to) + 1;
   root.appendChild(h('section', { class: 'an-deck', 'aria-label': 'Summary' },
     h('div', { class: 'deck-main' },
-      h('div', { class: 'hero-label' }, periodPhrase(r, 'Income') + (catOn() ? ' from ' + filterText() : '')),
+      h('div', { class: 'hero-label' }, periodPhrase(r, 'Income') + (catOn() ? ' from ' + filterText() : '') + (anAcct ? ' into ' + acctName(String(anAcct)) : '')),
       h('div', { class: 'hero-nums' }, countEl(income, v => money(v, b))),
       h('div', { class: 'hero-sub' }, deltaChip(income, prevIncome, true), prevR ? h('span', null, 'compared with ' + prevR.label) : null),
       rate !== null ? h('div', { class: 'deck-verdict ' + (rate >= 20 ? 'cool' : rate >= 0 ? 'even' : 'hot') }, h('i', { 'aria-hidden': 'true' }),
@@ -3696,6 +3776,7 @@ function incomeDashboard(root, { r, end, b, rows, all }) {
   const prevSrc = prevR ? new Map(categoryRows(incomeRows(prevR.from, prevR.to).filter(matchAll), e => inBase(e, b)).map(c => [c.key, c.value])) : null;
   root.appendChild(section('Where it came from', (prevR ? 'Arrows compare with ' + prevR.label + '. Green means more came in. ' : '') + (finePointer() ? 'Click' : 'Tap') + ' a source to see only that.',
     h('div', { class: 'panel' }, sources.length ? donut(sources, b, { prev: prevSrc, max: 8, upIsGood: true, centerLabel: 'All income', palette: ['var(--c3)', 'var(--c1)', 'var(--c4)', 'var(--c5)', 'var(--c6)', 'var(--c7)', 'var(--c8)', 'var(--c2)'], onPick: x => x.key === '__rest' ? openFilterSheet('income') : setFilter(oneCat() === x.key ? [] : [x.key], []) }) : h('div', { class: 'empty' }, 'No income in this period.'))));
+  { const ac = accountsSection({ r, end, b, type: 'income' }); if (ac) root.appendChild(ac); }
   const endYm = end.slice(0, 7), months = [];
   for (let i = 11; i >= 0; i--) {
     const ym = addMonths(endYm, -i), mb = monthBounds(ym);
@@ -4089,6 +4170,177 @@ function anReveal(root) {
   const els = [...root.querySelectorAll(':scope > .section, :scope > .an-deck, :scope > .stats')];
   const io = new IntersectionObserver(list => list.forEach(en => { if (en.isIntersecting) { en.target.classList.add('rv-in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
   els.forEach((el, i) => { el.classList.add('rv'); el.style.setProperty('--rv-d', Math.min(i, 3) * 70 + 'ms'); io.observe(el); });
+}
+
+/* ══════════════ cards and accounts: where the money came out of ══════════════ */
+let anAcct = load('ledger.anAcct', null);           // an account id, '__none' for not linked, or null for all
+function setAcct(id) { anAcct = id; save('ledger.anAcct', id); anDay = null; anLimit = 30; renderAnalysis(); }
+/* which account an entry used, or '__none' */
+function acctKey(e) { const l = entryLink(e); return l && acctById(l.a) ? String(l.a) : '__none'; }
+function matchAcct(e) { return !anAcct || acctKey(e) === String(anAcct); }
+const acctName = id => id === '__none' ? 'Not linked' : acctById(id)?.name || 'Account';
+const acctEmo = id => id === '__none' ? '🔗' : (ACCOUNT_KINDS[acctById(id)?.kind] || ACCOUNT_KINDS.other)[0];
+const acctColor = id => { if (id === '__none') return 'var(--bar-muted)'; const i = cache.accounts.findIndex(a => String(a.id) === String(id)); return ACCT_SERIES[(i < 0 ? 7 : i) % ACCT_SERIES.length]; };
+/* account colours skip the orange early on, so it never sits next to an orange theme colour */
+const ACCT_SERIES = ['var(--c1)', 'var(--c3)', 'var(--c7)', 'var(--c5)', 'var(--c4)', 'var(--c6)', 'var(--c8)', 'var(--c2)'];
+
+/* the full section: a card for each account, the split over time, and what each account paid for */
+function accountsSection({ r, end, b, type }) {
+  if (!cache.accounts.length) return null;
+  const isIn = type === 'income';
+  const pick = e => matchCat(e) && matchQ(e);
+  const rows = (isIn ? incomeRows(r.from, end) : spendRows(r.from, end)).filter(pick);
+  const prevR = previousRange(r);
+  const prevRows = prevR ? (isIn ? incomeRows(prevR.from, prevR.to) : spendRows(prevR.from, prevR.to)).filter(pick) : [];
+  const ids = [...cache.accounts.map(a => String(a.id)), '__none'];
+  const stat = new Map(ids.map(id => [id, { id, value: 0, own: 0, count: 0, prev: 0, byDate: new Map(), cats: new Map() }]));
+  rows.forEach(e => {
+    const v = inBase(e, b); if (!Number.isFinite(v)) return;
+    const k = acctKey(e), st = stat.get(k);
+    st.value += v; st.count++;
+    st.byDate.set(e.date, (st.byDate.get(e.date) || 0) + v);
+    st.cats.set(e.category || 'Other', (st.cats.get(e.category || 'Other') || 0) + v);
+    const l = entryLink(e); if (l && k !== '__none') st.own += Math.abs(l.v);
+  });
+  prevRows.forEach(e => { const v = inBase(e, b); if (Number.isFinite(v)) stat.get(acctKey(e)).prev += v; });
+  const total = rows.reduce((a, e) => { const v = inBase(e, b); return a + (Number.isFinite(v) ? v : 0); }, 0);
+  const linked = total - stat.get('__none').value;
+  const title = isIn ? 'Which account it went into' : 'Which card or account paid';
+  const verb = isIn ? 'into' : 'from';
+
+  /* nothing linked yet: explain how to start */
+  if (linked <= 0 && !anAcct) {
+    return section(title, 'Only entries you link to an account show here.',
+      h('div', { class: 'panel acct-empty' },
+        h('div', { class: 'acct-empty-cards', 'aria-hidden': 'true' }, cache.accounts.slice(0, 3).map((a, i) => h('i', { style: { '--ac': acctColor(String(a.id)), '--i': i } }))),
+        h('div', null,
+          h('b', null, 'No ' + (isIn ? 'income' : 'expenses') + ' linked to an account in this period'),
+          h('p', null, 'When you add one, pick an account under ' + (isIn ? 'Goes into' : 'Paid from') + '. It will show up here with its own card, a chart over time and what it paid for.'),
+          h('button', { class: 'btn btn-primary sm', onclick: () => primaryAction() }, isIn ? '＋ Add income' : '＋ Add expense'))));
+  }
+
+  const list = ids.map(id => stat.get(id)).filter(st => st.value > 0 || String(anAcct) === st.id || (st.id !== '__none' && st.prev > 0));
+  list.sort((x, y) => (x.id === '__none') - (y.id === '__none') || y.value - x.value);
+
+  /* the cards */
+  const cards = h('div', { class: 'acct-cards' + (anAcct ? ' has-pick' : ''), role: 'list' }, list.map((st, i) => {
+    const a = acctById(st.id), on = String(anAcct) === st.id;
+    let chip = null;
+    if (prevR && st.prev > 0) { const d = (st.value - st.prev) / st.prev * 100; chip = Math.abs(d) < 1 ? h('span', { class: 'ac-chip' }, 'same') : h('span', { class: 'ac-chip' }, (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(0) + '%'); }
+    else if (prevR && st.value > 0) chip = h('span', { class: 'ac-chip' }, 'new');
+    const sp = st.byDate.size ? (() => { const bk = buckets(r.from, end, st.byDate); return bk.items.length > 1 ? spark(bk.items.map(x => x.value), { labels: bk.items.map(x => x.title), fmt: v => money(v, b), kind: 'bars', color: st.id === '__none' ? 'var(--muted)' : 'rgba(255,255,255,.92)', height: 34 }) : null; })() : null;
+    const card = h('div', { class: 'acct-card' + (st.id === '__none' ? ' none' : '') + (on ? ' on' : ''), role: 'listitem', style: { '--ac': acctColor(st.id), '--i': i } },
+      h('button', { class: 'ac-hit', 'aria-pressed': on ? 'true' : 'false', 'aria-label': (on ? 'Show all accounts' : 'Show only ' + acctName(st.id)), onclick: () => setAcct(on ? null : st.id) }),
+      h('div', { class: 'ac-top' },
+        h('span', { class: 'ac-emo', 'aria-hidden': 'true' }, acctEmo(st.id)),
+        h('span', { class: 'ac-name' }, acctName(st.id)),
+        a ? h('span', { class: 'ac-cur' }, SYM[a.currency] || a.currency) : null),
+      st.id !== '__none' ? h('i', { class: 'ac-chipset', 'aria-hidden': 'true' }) : null,
+      h('div', { class: 'ac-amt' }, countEl(st.value, v => money(v, b), 'ac-num')),
+      h('div', { class: 'ac-sub' },
+        a && a.currency !== b && st.own > 0 ? money(st.own, a.currency) + (isIn ? ' in, ' : ' out, ') : '',
+        st.count + (st.count === 1 ? (isIn ? ' payment' : ' expense') : (isIn ? ' payments' : ' expenses'))),
+      h('div', { class: 'ac-share' }, h('i', { style: { width: (total ? st.value / total * 100 : 0).toFixed(1) + '%' } })),
+      h('div', { class: 'ac-foot' }, h('span', null, (total ? Math.round(st.value / total * 100) : 0) + '% of ' + (isIn ? 'income' : 'spending')), chip),
+      sp ? h('div', { class: 'ac-spark' }, sp) : null,
+      a ? h('div', { class: 'ac-bal' }, 'Balance now ', h('b', null, money(num(a.balance), a.currency))) : null);
+    /* a gentle tilt that follows the mouse */
+    if (finePointer() && !calmMotion()) {
+      card.addEventListener('pointermove', e => { const rc = card.getBoundingClientRect(), x = (e.clientX - rc.left) / rc.width - .5, y = (e.clientY - rc.top) / rc.height - .5; card.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg'); card.style.setProperty('--ry', (x * 9).toFixed(2) + 'deg'); card.style.setProperty('--gx', ((x + .5) * 100).toFixed(0) + '%'); card.style.setProperty('--gy', ((y + .5) * 100).toFixed(0) + '%'); });
+      card.addEventListener('pointerleave', () => { card.style.setProperty('--rx', '0deg'); card.style.setProperty('--ry', '0deg'); });
+    }
+    /* light up its colour in the charts below */
+    const glow = on2 => wrap.querySelectorAll('.stk-seg, .mix-row, .legend2 .sw').forEach(el => el.classList.toggle('fade', on2 && el.dataset.acct !== st.id));
+    card.addEventListener('pointerenter', () => glow(true));
+    card.addEventListener('pointerleave', () => glow(false));
+    return card;
+  }));
+
+  /* the split over time */
+  const series = list.filter(st => st.value > 0);
+  const bkAll = buckets(r.from, end, new Map());
+  const parts = series.map(st => buckets(r.from, end, st.byDate).items.map(x => x.value));
+  const items = bkAll.items.map((x, i) => ({ label: x.label, title: x.title, parts: parts.map(p => p[i] || 0) }));
+  const over = series.length && items.length > 1 ? h('div', { class: 'panel' },
+    h('div', { class: 'chart-key legend2' }, series.map(st => h('span', { class: 'sw', 'data-acct': st.id }, h('b', { style: { background: acctColor(st.id) } }), acctName(st.id)))),
+    stackChart({ items, series: series.map(st => ({ id: st.id, name: acctName(st.id), color: acctColor(st.id) })), cur: b, label: (isIn ? 'Income' : 'Spending') + ' by account, ' + bkAll.unitTitle })) : null;
+
+  /* what each account paid for */
+  const catTot = new Map(); series.forEach(st => st.cats.forEach((v, c) => catTot.set(c, (catTot.get(c) || 0) + v)));
+  const catOrder = [...catTot.entries()].sort((x, y) => y[1] - x[1]).map(x => x[0]);
+  const catColor = c => { const i = catOrder.indexOf(c); return i < 7 ? SERIES[i] : 'var(--bar-muted)'; };
+  const mix = series.length ? h('div', { class: 'panel acct-mix' }, series.map((st, i) => {
+    const cs = [...st.cats.entries()].sort((x, y) => y[1] - x[1]);
+    return h('div', { class: 'mix-row', 'data-acct': st.id, style: { '--i': i } },
+      h('div', { class: 'mix-head' }, h('span', { class: 'mix-dot', style: { background: acctColor(st.id) } }), h('span', { class: 'mix-name' }, acctEmo(st.id) + ' ' + acctName(st.id)), h('b', null, money(st.value, b))),
+      h('div', { class: 'mix-bar' }, cs.map(([c, v]) => {
+        const seg = h('i', { style: { width: (v / st.value * 100).toFixed(2) + '%', background: catColor(c) }, tabindex: '0', 'aria-label': c + ' ' + money(v, b) });
+        const show = () => { const rc = seg.getBoundingClientRect(); showTip(rc.left + rc.width / 2, rc.top, { title: acctName(st.id), rows: [{ color: catColor(c), value: money(v, b), label: (CAT_EMOJI[c] ? CAT_EMOJI[c] + ' ' : '') + c + ', ' + Math.round(v / st.value * 100) + '%' }] }); tipOwner = { hit: seg, mark: null, chart: null }; };
+        seg.addEventListener('pointerenter', show); seg.addEventListener('focus', show);
+        seg.addEventListener('pointerdown', e => { e.stopPropagation(); show(); });
+        seg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); }); seg.addEventListener('blur', hideTip);
+        return seg;
+      })),
+      h('div', { class: 'mix-top' }, cs.slice(0, 3).map(([c, v]) => h('span', null, h('i', { style: { background: catColor(c) } }), c + ' ' + money(v, b)))));
+  })) : null;
+
+  const note = (anAcct ? 'Showing only ' + acctName(anAcct) + '. ' + (finePointer() ? 'Click' : 'Tap') + ' it again to see all. '
+    : (finePointer() ? 'Click' : 'Tap') + ' a card to see only that account across the whole page. ')
+    + (stat.get('__none').value > 0 && !anAcct ? money(stat.get('__none').value, b) + ' was not linked to any account.' : '');
+  const wrap = h('section', { class: 'section acct-sec' },
+    h('div', { class: 'section-head' }, h('div', null, h('h2', { class: 'section-title' }, title), h('div', { class: 'section-note' }, note)),
+      anAcct ? h('button', { class: 'btn btn-ghost sm', onclick: () => setAcct(null) }, 'All accounts') : null),
+    cards,
+    over || mix ? h('div', { class: 'grid-2 acct-grid' },
+      over ? h('div', null, h('h3', { class: 'sub-title' }, (isIn ? 'Income' : 'Spending') + ' ' + bkAll.unitTitle), over) : null,
+      mix ? h('div', null, h('h3', { class: 'sub-title' }, isIn ? 'What came into each' : 'What each one paid for'), mix) : null) : null);
+  return wrap;
+}
+
+/* columns stacked by series; hover a column to read every part */
+function stackChart({ items, series, cur, label, height = 230 }) {
+  return chart((W, H) => {
+    const padL = 50, padR = 8, padT = 12, padB = 26, iw = W - padL - padR, ih = H - padT - padB;
+    const totals = items.map(x => x.parts.reduce((a, v) => a + v, 0));
+    const max = Math.max(1, ...totals), step = niceStep(max, 4), yMax = Math.ceil(max / step) * step;
+    const slot = iw / items.length, bw = Math.max(3, Math.min(34, slot * .66));
+    const y = v => padT + ih - v / yMax * ih;
+    const svg = s('svg', { width: W, height: H, viewBox: `0 0 ${W} ${H}`, class: 'stk-svg' });
+    for (let t = 0; t <= yMax + 1e-9; t += step) {
+      svg.appendChild(s('line', { x1: padL, x2: W - padR, y1: y(t), y2: y(t), class: t === 0 ? 'fl-axis' : 'fl-grid' }));
+      svg.appendChild(s('text', { x: padL - 8, y: y(t) + 4, 'text-anchor': 'end' }, compact(t, cur)));
+    }
+    const every = Math.ceil(items.length / Math.max(1, Math.floor(iw / 42)));
+    const cols = items.map((it, i) => {
+      const cx = padL + slot * i + slot / 2;
+      if (i % every === 0) svg.appendChild(s('text', { x: cx, y: H - 8, 'text-anchor': 'middle' }, it.label));
+      const g = s('g', { class: 'stk-col', style: { animationDelay: Math.min(600, i * 18) + 'ms' } });
+      let acc = 0;
+      it.parts.forEach((v, k) => {
+        if (v <= 0) return;
+        const top = y(acc + v), hgt = y(acc) - top;
+        g.appendChild(s('rect', { x: cx - bw / 2, y: top, width: bw, height: Math.max(.5, hgt - (acc > 0 ? 1 : 0)), rx: Math.min(4, bw / 3), class: 'stk-seg', 'data-acct': series[k].id, style: { fill: series[k].color } }));
+        acc += v;
+      });
+      svg.appendChild(g);
+      return { g, cx };
+    });
+    const hit = s('rect', { x: padL, y: padT, width: iw, height: ih + padB, class: 'hit' });
+    const show = e => {
+      const rr = svg.getBoundingClientRect(), i = Math.max(0, Math.min(items.length - 1, Math.floor((e.clientX - rr.left - padL) / slot)));
+      cols.forEach((c, k) => c.g.classList.toggle('dim', k !== i));
+      const it = items[i];
+      const rowsT = it.parts.map((v, k) => ({ v, k })).filter(x => x.v > 0).sort((a2, b2) => b2.v - a2.v).map(x => ({ color: series[x.k].color, value: money(x.v, cur), label: series[x.k].name }));
+      if (rowsT.length > 1) rowsT.push({ value: money(totals[i], cur), label: 'in all' });
+      showTip(rr.left + cols[i].cx, rr.top + y(totals[i]), { title: it.title, rows: rowsT.length ? rowsT : [{ value: money(0, cur), label: 'nothing this time' }] });
+      tipOwner = { hit, mark: null, chart: null };
+    };
+    hit.addEventListener('pointermove', show);
+    hit.addEventListener('pointerdown', e => { e.stopPropagation(); show(e); });
+    hit.addEventListener('pointerleave', e => { cols.forEach(c => c.g.classList.remove('dim')); if (e.pointerType === 'mouse') hideTip(); });
+    svg.appendChild(hit);
+    return svg;
+  }, height, label);
 }
 
 /* clicks on chart parts: a click with a mouse, two taps on a touch screen (the first shows the numbers) */
