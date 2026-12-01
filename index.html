@@ -1174,8 +1174,9 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 .an-deck::after {
   content: ''; position: absolute; top: 0; bottom: 0; left: -40%; width: 40%; z-index: -1; pointer-events: none;
   background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--accent) 14%, transparent), transparent);
-  animation: deckSweep 1.6s .25s cubic-bezier(.4,0,.2,1) both;
+  opacity: 0;
 }
+.animate .an-deck::after { opacity: 1; animation: deckSweep 1.6s .25s cubic-bezier(.4,0,.2,1) both; }
 @keyframes deckSweep { from { transform: translateX(0); } to { transform: translateX(360%); } }
 .deck-main { min-width: 0; }
 .deck-main .hero-nums { margin-top: 6px; }
@@ -1216,7 +1217,8 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 .fx-spark { margin-top: auto; padding-top: 10px; }
 .fx-spark .chart { height: 46px; }
 .spark-line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 4px var(--accent-glow)); }
-.spark-bar { transform-box: fill-box; transform-origin: bottom; animation: growY .6s cubic-bezier(.22,1,.36,1) both; opacity: .85; }
+.spark-bar { transform-box: fill-box; transform-origin: bottom; opacity: .85; }
+.animate .spark-bar { animation: growY .6s cubic-bezier(.22,1,.36,1) both; }
 .spark-guide { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 2 3; }
 .spark-dot { stroke: var(--surface); stroke-width: 2; }
 @keyframes growY { from { transform: scaleY(0); } }
@@ -1233,8 +1235,8 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 .fl-axis { stroke: var(--axis); stroke-width: 1; }
 .fl-before { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 5 5; opacity: .8; }
 .fl-now { fill: none; stroke: var(--accent); stroke-width: 2.8; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 6px var(--accent-glow)); }
-.fl-area { animation: fadeIn .9s .3s both; }
-.fl-gap { animation: fadeIn .6s both; }
+.animate .fl-area { animation: fadeIn .9s .3s both; }
+.animate .fl-gap { animation: fadeIn .6s both; }
 .fl-end { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
 .fl-pulse { fill: var(--accent); opacity: .25; transform-box: fill-box; transform-origin: center; animation: flPulse 2.4s ease-out infinite; }
 @keyframes flPulse { 0% { transform: scale(.4); opacity: .45; } 100% { transform: scale(2.2); opacity: 0; } }
@@ -1275,7 +1277,8 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 .dl-pct { font-size: 12.5px; color: var(--muted); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
 .dl-row .chip { font-size: 11px; padding: 2px 7px; }
 .dl-bar { grid-column: 2 / -1; height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
-.dl-bar i { display: block; height: 100%; border-radius: 2px; transform-origin: left; animation: growX .8s cubic-bezier(.22,1,.36,1) both; }
+.dl-bar i { display: block; height: 100%; border-radius: 2px; transform-origin: left; }
+.animate .dl-bar i { animation: growX .8s cubic-bezier(.22,1,.36,1) both; }
 @keyframes growX { from { transform: scaleX(0); } }
 
 /* radar */
@@ -1284,9 +1287,11 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 .rd-spoke { stroke: var(--grid); stroke-width: 1; }
 .rd-lab.top { fill: var(--accent-ink); font-weight: 800; }
 .rd-prev { fill: none; stroke: var(--muted); stroke-dasharray: 4 4; stroke-width: 1.5; }
-.rd-shape { fill: color-mix(in srgb, var(--accent) 20%, transparent); stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; filter: drop-shadow(0 0 8px var(--accent-glow)); animation: rdGrow 1s cubic-bezier(.22,1,.36,1) both; }
+.rd-shape { fill: color-mix(in srgb, var(--accent) 20%, transparent); stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; filter: drop-shadow(0 0 8px var(--accent-glow)); }
+.animate .rd-shape { animation: rdGrow 1s cubic-bezier(.22,1,.36,1) both; }
 @keyframes rdGrow { from { transform: scale(0) rotate(-20deg); opacity: 0; } }
-.rd-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2.2; animation: popIn .4s var(--spring) both; transition: r .2s; pointer-events: none; }
+.rd-dot { fill: var(--surface); stroke: var(--accent); stroke-width: 2.2; transition: r .2s; pointer-events: none; }
+.animate .rd-dot { animation: popIn .4s var(--spring) both; }
 .rd-dot.hot { fill: var(--accent); r: 6; filter: drop-shadow(0 0 6px var(--accent-glow)); }
 @keyframes popIn { from { transform: scale(0); } }
 
@@ -1312,8 +1317,8 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
   box-shadow: 0 18px 36px -22px color-mix(in srgb, var(--ac) 80%, transparent), inset 0 1px 0 rgba(255,255,255,.25);
   transform: rotateX(var(--rx)) rotateY(var(--ry)); transform-style: preserve-3d;
   transition: transform .25s ease-out, opacity .25s, box-shadow .25s, filter .25s;
-  animation: acIn .7s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i) * 70ms);
 }
+.animate .acct-card { animation: acIn .7s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i) * 70ms); }
 @keyframes acIn { from { opacity: 0; transform: translateY(16px) rotateX(18deg); } }
 /* fine stripes, like a printed card */
 .acct-card::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .14;
@@ -1338,7 +1343,8 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 .ac-sub { font-size: 12.5px; font-weight: 600; opacity: .85; }
 .ac-share { height: 5px; border-radius: 3px; background: rgba(255,255,255,.22); margin-top: 8px; overflow: hidden; }
 .acct-card.none .ac-share { background: var(--surface-3); }
-.ac-share i { display: block; height: 100%; border-radius: 3px; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.7); transform-origin: left; animation: growX 1s .25s cubic-bezier(.22,1,.36,1) both; }
+.ac-share i { display: block; height: 100%; border-radius: 3px; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.7); transform-origin: left; }
+.animate .ac-share i { animation: growX 1s .25s cubic-bezier(.22,1,.36,1) both; }
 .acct-card.none .ac-share i { background: var(--muted); box-shadow: none; }
 .ac-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 650; opacity: .9; margin-top: 2px; }
 .ac-chip { padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.2); font-size: 11.5px; font-weight: 750; }
@@ -1353,17 +1359,20 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 /* hovering a card lights its colour in both charts */
 .acct-sec .fade { opacity: .22 !important; transition: opacity .2s; }
 .stk-svg text { font-size: 11px; fill: var(--muted); font-weight: 550; font-variant-numeric: tabular-nums; }
-.stk-col { transform-box: fill-box; transform-origin: bottom; animation: growY .7s cubic-bezier(.22,1,.36,1) both; transition: opacity .15s; }
+.stk-col { transform-box: fill-box; transform-origin: bottom; transition: opacity .15s; }
+.animate .stk-col { animation: growY .7s cubic-bezier(.22,1,.36,1) both; }
 .stk-col.dim { opacity: .35; }
 .stk-seg { transition: opacity .2s; }
 .acct-mix { display: flex; flex-direction: column; gap: 16px; }
-.mix-row { animation: acIn .6s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i) * 80ms); transition: opacity .2s; }
+.mix-row { transition: opacity .2s; }
+.animate .mix-row { animation: acIn .6s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i) * 80ms); }
 .mix-head { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 650; margin-bottom: 7px; }
 .mix-head b { margin-left: auto; font-variant-numeric: tabular-nums; }
 .mix-dot { width: 10px; height: 10px; border-radius: 3px; }
 .mix-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mix-bar { display: flex; gap: 2px; height: 14px; border-radius: 7px; overflow: hidden; background: var(--surface-3); }
-.mix-bar i { display: block; height: 100%; min-width: 3px; transform-origin: left; animation: growX .9s cubic-bezier(.22,1,.36,1) both; transition: filter .15s, transform .15s; outline: none; }
+.mix-bar i { display: block; height: 100%; min-width: 3px; transform-origin: left; transition: filter .15s, transform .15s; outline: none; }
+.animate .mix-bar i { animation: growX .9s cubic-bezier(.22,1,.36,1) both; }
 .mix-bar i:hover, .mix-bar i:focus-visible { filter: brightness(1.15) drop-shadow(0 0 6px var(--accent-glow)); transform: scaleY(1.25); }
 .mix-top { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 7px; font-size: 12px; color: var(--muted); font-weight: 600; }
 .mix-top span { display: inline-flex; align-items: center; gap: 5px; }
@@ -2390,11 +2399,44 @@ function playIntro(name) {
   v.querySelectorAll('.count').forEach(countUp);
   setTimeout(() => { animateNext.delete(name); v.classList.remove('animate'); }, 2000);
 }
+/* remember what was touched last, so a rebuild can keep that part where it was */
+let lastTouched = null;
+document.addEventListener('pointerdown', e => { lastTouched = e.target; }, true);
+document.addEventListener('keydown', e => { lastTouched = e.target; }, true);
+const blockKey = el => (el.querySelector(':scope .section-title')?.textContent || '') + '|' + [...el.classList].filter(c => c !== 'rv' && c !== 'rv-in').join(' ');
+function findBlock(root, key, n) { return [...root.children].filter(c => blockKey(c) === key)[n] || null; }
+function blockAnchor(root) {
+  const kids = [...root.children];
+  let blk = lastTouched && root.contains(lastTouched) ? kids.find(c => c.contains(lastTouched)) : null;
+  /* nothing touched here: use the first part that is on screen */
+  if (!blk) blk = kids.find(c => c.getBoundingClientRect().bottom > 70);
+  if (!blk) return null;
+  const key = blockKey(blk), n = kids.filter(c => blockKey(c) === key).indexOf(blk);
+  return { key, n, top: blk.getBoundingClientRect().top };
+}
+/* set while a view is being built: true only the first time you open that page */
+let fxOn = true;
 function beginView(name) {
   const root = $('view-' + name);
+  /* the page you are looking at keeps its height while it is rebuilt, and the part you
+     were using stays at the same spot on screen, so nothing jumps */
+  /* if it is rebuilt twice in a row, the first rebuild's spot wins */
+  if (!root.hidden && root.offsetHeight && !root._keep) {
+    const y = window.scrollY, anchor = blockAnchor(root);
+    root._keep = true;
+    root.style.minHeight = root.offsetHeight + 'px';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      root._keep = false;
+      root.style.minHeight = '';
+      const now = anchor && findBlock(root, anchor.key, anchor.n);
+      if (now) window.scrollBy(0, now.getBoundingClientRect().top - anchor.top);
+      else if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
+    }));
+  }
   root.querySelectorAll('.chart').forEach(c => c._ro?.disconnect());
   clear(root);
-  root.classList.toggle('animate', animateNext.has(name));
+  fxOn = animateNext.has(name);
+  root.classList.toggle('animate', fxOn);
   return root;
 }
 
@@ -3318,7 +3360,7 @@ function stepRange(dir) {
   if (range.anchor && range.anchor >= t) range.anchor = null;    // back to the current period
   saveRange();
 }
-function zoomTo(kind, day) { range.kind = kind; range.anchor = day >= todayStr() ? null : day; saveRange(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function zoomTo(kind, day) { range.kind = kind; range.anchor = day >= todayStr() ? null : day; saveRange(); }
 function periodPhrase(r, verb = 'Spent') {
   switch (range.kind) {
     case 'week': return verb + (r.current ? ' this week' : ' that week');
@@ -3947,7 +3989,7 @@ function ringDeck({ money: mFrac, time: tFrac, big, small, tone = 'accent' }) {
     if (arc1b) arc1b.setAttribute('stroke-dasharray', `${Math.min(1, mFrac - 1) * C1} ${C1}`);
     arc2.setAttribute('stroke-dasharray', `${Math.max(0, Math.min(1, tFrac)) * C2} ${C2}`);
   };
-  if (calmMotion()) set(); else requestAnimationFrame(() => requestAnimationFrame(set));
+  if (calmMotion() || !fxOn) set(); else requestAnimationFrame(() => requestAnimationFrame(set));
   return h('div', { class: 'ring' }, svg, h('div', { class: 'ring-center' }, big, h('small', null, small)));
 }
 
@@ -4089,7 +4131,7 @@ function donut(rows, cur, { prev = null, upIsGood = false, onPick = null, max = 
     const len = Math.max(0.0001, r.value / total * C - GAP);
     const sl = s('circle', { cx: 100, cy: 100, r: R, class: 'donut-slice', stroke: color(r, i), 'stroke-dasharray': `0 ${C}`, 'stroke-dashoffset': -off, style: { transitionDelay: (i * 70) + 'ms' } });
     const L = len;
-    if (calmMotion()) sl.setAttribute('stroke-dasharray', `${L} ${C - L}`);
+    if (calmMotion() || !fxOn) sl.setAttribute('stroke-dasharray', `${L} ${C - L}`);
     else requestAnimationFrame(() => requestAnimationFrame(() => sl.setAttribute('stroke-dasharray', `${L} ${C - L}`)));
     off += r.value / total * C;
     sl.addEventListener('pointerenter', () => focus(i));
@@ -4166,7 +4208,7 @@ function radar(values, cur, { counts = [], prev = null, prevName = '' } = {}) {
 
 /* sections fade up as you scroll to them, once */
 function anReveal(root) {
-  if (calmMotion() || !('IntersectionObserver' in window)) return;
+  if (calmMotion() || !fxOn || !('IntersectionObserver' in window)) return;
   const els = [...root.querySelectorAll(':scope > .section, :scope > .an-deck, :scope > .stats')];
   const io = new IntersectionObserver(list => list.forEach(en => { if (en.isIntersecting) { en.target.classList.add('rv-in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
   els.forEach((el, i) => { el.classList.add('rv'); el.style.setProperty('--rv-d', Math.min(i, 3) * 70 + 'ms'); io.observe(el); });
@@ -4177,6 +4219,13 @@ let anAcct = load('ledger.anAcct', null);           // an account id, '__none' f
 function setAcct(id) { anAcct = id; save('ledger.anAcct', id); anDay = null; anLimit = 30; renderAnalysis(); }
 /* which account an entry used, or '__none' */
 function acctKey(e) { const l = entryLink(e); return l && acctById(l.a) ? String(l.a) : '__none'; }
+/* what an entry moved in the account's own money: the saved amount, or a conversion if it was not saved */
+function ownAmt(e) {
+  const l = entryLink(e), a = l && acctById(l.a);
+  if (!a) return NaN;
+  if (Number.isFinite(l.v) && l.v !== 0) return Math.abs(l.v);
+  return conv(e.amount, e.currency || 'GBP', a.currency);
+}
 function matchAcct(e) { return !anAcct || acctKey(e) === String(anAcct); }
 const acctName = id => id === '__none' ? 'Not linked' : acctById(id)?.name || 'Account';
 const acctEmo = id => id === '__none' ? '🔗' : (ACCOUNT_KINDS[acctById(id)?.kind] || ACCOUNT_KINDS.other)[0];
@@ -4193,16 +4242,19 @@ function accountsSection({ r, end, b, type }) {
   const prevR = previousRange(r);
   const prevRows = prevR ? (isIn ? incomeRows(prevR.from, prevR.to) : spendRows(prevR.from, prevR.to)).filter(pick) : [];
   const ids = [...cache.accounts.map(a => String(a.id)), '__none'];
-  const stat = new Map(ids.map(id => [id, { id, value: 0, own: 0, count: 0, prev: 0, byDate: new Map(), cats: new Map() }]));
+  /* value is in the page currency so accounts can be compared; own is in the account's own currency */
+  const stat = new Map(ids.map(id => [id, { id, cur: id === '__none' ? b : acctById(id).currency, value: 0, own: 0, count: 0, prev: 0, prevOwn: 0, byDate: new Map(), byDateOwn: new Map(), cats: new Map(), catsOwn: new Map() }]));
   rows.forEach(e => {
     const v = inBase(e, b); if (!Number.isFinite(v)) return;
     const k = acctKey(e), st = stat.get(k);
-    st.value += v; st.count++;
+    const o = k === '__none' ? v : ownAmt(e), ov = Number.isFinite(o) ? o : 0;
+    st.value += v; st.own += ov; st.count++;
     st.byDate.set(e.date, (st.byDate.get(e.date) || 0) + v);
+    st.byDateOwn.set(e.date, (st.byDateOwn.get(e.date) || 0) + ov);
     st.cats.set(e.category || 'Other', (st.cats.get(e.category || 'Other') || 0) + v);
-    const l = entryLink(e); if (l && k !== '__none') st.own += Math.abs(l.v);
+    st.catsOwn.set(e.category || 'Other', (st.catsOwn.get(e.category || 'Other') || 0) + ov);
   });
-  prevRows.forEach(e => { const v = inBase(e, b); if (Number.isFinite(v)) stat.get(acctKey(e)).prev += v; });
+  prevRows.forEach(e => { const v = inBase(e, b); if (!Number.isFinite(v)) return; const k = acctKey(e), st = stat.get(k), o = k === '__none' ? v : ownAmt(e); st.prev += v; if (Number.isFinite(o)) st.prevOwn += o; });
   const total = rows.reduce((a, e) => { const v = inBase(e, b); return a + (Number.isFinite(v) ? v : 0); }, 0);
   const linked = total - stat.get('__none').value;
   const title = isIn ? 'Which account it went into' : 'Which card or account paid';
@@ -4226,9 +4278,9 @@ function accountsSection({ r, end, b, type }) {
   const cards = h('div', { class: 'acct-cards' + (anAcct ? ' has-pick' : ''), role: 'list' }, list.map((st, i) => {
     const a = acctById(st.id), on = String(anAcct) === st.id;
     let chip = null;
-    if (prevR && st.prev > 0) { const d = (st.value - st.prev) / st.prev * 100; chip = Math.abs(d) < 1 ? h('span', { class: 'ac-chip' }, 'same') : h('span', { class: 'ac-chip' }, (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(0) + '%'); }
+    if (prevR && st.prevOwn > 0) { const d = (st.own - st.prevOwn) / st.prevOwn * 100; chip = Math.abs(d) < 1 ? h('span', { class: 'ac-chip' }, 'same') : h('span', { class: 'ac-chip' }, (d > 0 ? '▲ ' : '▼ ') + Math.abs(d).toFixed(0) + '%'); }
     else if (prevR && st.value > 0) chip = h('span', { class: 'ac-chip' }, 'new');
-    const sp = st.byDate.size ? (() => { const bk = buckets(r.from, end, st.byDate); return bk.items.length > 1 ? spark(bk.items.map(x => x.value), { labels: bk.items.map(x => x.title), fmt: v => money(v, b), kind: 'bars', color: st.id === '__none' ? 'var(--muted)' : 'rgba(255,255,255,.92)', height: 34 }) : null; })() : null;
+    const sp = st.byDateOwn.size ? (() => { const bk = buckets(r.from, end, st.byDateOwn); return bk.items.length > 1 ? spark(bk.items.map(x => x.value), { labels: bk.items.map(x => x.title), fmt: v => money(v, st.cur), kind: 'bars', color: st.id === '__none' ? 'var(--muted)' : 'rgba(255,255,255,.92)', height: 34 }) : null; })() : null;
     const card = h('div', { class: 'acct-card' + (st.id === '__none' ? ' none' : '') + (on ? ' on' : ''), role: 'listitem', style: { '--ac': acctColor(st.id), '--i': i } },
       h('button', { class: 'ac-hit', 'aria-pressed': on ? 'true' : 'false', 'aria-label': (on ? 'Show all accounts' : 'Show only ' + acctName(st.id)), onclick: () => setAcct(on ? null : st.id) }),
       h('div', { class: 'ac-top' },
@@ -4236,9 +4288,9 @@ function accountsSection({ r, end, b, type }) {
         h('span', { class: 'ac-name' }, acctName(st.id)),
         a ? h('span', { class: 'ac-cur' }, SYM[a.currency] || a.currency) : null),
       st.id !== '__none' ? h('i', { class: 'ac-chipset', 'aria-hidden': 'true' }) : null,
-      h('div', { class: 'ac-amt' }, countEl(st.value, v => money(v, b), 'ac-num')),
+      h('div', { class: 'ac-amt' }, countEl(st.own, v => money(v, st.cur), 'ac-num')),
       h('div', { class: 'ac-sub' },
-        a && a.currency !== b && st.own > 0 ? money(st.own, a.currency) + (isIn ? ' in, ' : ' out, ') : '',
+        st.cur !== b && st.value > 0 ? 'About ' + money(st.value, b) + ', ' : '',
         st.count + (st.count === 1 ? (isIn ? ' payment' : ' expense') : (isIn ? ' payments' : ' expenses'))),
       h('div', { class: 'ac-share' }, h('i', { style: { width: (total ? st.value / total * 100 : 0).toFixed(1) + '%' } })),
       h('div', { class: 'ac-foot' }, h('span', null, (total ? Math.round(st.value / total * 100) : 0) + '% of ' + (isIn ? 'income' : 'spending')), chip),
@@ -4260,7 +4312,9 @@ function accountsSection({ r, end, b, type }) {
   const series = list.filter(st => st.value > 0);
   const bkAll = buckets(r.from, end, new Map());
   const parts = series.map(st => buckets(r.from, end, st.byDate).items.map(x => x.value));
-  const items = bkAll.items.map((x, i) => ({ label: x.label, title: x.title, parts: parts.map(p => p[i] || 0) }));
+  const partsOwn = series.map(st => buckets(r.from, end, st.byDateOwn).items.map(x => x.value));
+  const items = bkAll.items.map((x, i) => ({ label: x.label, title: x.title, parts: parts.map(p => p[i] || 0),
+    texts: series.map((st, k) => st.cur === b ? money(parts[k][i] || 0, b) : money(partsOwn[k][i] || 0, st.cur) + ' (' + money(parts[k][i] || 0, b) + ')') }));
   const over = series.length && items.length > 1 ? h('div', { class: 'panel' },
     h('div', { class: 'chart-key legend2' }, series.map(st => h('span', { class: 'sw', 'data-acct': st.id }, h('b', { style: { background: acctColor(st.id) } }), acctName(st.id)))),
     stackChart({ items, series: series.map(st => ({ id: st.id, name: acctName(st.id), color: acctColor(st.id) })), cur: b, label: (isIn ? 'Income' : 'Spending') + ' by account, ' + bkAll.unitTitle })) : null;
@@ -4270,12 +4324,13 @@ function accountsSection({ r, end, b, type }) {
   const catOrder = [...catTot.entries()].sort((x, y) => y[1] - x[1]).map(x => x[0]);
   const catColor = c => { const i = catOrder.indexOf(c); return i < 7 ? SERIES[i] : 'var(--bar-muted)'; };
   const mix = series.length ? h('div', { class: 'panel acct-mix' }, series.map((st, i) => {
-    const cs = [...st.cats.entries()].sort((x, y) => y[1] - x[1]);
+    const cs = [...st.catsOwn.entries()].sort((x, y) => y[1] - x[1]);
+    const tot = st.own || 1, b = st.cur;
     return h('div', { class: 'mix-row', 'data-acct': st.id, style: { '--i': i } },
-      h('div', { class: 'mix-head' }, h('span', { class: 'mix-dot', style: { background: acctColor(st.id) } }), h('span', { class: 'mix-name' }, acctEmo(st.id) + ' ' + acctName(st.id)), h('b', null, money(st.value, b))),
+      h('div', { class: 'mix-head' }, h('span', { class: 'mix-dot', style: { background: acctColor(st.id) } }), h('span', { class: 'mix-name' }, acctEmo(st.id) + ' ' + acctName(st.id)), h('b', null, money(st.own, b))),
       h('div', { class: 'mix-bar' }, cs.map(([c, v]) => {
-        const seg = h('i', { style: { width: (v / st.value * 100).toFixed(2) + '%', background: catColor(c) }, tabindex: '0', 'aria-label': c + ' ' + money(v, b) });
-        const show = () => { const rc = seg.getBoundingClientRect(); showTip(rc.left + rc.width / 2, rc.top, { title: acctName(st.id), rows: [{ color: catColor(c), value: money(v, b), label: (CAT_EMOJI[c] ? CAT_EMOJI[c] + ' ' : '') + c + ', ' + Math.round(v / st.value * 100) + '%' }] }); tipOwner = { hit: seg, mark: null, chart: null }; };
+        const seg = h('i', { style: { width: (v / tot * 100).toFixed(2) + '%', background: catColor(c) }, tabindex: '0', 'aria-label': c + ' ' + money(v, b) });
+        const show = () => { const rc = seg.getBoundingClientRect(); showTip(rc.left + rc.width / 2, rc.top, { title: acctName(st.id), rows: [{ color: catColor(c), value: money(v, b), label: (CAT_EMOJI[c] ? CAT_EMOJI[c] + ' ' : '') + c + ', ' + Math.round(v / tot * 100) + '%' }] }); tipOwner = { hit: seg, mark: null, chart: null }; };
         seg.addEventListener('pointerenter', show); seg.addEventListener('focus', show);
         seg.addEventListener('pointerdown', e => { e.stopPropagation(); show(); });
         seg.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideTip(); }); seg.addEventListener('blur', hideTip);
@@ -4286,7 +4341,8 @@ function accountsSection({ r, end, b, type }) {
 
   const note = (anAcct ? 'Showing only ' + acctName(anAcct) + '. ' + (finePointer() ? 'Click' : 'Tap') + ' it again to see all. '
     : (finePointer() ? 'Click' : 'Tap') + ' a card to see only that account across the whole page. ')
-    + (stat.get('__none').value > 0 && !anAcct ? money(stat.get('__none').value, b) + ' was not linked to any account.' : '');
+    + (stat.get('__none').value > 0 && !anAcct ? money(stat.get('__none').value, b) + ' was not linked to any account. ' : '')
+    + 'Each card shows its own currency; the chart turns them all into ' + (SYM[b] || b) + ' so they stack.';
   const wrap = h('section', { class: 'section acct-sec' },
     h('div', { class: 'section-head' }, h('div', null, h('h2', { class: 'section-title' }, title), h('div', { class: 'section-note' }, note)),
       anAcct ? h('button', { class: 'btn btn-ghost sm', onclick: () => setAcct(null) }, 'All accounts') : null),
@@ -4330,8 +4386,8 @@ function stackChart({ items, series, cur, label, height = 230 }) {
       const rr = svg.getBoundingClientRect(), i = Math.max(0, Math.min(items.length - 1, Math.floor((e.clientX - rr.left - padL) / slot)));
       cols.forEach((c, k) => c.g.classList.toggle('dim', k !== i));
       const it = items[i];
-      const rowsT = it.parts.map((v, k) => ({ v, k })).filter(x => x.v > 0).sort((a2, b2) => b2.v - a2.v).map(x => ({ color: series[x.k].color, value: money(x.v, cur), label: series[x.k].name }));
-      if (rowsT.length > 1) rowsT.push({ value: money(totals[i], cur), label: 'in all' });
+      const rowsT = it.parts.map((v, k) => ({ v, k })).filter(x => x.v > 0).sort((a2, b2) => b2.v - a2.v).map(x => ({ color: series[x.k].color, value: it.texts ? it.texts[x.k] : money(x.v, cur), label: series[x.k].name }));
+      if (rowsT.length > 1) rowsT.push({ value: money(totals[i], cur), label: 'in all, in ' + (SYM[cur] || cur) });
       showTip(rr.left + cols[i].cx, rr.top + y(totals[i]), { title: it.title, rows: rowsT.length ? rowsT : [{ value: money(0, cur), label: 'nothing this time' }] });
       tipOwner = { hit, mark: null, chart: null };
     };
