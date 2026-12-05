@@ -7,12 +7,13 @@
 <meta name="theme-color" content="#F4F6FA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Ledger</title>
+<title>FD Finance</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="application-name" content="Ledger">
+<meta name="application-name" content="FD Finance">
+<meta name="apple-mobile-web-app-title" content="FD Finance">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..800&family=Inter+Tight:wght@500..800&display=swap" rel="stylesheet">
@@ -27,7 +28,7 @@
 </script>
 <style>
 /* ───────────────────────── tokens ───────────────────────── */
-/* Ledger, 2026 redesign. Light first, like a bank app: paper white, ink navy and one cobalt blue
+/* FD Finance, 2026 redesign. Light first, like a bank app: paper white, ink navy and one cobalt blue
    that does all the pointing. Green and red are kept for money going up or down, and red is used rarely. */
 :root {
   color-scheme: light;
@@ -232,6 +233,7 @@ body.booting #loginScreen { visibility: hidden; }
 #app { display: none; }
 .logo { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--accent); flex: none; box-shadow: 0 6px 14px -6px var(--accent-glow); }
 .logo svg { width: 62%; height: 62%; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.logo-fd { display: block; width: 74%; height: 74%; background: #fff; -webkit-mask: url(icons/fd-mark.png) center / contain no-repeat; mask: url(icons/fd-mark.png) center / contain no-repeat; }
 .wordmark { display: flex; align-items: center; gap: 9px; font-family: var(--font-display); font-weight: 800; font-size: 21px; letter-spacing: -.045em; color: var(--ink); }
 .topbar {
   position: sticky; top: 0; z-index: 20;
@@ -1413,7 +1415,7 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 <!-- ═════════════ LOGIN ═════════════ -->
 <div id="loginScreen">
   <div class="login">
-    <div class="login-mark"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8h12M6 12h9M6 16h6"/></svg></span>Ledger</div>
+    <div class="login-mark"><span class="logo" aria-hidden="true"><i class="logo-fd"></i></span>FD Finance</div>
     <div class="login-emoji emo" aria-hidden="true">💸📈💍🏦📊</div>
     <p class="login-line">Your spending, trips, investments and gold, all in one place.</p>
     <form class="login-card" id="loginForm">
@@ -1430,7 +1432,7 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 <!-- ═════════════ APP ═════════════ -->
 <div id="app">
   <header class="topbar" id="topbar">
-    <div class="wordmark"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8h12M6 12h9M6 16h6"/></svg></span>Ledger</div>
+    <div class="wordmark"><span class="logo" aria-hidden="true"><i class="logo-fd"></i></span>FD Finance</div>
     <div class="top-actions">
       <button class="round-btn" id="btnRefreshTop" aria-label="Refresh prices"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5A8 8 0 1 0 17.7 17"/><path d="M20 5v6.5h-6.5"/></svg></span></button>
       <button class="round-btn emo" id="btnThemeTop" aria-label="Switch light or dark mode"></button>
@@ -1439,7 +1441,7 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
   </header>
 
   <aside class="rail" aria-label="Main">
-    <div class="wordmark"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8h12M6 12h9M6 16h6"/></svg></span>Ledger</div>
+    <div class="wordmark"><span class="logo" aria-hidden="true"><i class="logo-fd"></i></span>FD Finance</div>
     <button class="btn btn-primary rail-add" id="railAdd"><span class="plus" aria-hidden="true">+</span> <span id="railAddLabel">Add expense</span></button>
     <nav class="rail-nav" id="railNav"></nav>
     <div class="rail-foot">
@@ -4495,7 +4497,7 @@ const M_STATUS = [['todo', '📋 To do'], ['doing', '⚡ In progress'], ['done',
 const M_BUCKETS = [['overdue', '⚠️ Overdue'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'Later this week'], ['next', 'Next week'], ['later', 'Later'], ['none', 'No date']];
 const DAY_NAMES = { sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2, wed: 3, weds: 3, wednesday: 3, thu: 4, thur: 4, thurs: 4, thursday: 4, fri: 5, friday: 5, sat: 6, saturday: 6 };
 const MONTH_NAMES = { jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7, sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11 };
-const MISSIONS_SQL = `-- Ledger: missions table. Run this once in Supabase, SQL Editor, New query.
+const MISSIONS_SQL = `-- FD Finance: missions table. Run this once in Supabase, SQL Editor, New query.
 create table if not exists public.missions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -4777,7 +4779,7 @@ function icsFor(m) {
   const esc = v => String(v || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/[,;]/g, x => '\\' + x);
   const ymd = d => d.replace(/-/g, '');
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+Z$/, 'Z');
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ledger//Missions//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//FD Finance//Missions//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
     'UID:' + m.id + '@ledger', 'DTSTAMP:' + stamp];
   const tm = fmtTime(m.due_time);
   if (tm) {
@@ -5223,7 +5225,7 @@ const TRIP_SUBS = ['Hotel / Hostel', 'Transport', 'Restaurant', 'Food Order', 'M
 const TRIP_TRANSPORT = ['Taxi', 'Bus', 'Metro', 'Train', 'Airplane', 'Ferry', 'Car Rental'];
 const TRIP_EMOJIS = ['✈️', '🏖️', '🏔️', '🏙️', '🕌', '🏰', '🚗', '🎒', '🎄', '⚽'];
 const TRIP_CURS = ['GBP', 'AZN', 'USD', 'TRY'];
-const TRIPS_SQL = `-- Ledger: trips. Run this once in Supabase, SQL Editor, New query.
+const TRIPS_SQL = `-- FD Finance: trips. Run this once in Supabase, SQL Editor, New query.
 create table if not exists public.trips (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
@@ -5692,7 +5694,7 @@ function openReportSheet(from) {
 
 async function makeReport(opt, btn) {
   const stamp = new Date().toLocaleDateString('en-CA');
-  const name = 'Ledger report ' + stamp + '.pdf';
+  const name = 'FD Finance report ' + stamp + '.pdf';
   /* on a computer you choose where it goes, starting on the Desktop. The save window has to open first, while your click still counts. */
   let handle = null;
   if (window.showSaveFilePicker && finePointer()) {
@@ -5710,7 +5712,7 @@ async function makeReport(opt, btn) {
     const blob = buildReport(jsPDF, fonts, opt);
     if (handle) { const w = await handle.createWritable(); await w.write(blob); await w.close(); }
     else saveBlob(blob, name);
-    if (opt.csv && cache.trades.length) saveBlob(new Blob(['﻿' + tradesCsv()], { type: 'text/csv;charset=utf-8' }), 'Ledger trades ' + stamp + '.csv');
+    if (opt.csv && cache.trades.length) saveBlob(new Blob(['﻿' + tradesCsv()], { type: 'text/csv;charset=utf-8' }), 'FD Finance trades ' + stamp + '.csv');
     closeSheet();
     toast(handle ? 'Saved ' + handle.name : 'PDF downloaded' + (opt.csv ? ' with the CSV' : '') + '. Check your Downloads folder');
   } catch (e) {
@@ -5776,7 +5778,7 @@ function buildReport(jsPDF, fonts, opt) {
   /* cover band */
   doc.setFillColor(...P.band); doc.rect(0, 0, W, 40, 'F');
   doc.setFillColor(...P.accent); doc.rect(0, 40, W, 1.2, 'F');
-  setF(24, 'bold', [255, 255, 255]); T('Ledger', M, 18);
+  setF(24, 'bold', [255, 255, 255]); T('FD Finance', M, 18);
   const parts = [opt.invest && 'Investments', opt.gold && 'Gold'].filter(Boolean);
   if (opt.first === 'gold') parts.reverse();
   setF(12, 'normal', [199, 210, 254]); T(parts.join(' and ') + ' report', M, 27);
@@ -5990,7 +5992,7 @@ function buildReport(jsPDF, fonts, opt) {
   else how.push('No exchange rates saved, so everything stays in its own currency.');
   if (opt.invest && cache.priceStamp) how.push('Share prices last refreshed ' + new Date(cache.priceStamp).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + '.');
   if (opt.gold && trGold?.usdTry) how.push('$1 = ₺' + fmtN(trGold.usdTry, 2) + ' when the gold prices were fetched.');
-  how.push('Made by Ledger on ' + nowTxt + '. This is your own record, not a statement from your broker.');
+  how.push('Made by FD Finance on ' + nowTxt + '. This is your own record, not a statement from your broker.');
   setF(9, 'normal', P.ink2);
   how.forEach(line => { const l = doc.splitTextToSize(clean(line), CW); need(l.length * 4.5); doc.text(l, M, y); y += l.length * 4.5 + 1.5; });
 
@@ -6000,10 +6002,10 @@ function buildReport(jsPDF, fonts, opt) {
     doc.setPage(i);
     doc.setDrawColor(...P.line); doc.setLineWidth(0.2); doc.line(M, 288, W - M, 288);
     setF(7.5, 'normal', P.muted);
-    T('Ledger  ·  ' + parts.join(' and ') + ' report  ·  ' + now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), M, 292);
+    T('FD Finance  ·  ' + parts.join(' and ') + ' report  ·  ' + now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), M, 292);
     T('Page ' + i + ' of ' + pages, W - M, 292, { align: 'right' });
   }
-  doc.setProperties({ title: 'Ledger ' + parts.join(' and ').toLowerCase() + ' report', author: user?.email || 'Ledger', creator: 'Ledger' });
+  doc.setProperties({ title: 'FD Finance ' + parts.join(' and ').toLowerCase() + ' report', author: user?.email || 'FD Finance', creator: 'FD Finance' });
   return doc.output('blob');
 }
 
@@ -6396,12 +6398,12 @@ async function removeEntry(e) {
   const m = load('ledger.entryAcct', {}); if (m[e.id]) { delete m[e.id]; save('ledger.entryAcct', m); }
   toast(msg); refreshAll();
 }
-const ACCTS_SQL = `-- Ledger: link expenses and income to your accounts. Run this once in Supabase, SQL Editor, New query.
+const ACCTS_SQL = `-- FD Finance: link expenses and income to your accounts. Run this once in Supabase, SQL Editor, New query.
 alter table public.entries add column if not exists account_id text;
 alter table public.entries add column if not exists account_amount numeric;`;
 function openAcctSetupSheet() {
   openSheet('Remember which account', h('div', null,
-    h('p', { class: 'hint' }, 'Balances already change when you pick an account. Run this once so Ledger also remembers which account each entry used. Then deleting an entry puts the money back on any device.'),
+    h('p', { class: 'hint' }, 'Balances already change when you pick an account. Run this once so FD Finance also remembers which account each entry used. Then deleting an entry puts the money back on any device.'),
     h('ol', { class: 'm-steps-howto' },
       h('li', null, 'Open your project on supabase.com.'),
       h('li', null, 'Go to SQL Editor and click New query.'),
@@ -6410,7 +6412,7 @@ function openAcctSetupSheet() {
     h('div', { class: 'hint box', style: { marginTop: '12px' } }, 'This adds two empty columns to your expenses. Nothing you saved is changed.')),
     { footer: h('div', { class: 'foot-row' },
       h('button', { class: 'btn btn-ghost', onclick: () => copyText(ACCTS_SQL) }, 'Copy SQL'),
-      h('button', { class: 'btn btn-primary', onclick: async () => { closeSheet(); await refreshAll(); toast(acctCol() ? 'Linked. Ledger now remembers the account' : 'Not there yet. Run the SQL, then try again', acctCol() ? 'ok' : 'error'); } }, 'Check again')) });
+      h('button', { class: 'btn btn-primary', onclick: async () => { closeSheet(); await refreshAll(); toast(acctCol() ? 'Linked. FD Finance now remembers the account' : 'Not there yet. Run the SQL, then try again', acctCol() ? 'ok' : 'error'); } }, 'Check again')) });
 }
 /* change a balance by hand: type the new balance, or add or take an amount */
 function openAdjustSheet(a) {
@@ -6654,7 +6656,7 @@ db.auth.onAuthStateChange((evt, s) => {
 });
 </script>
 <script>
-  /* lets Android install Ledger as an app; harmless everywhere else */
+  /* lets Android install FD Finance as an app; harmless everywhere else */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }

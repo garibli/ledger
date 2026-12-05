@@ -1,6 +1,6 @@
-// Ledger service worker: makes the app open fast and lets Android install it.
+// FD Finance service worker: makes the app open fast and lets Android install it.
 // Your money data is never stored here. It always comes live from Supabase.
-const VERSION = 'ledger-v1';
+const VERSION = 'fdfinance-v2'; // new name means phones fetch the new icons
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
