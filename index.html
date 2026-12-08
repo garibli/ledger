@@ -22,8 +22,13 @@
     if (!localStorage.getItem('ledger.look2026')) { localStorage.setItem('ledger.theme', JSON.stringify('light')); localStorage.setItem('ledger.look2026', '1'); }
     var t = localStorage.getItem('ledger.theme'), mode = t ? JSON.parse(t) : 'light';
     if (mode !== 'auto') document.documentElement.setAttribute('data-theme', mode);
-    var pl = localStorage.getItem('ledger.palette'); pl = pl ? JSON.parse(pl) : 'cobalt';
-    if (pl && pl !== 'cobalt') document.documentElement.setAttribute('data-palette', pl);
+    var sk = localStorage.getItem('ledger.skin'); sk = sk ? JSON.parse(sk) : 'classic';
+    if (sk === 'aurora') {
+      document.documentElement.setAttribute('data-skin', 'aurora');
+      var f = document.createElement('link'); f.id = 'aurFonts'; f.rel = 'stylesheet';
+      f.href = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=Space+Grotesk:wght@500..700&display=swap';
+      document.head.appendChild(f);
+    }
   } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
 </script>
 <style>
@@ -121,77 +126,11 @@
     --glass: rgba(18,24,38,.92);
 }
 
-/* ───────────────────────── colour themes ─────────────────────────
-   Pick one in Appearance. Each has a light and a dark version; light or dark comes from data-theme. */
+/* ───────────────────────── colours of the month card ─────────────────────────
+   Classic keeps one colour, Cobalt. The Aurora style further down has its own. */
 :root { --card-1: #4C6BFF; --card-2: #2146E0; --card-3: #142C9C; }
 @media (prefers-color-scheme: dark) { :root:where(:not([data-theme="light"])) { --card-1: #3B57E6; --card-2: #2340C8; --card-3: #13246F; } }
 :root[data-theme="dark"] { --card-1: #3B57E6; --card-2: #2340C8; --card-3: #13246F; }
-:root[data-palette="ocean"] {
-  --accent: #0B7285; --accent-ink: #095C6B; --accent-soft: #E2F4F7; --accent-deep: #064452; --accent-glow: rgba(11,114,133,.28); --on-accent: #FFFFFF;
-  --c1: #0B7285; --card-1: #16A2BD; --card-2: #0B7285; --card-3: #063B48;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"])[data-palette="ocean"] {
-  --accent: #3BC5DD; --accent-ink: #8BE1F0; --accent-soft: rgba(59,197,221,.15); --accent-deep: #0D5666; --accent-glow: rgba(59,197,221,.32); --on-accent: #03161B;
-  --c1: #3BC5DD; --card-1: #1592AB; --card-2: #0B6E82; --card-3: #053440;
-} }
-:root[data-theme="dark"][data-palette="ocean"] {
-  --accent: #3BC5DD; --accent-ink: #8BE1F0; --accent-soft: rgba(59,197,221,.15); --accent-deep: #0D5666; --accent-glow: rgba(59,197,221,.32); --on-accent: #03161B;
-  --c1: #3BC5DD; --card-1: #1592AB; --card-2: #0B6E82; --card-3: #053440;
-}
-:root[data-palette="emerald"] {
-  --accent: #0A7A57; --accent-ink: #086245; --accent-soft: #E2F3EC; --accent-deep: #054532; --accent-glow: rgba(10,122,87,.28); --on-accent: #FFFFFF;
-  --c1: #0A7A57; --card-1: #17A67A; --card-2: #0A7A57; --card-3: #043A2A;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"])[data-palette="emerald"] {
-  --accent: #36C893; --accent-ink: #86E3C1; --accent-soft: rgba(54,200,147,.15); --accent-deep: #0D5A40; --accent-glow: rgba(54,200,147,.32); --on-accent: #04160F;
-  --c1: #36C893; --card-1: #139A6E; --card-2: #0A7352; --card-3: #043326;
-} }
-:root[data-theme="dark"][data-palette="emerald"] {
-  --accent: #36C893; --accent-ink: #86E3C1; --accent-soft: rgba(54,200,147,.15); --accent-deep: #0D5A40; --accent-glow: rgba(54,200,147,.32); --on-accent: #04160F;
-  --c1: #36C893; --card-1: #139A6E; --card-2: #0A7352; --card-3: #043326;
-}
-:root[data-palette="violet"] {
-  --accent: #6A3FD6; --accent-ink: #5530B3; --accent-soft: #F0EAFF; --accent-deep: #3E1F96; --accent-glow: rgba(106,63,214,.28); --on-accent: #FFFFFF;
-  --c1: #6A3FD6; --card-1: #8E68FF; --card-2: #6A3FD6; --card-3: #3A1C8C;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"])[data-palette="violet"] {
-  --accent: #A58BFF; --accent-ink: #C8B8FF; --accent-soft: rgba(165,139,255,.16); --accent-deep: #4A2DA8; --accent-glow: rgba(165,139,255,.35); --on-accent: #140A33;
-  --c1: #A58BFF; --card-1: #7E57F2; --card-2: #5D35C8; --card-3: #2E1570;
-} }
-:root[data-theme="dark"][data-palette="violet"] {
-  --accent: #A58BFF; --accent-ink: #C8B8FF; --accent-soft: rgba(165,139,255,.16); --accent-deep: #4A2DA8; --accent-glow: rgba(165,139,255,.35); --on-accent: #140A33;
-  --c1: #A58BFF; --card-1: #7E57F2; --card-2: #5D35C8; --card-3: #2E1570;
-}
-:root[data-palette="autumn"] {
-  --accent: #B45309; --accent-ink: #92400E; --accent-soft: #FCF0E1; --accent-deep: #6E2F07; --accent-glow: rgba(180,83,9,.28); --on-accent: #FFFFFF;
-  --c1: #B45309; --card-1: #E0861E; --card-2: #B45309; --card-3: #6B2C06;
-  --page: #F7F5F2; --surface: #FFFFFF; --surface-2: #FAF8F5; --surface-3: #F1EDE7; --line: #ECE6DD; --line-2: #DCD3C7;
-  --ink: #1F1712; --ink-2: #57493E; --muted: #7D6E61; --bar-muted: #E3D9CC; --grid: #F1ECE5; --axis: #DCD3C7; --glass: rgba(255,253,250,.93);
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"])[data-palette="autumn"] {
-  --accent: #F5A04A; --accent-ink: #FFC98F; --accent-soft: rgba(245,160,74,.15); --accent-deep: #7A3B0C; --accent-glow: rgba(245,160,74,.32); --on-accent: #1C0E02;
-  --c1: #F5A04A; --card-1: #C9701A; --card-2: #9A4508; --card-3: #4E2105;
-  --page: #13100D; --surface: #1C1814; --surface-2: #211C17; --surface-3: #2A231D; --line: #332A23; --line-2: #45392F;
-  --ink: #F5EEE7; --ink-2: #CDBFB2; --muted: #9E8F82; --bar-muted: #3B3129; --grid: #251F1A; --axis: #45392F; --glass: rgba(28,24,20,.92);
-} }
-:root[data-theme="dark"][data-palette="autumn"] {
-  --accent: #F5A04A; --accent-ink: #FFC98F; --accent-soft: rgba(245,160,74,.15); --accent-deep: #7A3B0C; --accent-glow: rgba(245,160,74,.32); --on-accent: #1C0E02;
-  --c1: #F5A04A; --card-1: #C9701A; --card-2: #9A4508; --card-3: #4E2105;
-  --page: #13100D; --surface: #1C1814; --surface-2: #211C17; --surface-3: #2A231D; --line: #332A23; --line-2: #45392F;
-  --ink: #F5EEE7; --ink-2: #CDBFB2; --muted: #9E8F82; --bar-muted: #3B3129; --grid: #251F1A; --axis: #45392F; --glass: rgba(28,24,20,.92);
-}
-:root[data-palette="graphite"] {
-  --accent: #18202E; --accent-ink: #18202E; --accent-soft: #ECEEF2; --accent-deep: #0B0F17; --accent-glow: rgba(24,32,46,.25); --on-accent: #FFFFFF;
-  --c1: #18202E; --card-1: #3A4458; --card-2: #1E2636; --card-3: #0B0F17;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"])[data-palette="graphite"] {
-  --accent: #E8ECF3; --accent-ink: #FFFFFF; --accent-soft: rgba(232,236,243,.12); --accent-deep: #9AA3B5; --accent-glow: rgba(232,236,243,.18); --on-accent: #0A0E17;
-  --c1: #E8ECF3; --card-1: #2E3748; --card-2: #1E2534; --card-3: #10141D;
-} }
-:root[data-theme="dark"][data-palette="graphite"] {
-  --accent: #E8ECF3; --accent-ink: #FFFFFF; --accent-soft: rgba(232,236,243,.12); --accent-deep: #9AA3B5; --accent-glow: rgba(232,236,243,.18); --on-accent: #0A0E17;
-  --c1: #E8ECF3; --card-1: #2E3748; --card-2: #1E2534; --card-3: #10141D;
-}
 
 /* ───────────────────────── base ───────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -1434,6 +1373,352 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
 }
+
+/* ═════════════════════════ AURORA STYLE ═════════════════════════
+   A second look for the whole app, picked in Appearance. Everything below only applies under
+   html[data-skin="aurora"], so the Classic look above is untouched. Glass on a moving aurora,
+   Space Grotesk numbers, a floating rail that opens on hover, a pill dock with a sliding light. */
+:root[data-skin="aurora"] {
+  --font-ui: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter Tight', system-ui, sans-serif;
+  color-scheme: light;
+  --page: #F3F1FB;
+  --surface: rgba(255,255,255,.74); --surface-2: rgba(92,64,200,.045); --surface-3: rgba(92,64,200,.085);
+  --sheet-bg: rgba(250,249,255,.9);
+  --line: rgba(64,40,150,.11); --line-2: rgba(64,40,150,.2);
+  --ink: #15102C; --ink-2: #463F6E; --muted: #6C6692;
+  --accent: #7C3AED; --accent-ink: #6425D6; --accent-soft: rgba(124,58,237,.11); --on-accent: #FFFFFF;
+  --accent-deep: #4C1D95; --accent-glow: rgba(124,58,237,.38);
+  --accent-2: #0891B2; --accent-3: #DB2777;
+  --grad: linear-gradient(120deg, #8B5CF6 0%, #6366F1 45%, #06B6D4 100%);
+  --green: #0B9A6A; --green-soft: rgba(11,154,106,.11);
+  --red: #DF3361; --red-soft: rgba(223,51,97,.1);
+  --gold: #A86A00; --gold-soft: rgba(214,150,20,.13);
+  --bar-muted: rgba(64,40,150,.13); --grid: rgba(64,40,150,.07); --axis: rgba(64,40,150,.18);
+  --c1: #7C3AED; --c2: #0891B2; --c3: #0B9A6A; --c4: #D99A06; --c5: #DB2777; --c6: #2563EB; --c7: #EA6A1F; --c8: #DF3361;
+  --shadow-soft: 0 1px 2px rgba(40,20,110,.06);
+  --shadow-card: 0 1px 0 rgba(255,255,255,.7) inset, 0 18px 40px -26px rgba(50,25,140,.35);
+  --shadow-float: 0 30px 70px -22px rgba(40,20,120,.42), 0 4px 16px rgba(40,20,120,.08);
+  --backdrop: rgba(24,14,60,.3);
+  --glass: rgba(255,255,255,.62);
+  --rim: rgba(255,255,255,.9); --rim-2: rgba(124,58,237,.25);
+  --spot: rgba(124,58,237,.10); --spot-rim: rgba(124,58,237,.55);
+  --blob-1: rgba(139,92,246,.30); --blob-2: rgba(6,182,212,.24); --blob-3: rgba(236,72,153,.18);
+  --card-1: #8B5CF6; --card-2: #5B32D6; --card-3: #0C6E8A;
+  --r-xl: 30px; --r-lg: 22px; --r-md: 16px; --r-sm: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="aurora"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #07060F;
+    --surface: rgba(24,20,46,.58); --surface-2: rgba(255,255,255,.04); --surface-3: rgba(255,255,255,.075);
+    --sheet-bg: rgba(17,14,34,.9);
+    --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.15);
+    --ink: #F4F2FF; --ink-2: #C5C0E2; --muted: #8F89B3;
+    --accent: #8B5CF6; --accent-ink: #C4B5FD; --accent-soft: rgba(139,92,246,.17); --on-accent: #FFFFFF;
+    --accent-deep: #4C1D95; --accent-glow: rgba(139,92,246,.5);
+    --accent-2: #22D3EE; --accent-3: #F472B6;
+    --green: #3BE3A6; --green-soft: rgba(59,227,166,.13);
+    --red: #FF6B8E; --red-soft: rgba(255,107,142,.14);
+    --gold: #FBCB5C; --gold-soft: rgba(251,203,92,.13);
+    --bar-muted: rgba(255,255,255,.12); --grid: rgba(255,255,255,.06); --axis: rgba(255,255,255,.15);
+    --c1: #A78BFA; --c2: #22D3EE; --c3: #3BE3A6; --c4: #FBCB5C; --c5: #F472B6; --c6: #60A5FA; --c7: #FB923C; --c8: #FF6B8E;
+    --shadow-soft: 0 1px 2px rgba(0,0,0,.4);
+    --shadow-card: 0 1px 0 rgba(255,255,255,.05) inset, 0 24px 50px -26px rgba(0,0,0,.85);
+    --shadow-float: 0 34px 90px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.05);
+    --backdrop: rgba(3,2,10,.62);
+    --glass: rgba(15,12,30,.6);
+    --rim: rgba(255,255,255,.16); --rim-2: rgba(167,139,250,.3);
+    --spot: rgba(167,139,250,.12); --spot-rim: rgba(196,181,253,.7);
+    --blob-1: rgba(124,58,237,.42); --blob-2: rgba(6,182,212,.3); --blob-3: rgba(219,39,119,.26);
+    --card-1: #7C3AED; --card-2: #4C2BC2; --card-3: #0A5C74;
+  }
+}
+:root[data-skin="aurora"][data-theme="dark"] {
+    color-scheme: dark;
+    --page: #07060F;
+    --surface: rgba(24,20,46,.58); --surface-2: rgba(255,255,255,.04); --surface-3: rgba(255,255,255,.075);
+    --sheet-bg: rgba(17,14,34,.9);
+    --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.15);
+    --ink: #F4F2FF; --ink-2: #C5C0E2; --muted: #8F89B3;
+    --accent: #8B5CF6; --accent-ink: #C4B5FD; --accent-soft: rgba(139,92,246,.17); --on-accent: #FFFFFF;
+    --accent-deep: #4C1D95; --accent-glow: rgba(139,92,246,.5);
+    --accent-2: #22D3EE; --accent-3: #F472B6;
+    --green: #3BE3A6; --green-soft: rgba(59,227,166,.13);
+    --red: #FF6B8E; --red-soft: rgba(255,107,142,.14);
+    --gold: #FBCB5C; --gold-soft: rgba(251,203,92,.13);
+    --bar-muted: rgba(255,255,255,.12); --grid: rgba(255,255,255,.06); --axis: rgba(255,255,255,.15);
+    --c1: #A78BFA; --c2: #22D3EE; --c3: #3BE3A6; --c4: #FBCB5C; --c5: #F472B6; --c6: #60A5FA; --c7: #FB923C; --c8: #FF6B8E;
+    --shadow-soft: 0 1px 2px rgba(0,0,0,.4);
+    --shadow-card: 0 1px 0 rgba(255,255,255,.05) inset, 0 24px 50px -26px rgba(0,0,0,.85);
+    --shadow-float: 0 34px 90px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.05);
+    --backdrop: rgba(3,2,10,.62);
+    --glass: rgba(15,12,30,.6);
+    --rim: rgba(255,255,255,.16); --rim-2: rgba(167,139,250,.3);
+    --spot: rgba(167,139,250,.12); --spot-rim: rgba(196,181,253,.7);
+    --blob-1: rgba(124,58,237,.42); --blob-2: rgba(6,182,212,.3); --blob-3: rgba(219,39,119,.26);
+    --card-1: #7C3AED; --card-2: #4C2BC2; --card-3: #0A5C74;
+}
+
+/* ── the sky: three slow lights that drift, lean toward the pointer, and a fine grain on top ── */
+[data-skin="aurora"] body { letter-spacing: -.01em; }
+[data-skin="aurora"] body::before {
+  content: ''; position: fixed; inset: -18vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38vmax 30vmax at 18% 12%, var(--blob-1), transparent 70%),
+    radial-gradient(34vmax 28vmax at 86% 22%, var(--blob-2), transparent 70%),
+    radial-gradient(40vmax 30vmax at 62% 96%, var(--blob-3), transparent 70%);
+  translate: calc(var(--px, 0) * -26px) calc(var(--py, 0) * -20px);
+  animation: aurDrift 38s ease-in-out infinite alternate;
+  transition: translate 1.2s var(--ease-out);
+}
+[data-skin="aurora"] body::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes aurDrift {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(8deg) scale(1.08) translate(2%, -2%); }
+  100% { transform: rotate(-6deg) scale(1.04) translate(-3%, 2%); }
+}
+
+/* ── glass surfaces with a lit rim, and a spotlight that follows the pointer (--mx, --my set by script) ── */
+[data-skin="aurora"] :is(.panel, .list, .tile, .stat, .login-card, .more-tile, .rp-card, .an-deck, .calc-box, .theme-swatch, .aur-glass) {
+  border: 1px solid transparent;
+  background:
+    radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), var(--spot), transparent 42%) padding-box,
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    radial-gradient(300px circle at var(--mx, -999px) var(--my, -999px), var(--spot-rim), transparent 46%) border-box,
+    linear-gradient(150deg, var(--rim), transparent 38%, transparent 62%, var(--rim-2)) border-box;
+  box-shadow: var(--shadow-card);
+}
+[data-skin="aurora"] .an-deck { border-radius: var(--r-xl); }
+[data-skin="aurora"] .an-deck::before { opacity: .6; }
+[data-skin="aurora"] .panel, [data-skin="aurora"] .list { border-radius: var(--r-lg); }
+[data-skin="aurora"] .list { overflow: hidden; }
+/* the joined stat strip becomes separate glass chips */
+[data-skin="aurora"] .stats { gap: 10px; background: none; border: 0; box-shadow: none; overflow: visible; }
+[data-skin="aurora"] .stat { border-radius: 18px; padding: 15px 16px 14px; }
+[data-skin="aurora"] .stat-value, [data-skin="aurora"] .tile-val, [data-skin="aurora"] .hero-num, [data-skin="aurora"] .mc-num, [data-skin="aurora"] .amt { font-family: var(--font-display); letter-spacing: -.03em; }
+[data-skin="aurora"] .amt { font-weight: 600; }
+[data-skin="aurora"] .stat-label, [data-skin="aurora"] .tile-top { text-transform: uppercase; letter-spacing: .07em; font-size: 11.5px; font-weight: 700; }
+
+/* titles get the aurora in their ink */
+[data-skin="aurora"] :is(.page-title, .home-title) {
+  font-weight: 700; letter-spacing: -.045em;
+  background: linear-gradient(100deg, var(--ink) 0%, var(--ink) 38%, var(--accent-ink) 72%, var(--accent-2) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  background-size: 200% 100%; animation: aurInk 9s ease-in-out infinite alternate;
+}
+@keyframes aurInk { from { background-position: 0% 0; } to { background-position: 60% 0; } }
+[data-skin="aurora"] .section-title { font-weight: 700; letter-spacing: -.035em; display: flex; align-items: center; gap: 10px; }
+[data-skin="aurora"] .section-title::before { content: ''; width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--grad); box-shadow: 0 0 12px var(--accent-glow); }
+
+/* ── buttons: a living gradient, glass ghosts, pulled toward the pointer (--gx, --gy) ── */
+[data-skin="aurora"] .btn { border-radius: 14px; position: relative; overflow: hidden; isolation: isolate; translate: var(--gx, 0) var(--gy, 0); transition: transform .4s var(--spring), translate .5s var(--spring), background-position .6s var(--ease), box-shadow .25s, border-color .2s, opacity .2s; }
+[data-skin="aurora"] .btn-primary {
+  background: linear-gradient(120deg, #8B5CF6, #6366F1 40%, #06B6D4 70%, #8B5CF6) 0 0 / 220% 100%; color: #fff;
+  box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 10px 28px -10px var(--accent-glow), 0 0 0 1px rgba(255,255,255,.06);
+}
+[data-skin="aurora"] .btn-primary:hover { background-position: 100% 0; box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 14px 34px -10px var(--accent-glow), 0 0 22px -6px rgba(34,211,238,.45); }
+[data-skin="aurora"] .btn-ghost { background: var(--surface); border: 1px solid var(--line-2); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+[data-skin="aurora"] .btn-ghost:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+[data-skin="aurora"] .btn-soft { background: var(--accent-soft); color: var(--accent-ink); }
+.aur-ripple { position: absolute; border-radius: 50%; pointer-events: none; z-index: 0; transform: translate(-50%, -50%) scale(0); background: currentColor; opacity: .22; animation: aurRipple .65s var(--ease-out) forwards; }
+@keyframes aurRipple { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+
+[data-skin="aurora"] .seg { background: var(--surface-3); border-radius: 15px; border: 1px solid var(--line); }
+[data-skin="aurora"] .seg button { border-radius: 11px; position: relative; overflow: hidden; transition: color .2s, background-color .25s, box-shadow .25s; }
+[data-skin="aurora"] .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rim-2), 0 6px 16px -8px var(--accent-glow); }
+[data-skin="aurora"] .seg button.on.out { color: var(--red); } [data-skin="aurora"] .seg button.on.in { color: var(--green); }
+[data-skin="aurora"] .chip { border-radius: 999px; }
+[data-skin="aurora"] .input, [data-skin="aurora"] .select, [data-skin="aurora"] .textarea { border-radius: 14px; border-color: var(--line-2); background-color: var(--surface); }
+[data-skin="aurora"] .input:focus, [data-skin="aurora"] .select:focus, [data-skin="aurora"] .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), 0 0 24px -6px var(--accent-glow); }
+[data-skin="aurora"] .round-btn { background: var(--glass); border-color: var(--line-2); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); translate: var(--gx, 0) var(--gy, 0); transition: transform .3s var(--spring), translate .5s var(--spring); }
+[data-skin="aurora"] .avatar { background: var(--grad); color: #fff; border: 0; }
+[data-skin="aurora"] .logo { background: var(--grad); box-shadow: 0 6px 18px -6px var(--accent-glow); }
+
+/* ── rows of money: lift on hover, rounded bubbles with a soft halo ── */
+[data-skin="aurora"] .row { transition: background-color .2s, translate .35s var(--spring); }
+[data-skin="aurora"] .row:hover { background-color: var(--surface-2); }
+@media (hover: hover) { [data-skin="aurora"] .row:hover .bubble { transform: scale(1.08) rotate(-4deg); } }
+[data-skin="aurora"] .bubble { border-radius: 15px; background: linear-gradient(145deg, var(--surface-3), var(--surface-2)); box-shadow: 0 0 0 1px var(--line) inset; transition: transform .45s var(--spring); }
+[data-skin="aurora"] .bubble.in { background: var(--green-soft); }
+[data-skin="aurora"] .group-head { background: transparent; text-transform: uppercase; letter-spacing: .08em; font-size: 11.5px; color: var(--muted); }
+[data-skin="aurora"] .icon-btn { border-radius: 10px; }
+
+/* ── tiles and cards lean toward the pointer (--rx, --ry set by script) ── */
+[data-skin="aurora"] .tile, [data-skin="aurora"] .month-card {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .6s var(--spring), border-color .2s, box-shadow .3s;
+}
+[data-skin="aurora"] .tile.aur-tilting, [data-skin="aurora"] .month-card.aur-tilting { transition: transform .12s linear, box-shadow .3s; }
+[data-skin="aurora"] .tile:hover { box-shadow: var(--shadow-card), 0 0 0 1px var(--rim-2), 0 24px 50px -28px var(--accent-glow); }
+[data-skin="aurora"] .tile:active { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(.97); }
+[data-skin="aurora"] .tile { border-radius: 20px; }
+
+/* the month card: an aurora of its own, with a slow light passing over it */
+[data-skin="aurora"] .month-card {
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(34,211,238,.55), transparent 60%),
+    radial-gradient(60% 80% at 0% 100%, rgba(236,72,153,.35), transparent 65%),
+    radial-gradient(130% 120% at 100% 0%, var(--card-1) 0%, var(--card-2) 45%, var(--card-3) 100%);
+  box-shadow: 0 40px 80px -36px var(--accent-glow), 0 0 0 1px rgba(255,255,255,.12) inset;
+}
+[data-skin="aurora"] .month-card::before { background: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 100% 28px, linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 28px 100%; }
+[data-skin="aurora"] .month-card::after {
+  content: ''; position: absolute; inset: -40%; z-index: -1; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 70%, rgba(255,255,255,.16) 80%, transparent 90%);
+  animation: aurSpin 14s linear infinite;
+}
+@keyframes aurSpin { to { transform: rotate(1turn); } }
+[data-skin="aurora"] .mc-add { color: #4C1D95; }
+
+/* ── the sheet and the little helpers become glass ── */
+[data-skin="aurora"] .sheet { background: var(--sheet-bg); -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5); box-shadow: var(--shadow-float), 0 0 0 1px var(--line) inset; }
+[data-skin="aurora"] .sheet-foot { background: transparent; border-top-color: var(--line); }
+[data-skin="aurora"] .sheet-title { letter-spacing: -.04em; }
+[data-skin="aurora"] .grab { background: var(--grad); opacity: .7; width: 48px; }
+[data-skin="aurora"] .sheet-backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@media (min-width: 960px) {
+  [data-skin="aurora"] .sheet { border-radius: 28px; transform: translateY(26px) scale(.94); filter: blur(6px); transition: transform .6s var(--spring), opacity .25s, filter .35s; }
+  [data-skin="aurora"] .sheet-wrap.open .sheet { filter: none; }
+}
+[data-skin="aurora"] .toast { background: var(--sheet-bg); color: var(--ink); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-radius: 999px; box-shadow: var(--shadow-float), 0 0 0 1px var(--rim-2) inset; }
+[data-skin="aurora"] .toast::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--grad); margin-right: 10px; vertical-align: 1px; box-shadow: 0 0 10px var(--accent-glow); }
+[data-skin="aurora"] .toast.error { background: var(--red); color: #fff; }
+[data-skin="aurora"] .toast-act { background: var(--accent-soft); color: var(--accent-ink); }
+[data-skin="aurora"] .tip { background: var(--sheet-bg); color: var(--ink); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 14px; box-shadow: var(--shadow-float), 0 0 0 1px var(--rim-2) inset; }
+
+/* ── login over the sky ── */
+[data-skin="aurora"] #loginScreen { background: transparent; }
+[data-skin="aurora"] .login-mark { font-family: var(--font-display); }
+
+/* ── phone: glass top bar and a floating pill dock with a sliding light ── */
+[data-skin="aurora"] .topbar { background: linear-gradient(var(--glass), transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
+[data-skin="aurora"] .topbar.scrolled { border-bottom-color: transparent; background: var(--glass); box-shadow: 0 1px 0 var(--line); }
+[data-skin="aurora"] .wordmark { font-family: var(--font-display); font-weight: 700; letter-spacing: -.04em; }
+[data-skin="aurora"] .dock {
+  left: 14px; right: 14px; height: 68px; border-radius: 26px; padding: 0 6px;
+  background: var(--glass); border: 1px solid var(--line-2);
+  -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6);
+  box-shadow: var(--shadow-float), 0 1px 0 var(--rim) inset;
+}
+[data-skin="aurora"] .dock-btn { z-index: 1; transition: color .3s; }
+[data-skin="aurora"] .dock-btn.active { color: var(--accent-ink); }
+[data-skin="aurora"] .dock-btn.active .ico svg { transform: translateY(-1px) scale(1.08); }
+[data-skin="aurora"] .dock-add {
+  width: 54px; height: 54px; border-radius: 18px; transform: translateY(-14px); color: #fff;
+  background: linear-gradient(140deg, #8B5CF6, #6366F1 50%, #06B6D4);
+  box-shadow: 0 14px 30px -10px var(--accent-glow), 0 0 0 4px var(--page), 0 0 0 5px var(--line-2);
+}
+[data-skin="aurora"] .dock-add::after { content: ''; position: absolute; inset: -7px; border-radius: 22px; z-index: -1; background: conic-gradient(from var(--aur-a, 0deg), transparent, #22D3EE, #8B5CF6, #F472B6, transparent 70%); filter: blur(8px); opacity: .55; animation: aurAngle 6s linear infinite; }
+[data-skin="aurora"] .dock-add { position: relative; isolation: isolate; }
+@property --aur-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes aurAngle { to { --aur-a: 360deg; } }
+.aur-ind { position: absolute; z-index: 0; pointer-events: none; opacity: 0; transition: left .55s var(--spring), top .55s var(--spring), width .55s var(--spring), height .55s var(--spring), opacity .3s; }
+[data-skin="aurora"] .dock .aur-ind { top: 9px; height: 50px; border-radius: 18px; background: var(--accent-soft); box-shadow: 0 0 0 1px var(--rim-2) inset, 0 8px 24px -10px var(--accent-glow); }
+[data-skin="aurora"] .dock .aur-ind::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 16px; height: 3px; margin-left: -8px; border-radius: 3px; background: var(--grad); box-shadow: 0 0 10px var(--accent-glow); }
+.aur-ind.on { opacity: 1; }
+.aur-cmd-btn { display: none; }
+[data-skin="aurora"] .aur-cmd-btn { display: grid; }
+
+/* ── computer: the rail floats as a slim glass island and opens on hover ── */
+@media (min-width: 960px) {
+  [data-skin="aurora"] .rail {
+    top: 16px; bottom: 16px; left: 16px; width: 84px; padding: 20px 12px 16px; overflow: hidden;
+    border-radius: 30px; border: 1px solid var(--line-2);
+    background: var(--glass); -webkit-backdrop-filter: blur(28px) saturate(1.6); backdrop-filter: blur(28px) saturate(1.6);
+    box-shadow: var(--shadow-float), 0 1px 0 var(--rim) inset;
+    transition: width .55s var(--spring), box-shadow .3s; z-index: 40;
+  }
+  [data-skin="aurora"] .rail:hover, [data-skin="aurora"] .rail:focus-within { width: 260px; }
+  [data-skin="aurora"] .rail .wordmark { padding: 0 0 0 14px; white-space: nowrap; gap: 16px; margin-bottom: 24px; }
+  [data-skin="aurora"] .rail .wordmark .logo { width: 32px; height: 32px; border-radius: 11px; }
+  [data-skin="aurora"] .rail-add { width: 100%; justify-content: flex-start; padding: 0 0 0 17px; gap: 20px; white-space: nowrap; height: 50px; border-radius: 16px; margin: 0 0 18px; }
+  [data-skin="aurora"] .rail-add .plus { font-size: 24px; width: 24px; text-align: center; flex: none; }
+  [data-skin="aurora"] .rail-nav { position: relative; }
+  [data-skin="aurora"] .rail-link { z-index: 1; gap: 24px; padding: 11px 0 11px 19px; white-space: nowrap; border-radius: 15px; transition: color .25s, background-color .2s; }
+  [data-skin="aurora"] .rail-link:hover { background: var(--surface-2); }
+  [data-skin="aurora"] .rail-link.active { background: none; color: var(--accent-ink); }
+  [data-skin="aurora"] .rail-link.active::before { display: none; }
+  [data-skin="aurora"] .rail-link .nav-badge { position: absolute; left: 36px; top: 6px; }
+  [data-skin="aurora"] .rail-sep { margin: 10px 8px; }
+  [data-skin="aurora"] .rail .aur-ind { left: 0; right: 0; border-radius: 15px; background: var(--accent-soft); box-shadow: 0 0 0 1px var(--rim-2) inset, 0 10px 26px -12px var(--accent-glow); }
+  [data-skin="aurora"] .rail .aur-ind::before { content: ''; position: absolute; left: 7px; top: 50%; width: 3px; height: 18px; margin-top: -9px; border-radius: 3px; background: var(--grad); box-shadow: 0 0 10px var(--accent-glow); }
+  [data-skin="aurora"] .rail-foot { border-top-color: var(--line); padding: 12px 0 0; }
+  [data-skin="aurora"] .rail-user { padding-left: 16px; }
+  [data-skin="aurora"] .rail-user, [data-skin="aurora"] #btnSignOutRail { opacity: 0; transition: opacity .25s; white-space: nowrap; }
+  [data-skin="aurora"] .rail:hover :is(.rail-user, #btnSignOutRail), [data-skin="aurora"] .rail:focus-within :is(.rail-user, #btnSignOutRail) { opacity: 1; transition-delay: .12s; }
+  [data-skin="aurora"] .rail-row { flex-direction: column; gap: 8px; }
+  [data-skin="aurora"] .rail-row .btn { justify-content: flex-start; padding: 0 0 0 16px; gap: 22px; white-space: nowrap; height: 44px; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [data-skin="aurora"] .rail-row .btn:hover { background: var(--surface-2); }
+  [data-skin="aurora"] #btnSignOutRail { padding-left: 62px; color: var(--muted); }
+  [data-skin="aurora"] .rail .aur-cmd-btn { display: flex; }
+  /* while the rail is slim, every label sits just past the clip edge, so only the icons show */
+  [data-skin="aurora"] .rail :is(.wordmark, .rail-link, .aur-cmd-rail, .rail-row .btn, .rail-add) { overflow: hidden; }
+  [data-skin="aurora"] .aur-cmd-rail, [data-skin="aurora"] .rail-row .btn { gap: 26px; }
+  [data-skin="aurora"] .rail:not(:hover):not(:focus-within) .rail-link { text-indent: 0; }
+  [data-skin="aurora"] main { margin-left: 100px; padding: 34px 44px 80px 48px; }
+  [data-skin="aurora"] .toast { left: calc(50% + 50px); }
+}
+.aur-cmd-rail { align-items: center; gap: 22px; padding: 0 0 0 16px; height: 44px; border: 0; border-radius: 14px; background: none; color: var(--ink-2); font-weight: 650; font-size: 14.5px; white-space: nowrap; width: 100%; }
+.aur-cmd-rail:hover { background: var(--surface-2); color: var(--ink); }
+.aur-cmd-rail kbd { margin-left: auto; margin-right: 10px; }
+kbd.aur-kbd { font: 700 11px var(--font-ui); padding: 3px 7px; border-radius: 7px; border: 1px solid var(--line-2); color: var(--muted); background: var(--surface-2); }
+
+/* ── page changes: the new page opens as a circle from where you tapped ── */
+:root[data-skin="aurora"]::view-transition-old(root) { animation: aurOld .55s var(--ease-out) both; }
+:root[data-skin="aurora"]::view-transition-new(root) { animation: aurReveal .6s var(--ease-out) both; }
+@keyframes aurOld { to { opacity: .4; filter: blur(4px); } }
+@keyframes aurReveal { from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); } to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%)); } }
+/* the parts of a page rise in one after another, only when the page opens */
+[data-skin="aurora"] .aur-stagger > * { animation: aurRise .7s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 55ms); }
+@keyframes aurRise { from { opacity: 0; transform: translateY(16px); filter: blur(5px); } }
+
+/* ── the command palette: Ctrl or ⌘ + K ── */
+.aur-cmd-wrap { position: fixed; inset: 0; z-index: 95; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; }
+.aur-cmd-back { position: absolute; inset: 0; background: var(--backdrop); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; transition: opacity .25s; }
+.aur-cmd { position: relative; width: 100%; max-width: 580px; border-radius: 24px; overflow: hidden; background: var(--sheet-bg); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); box-shadow: var(--shadow-float), 0 0 0 1px var(--rim-2) inset; transform: translateY(-14px) scale(.96); opacity: 0; transition: transform .5s var(--spring), opacity .2s; }
+.aur-cmd-wrap.open .aur-cmd-back { opacity: 1; }
+.aur-cmd-wrap.open .aur-cmd { transform: none; opacity: 1; }
+.aur-cmd-top { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.aur-cmd-top .ico svg { width: 20px; height: 20px; color: var(--accent-ink); }
+.aur-cmd-top input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 600 17px var(--font-ui); color: var(--ink); }
+.aur-cmd-top input::placeholder { color: var(--muted); }
+.aur-cmd-list { max-height: min(56vh, 420px); overflow-y: auto; padding: 8px; overscroll-behavior: contain; }
+.aur-cmd-group { font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); padding: 10px 12px 6px; }
+.aur-cmd-item { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; color: var(--ink); text-align: left; padding: 10px 12px; border-radius: 13px; font-weight: 600; font-size: 14.5px; }
+.aur-cmd-item .emo { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--surface-3); font-size: 17px; flex: none; }
+.aur-cmd-item small { margin-left: auto; color: var(--muted); font-weight: 600; font-size: 12px; }
+.aur-cmd-item.on { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--rim-2) inset; }
+.aur-cmd-item.on .emo { background: var(--grad); }
+.aur-cmd-item mark { background: none; color: var(--accent-ink); font-weight: 800; }
+.aur-cmd-empty { padding: 26px 12px; text-align: center; color: var(--muted); font-weight: 600; }
+.aur-cmd-foot { display: flex; gap: 14px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); font-weight: 600; }
+.aur-cmd-foot span { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 600px) { .aur-cmd-wrap { padding-top: 10px; } .aur-cmd-foot { display: none; } }
+
+/* ── Appearance: the two styles side by side ── */
+.style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.style-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 10px 10px 14px; border-radius: 20px; border: 2px solid var(--line); background: var(--surface-2); color: var(--ink); text-align: left; transition: border-color .2s, transform .45s var(--spring), box-shadow .25s; }
+.style-card:hover { border-color: var(--line-2); }
+.style-card:active { transform: scale(.97); }
+.style-card.on { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.style-prev { position: relative; height: 112px; border-radius: 13px; overflow: hidden; }
+.style-prev i { position: absolute; display: block; }
+.style-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 800; font-size: 15.5px; padding: 0 4px; }
+.style-note { font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 0 4px; margin-top: -6px; line-height: 1.4; }
+.style-check { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 900; }
+
+/* gentle on people who asked for less motion */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="aurora"] body::before, [data-skin="aurora"] .month-card::after, [data-skin="aurora"] .dock-add::after,
+  [data-skin="aurora"] :is(.page-title, .home-title), [data-skin="aurora"] .aur-stagger > * { animation: none !important; }
+  :root[data-skin="aurora"]::view-transition-old(root), :root[data-skin="aurora"]::view-transition-new(root) { animation: none !important; }
+  .aur-ind { transition: none; }
+}
 </style>
 </head>
 <body class="booting">
@@ -1461,6 +1746,7 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
   <header class="topbar" id="topbar">
     <div class="wordmark"><span class="logo" aria-hidden="true"><i class="logo-fd"></i></span>FD Finance</div>
     <div class="top-actions">
+      <button class="round-btn aur-cmd-btn" id="btnCmdTop" aria-label="Search and jump"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span></button>
       <button class="round-btn" id="btnRefreshTop" aria-label="Refresh prices"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11.5A8 8 0 1 0 17.7 17"/><path d="M20 5v6.5h-6.5"/></svg></span></button>
       <button class="round-btn emo" id="btnThemeTop" aria-label="Switch light or dark mode"></button>
       <button class="round-btn avatar" id="btnAccount" aria-label="Account"></button>
@@ -1472,6 +1758,7 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
     <button class="btn btn-primary rail-add" id="railAdd"><span class="plus" aria-hidden="true">+</span> <span id="railAddLabel">Add expense</span></button>
     <nav class="rail-nav" id="railNav"></nav>
     <div class="rail-foot">
+      <button class="aur-cmd-rail aur-cmd-btn" id="btnCmdRail" aria-label="Search and jump"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>Search<kbd class="aur-kbd">Ctrl K</kbd></button>
       <div class="rail-user" id="railUser"></div>
       <div class="rail-row">
         <button class="btn btn-ghost sm" id="btnThemeRail"></button>
@@ -1531,6 +1818,7 @@ const ICONS = {
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   arrow: '<path d="M9 6l6 6-6 6"/>',
   refresh: '<path d="M20 11.5A8 8 0 1 0 17.7 17"/><path d="M20 5v6.5h-6.5"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/>',
   palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 1.9-1 1.4-2-.6-1.2.3-2.3 1.5-2.3H17a3.5 3.5 0 0 0 3.5-3.5c0-5.3-3.8-9.2-8.5-9.2z"/><circle cx="7.6" cy="11.2" r="1.1"/><circle cx="10.2" cy="7.4" r="1.1"/><circle cx="14.6" cy="7.6" r="1.1"/>',
 };
 function ico(name) {
@@ -1543,7 +1831,7 @@ function ico(name) {
 const PRIMARY = {};
 const EXPENSE_CATS = ['Restaurant','Food Order','Market','Meat','Cigarettes','Transport','Trip','Shopping','Health','Entertainment','Monthly Payments','Date & Romantic','Laundry','Barber','Other'];
 const INCOME_CATS  = ['Scholarship','Mama','Manat','Salary','Freelance','Cashback','VAT','Other'];
-const SUBCATS = { 'Transport': ['Taxi','Bus','Metro','Train','Airplane','Car Rental'], 'Monthly Payments': ['Subscriptions','Credit','Lebara','iCloud','Spotify'] };
+const SUBCATS = { 'Transport': ['Taxi','Bus','Subway','Train','Airplane','Car Rental'], 'Monthly Payments': ['Subscriptions','Credit','Lebara','iCloud','Spotify'], 'Date & Romantic': ['Flowers','Gifts','Date','Other'] };
 const CAT_EMOJI = {
   'Restaurant':'🍽️','Food Order':'🛵','Market':'🛒','Meat':'🥩','Cigarettes':'🚬','Transport':'🚕','Shopping':'🛍️','Health':'💊',
   'Entertainment':'🎬','Monthly Payments':'🧾','Date & Romantic':'💕','Laundry':'🧺','Barber':'💈','Other':'📦',
@@ -1552,7 +1840,7 @@ const CAT_EMOJI = {
   'Cashback':'🪙','VAT':'🏛️',
   'Trip':'🧳','Hotel / Hostel':'🏨','Coffee & Snacks':'☕','Gifts & Souvenirs':'🎁','Tickets & Tours':'🎟️','SIM & Internet':'📶','Visa & Insurance':'🛂'
 };
-const SUB_EMOJI = { 'Taxi':'🚕','Bus':'🚌','Metro':'🚇','Train':'🚆','Airplane':'✈️','Ferry':'⛴️','Car Rental':'🚗', 'Subscriptions':'🔁','Credit':'💳','Lebara':'📱','iCloud':'☁️','Spotify':'🎧' };
+const SUB_EMOJI = { 'Taxi':'🚕','Bus':'🚌','Subway':'🚇','Train':'🚆','Airplane':'✈️','Ferry':'⛴️','Car Rental':'🚗', 'Subscriptions':'🔁','Credit':'💳','Lebara':'📱','iCloud':'☁️','Spotify':'🎧','Flowers':'💐','Gifts':'🎁','Date':'🥂' };
 const KARATS = [[24,'99.9%'],[22,'91.6%'],[21,'87.5%'],[18,'75%'],[14,'58.5%'],[9,'37.5%']];
 const KARAT_FINENESS = { 24: 0.999, 22: 0.916, 21: 0.875, 18: 0.750, 14: 0.585, 9: 0.375 };
 const SYM = { GBP: '£', AZN: '₼', USD: '$', TRY: '₺', EUR: '€' };
@@ -1802,14 +2090,18 @@ function setBase(v) {
 
 /* ══════════════════════════ theme ══════════════════════════ */
 /* ── appearance: a colour theme, and light, dark or auto (follows the phone or computer) ── */
-const PALETTES = [{"key": "cobalt", "name": "Cobalt", "note": "Calm bank blue", "light": {"page": "#F4F6FA", "surface": "#FFFFFF", "line": "#E6E9F0", "ink": "#0E1726", "accent": "#2146E0", "card": ["#4C6BFF", "#2146E0", "#142C9C"]}, "dark": {"page": "#0A0E17", "surface": "#121826", "line": "#232D40", "ink": "#EEF2F8", "accent": "#6D8BFF", "card": ["#3B57E6", "#2340C8", "#13246F"]}}, {"key": "ocean", "name": "Ocean", "note": "Fresh teal", "light": {"page": "#F4F6FA", "surface": "#FFFFFF", "line": "#E6E9F0", "ink": "#0E1726", "accent": "#0B7285", "card": ["#16A2BD", "#0B7285", "#063B48"]}, "dark": {"page": "#0A0E17", "surface": "#121826", "line": "#232D40", "ink": "#EEF2F8", "accent": "#3BC5DD", "card": ["#1592AB", "#0B6E82", "#053440"]}}, {"key": "emerald", "name": "Emerald", "note": "Money green", "light": {"page": "#F4F6FA", "surface": "#FFFFFF", "line": "#E6E9F0", "ink": "#0E1726", "accent": "#0A7A57", "card": ["#17A67A", "#0A7A57", "#043A2A"]}, "dark": {"page": "#0A0E17", "surface": "#121826", "line": "#232D40", "ink": "#EEF2F8", "accent": "#36C893", "card": ["#139A6E", "#0A7352", "#043326"]}}, {"key": "violet", "name": "Violet", "note": "Deep and bold", "light": {"page": "#F4F6FA", "surface": "#FFFFFF", "line": "#E6E9F0", "ink": "#0E1726", "accent": "#6A3FD6", "card": ["#8E68FF", "#6A3FD6", "#3A1C8C"]}, "dark": {"page": "#0A0E17", "surface": "#121826", "line": "#232D40", "ink": "#EEF2F8", "accent": "#A58BFF", "card": ["#7E57F2", "#5D35C8", "#2E1570"]}}, {"key": "autumn", "name": "Autumn", "note": "Warm amber and stone", "light": {"page": "#F7F5F2", "surface": "#FFFFFF", "line": "#ECE6DD", "ink": "#1F1712", "accent": "#B45309", "card": ["#E0861E", "#B45309", "#6B2C06"]}, "dark": {"page": "#13100D", "surface": "#1C1814", "line": "#332A23", "ink": "#F5EEE7", "accent": "#F5A04A", "card": ["#C9701A", "#9A4508", "#4E2105"]}}, {"key": "graphite", "name": "Graphite", "note": "Plain black and white", "light": {"page": "#F4F6FA", "surface": "#FFFFFF", "line": "#E6E9F0", "ink": "#0E1726", "accent": "#18202E", "card": ["#3A4458", "#1E2636", "#0B0F17"]}, "dark": {"page": "#0A0E17", "surface": "#121826", "line": "#232D40", "ink": "#EEF2F8", "accent": "#E8ECF3", "card": ["#2E3748", "#1E2534", "#10141D"]}}];
+/* the two styles. Classic is the cobalt bank look; Aurora is glass, glow and motion */
+const SKINS = [
+  { key: 'classic', name: 'Classic', note: 'Clean bank blue, calm and quiet' },
+  { key: 'aurora', name: 'Aurora', note: 'Glass, glow and motion, plus quick search' },
+];
 function currentTheme() {
   const set = document.documentElement.getAttribute('data-theme');
   if (set) return set;
   return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 const themeMode = () => load('ledger.theme', 'light');                       // light, dark or auto
-const currentPalette = () => document.documentElement.getAttribute('data-palette') || 'cobalt';
+const currentSkin = () => document.documentElement.getAttribute('data-skin') === 'aurora' ? 'aurora' : 'classic';
 function paintThemeButtons() {
   clear($('btnThemeTop')); $('btnThemeTop').appendChild(ico('palette'));
   $('btnThemeTop').setAttribute('aria-label', 'Appearance'); $('btnThemeTop').title = 'Appearance';
@@ -1832,39 +2124,248 @@ function setMode(mode) {
     paintThemeButtons(); renderAll();
   });
 }
-function setPalette(key) {
+function setSkin(key) {
+  if (key === 'aurora') aurora.fonts();
   withFade(() => {
-    if (key === 'cobalt') document.documentElement.removeAttribute('data-palette');
-    else document.documentElement.setAttribute('data-palette', key);
-    save('ledger.palette', key);
+    if (key === 'aurora') document.documentElement.setAttribute('data-skin', 'aurora');
+    else document.documentElement.removeAttribute('data-skin');
+    save('ledger.skin', key);
     paintThemeButtons(); renderAll();
+    aurora.sync();
   });
 }
 function toggleTheme() { setMode(currentTheme() === 'dark' ? 'light' : 'dark'); }
+/* a tiny drawing of each style, so you can see it before you pick it */
+function stylePreview(key, dark) {
+  const P = key === 'aurora'
+    ? (dark ? { page: '#07060F', blobs: 'radial-gradient(60% 70% at 15% 10%, rgba(124,58,237,.7), transparent 70%), radial-gradient(55% 60% at 95% 20%, rgba(6,182,212,.5), transparent 70%), radial-gradient(60% 60% at 60% 110%, rgba(219,39,119,.45), transparent 70%)', glass: 'rgba(255,255,255,.08)', rim: 'rgba(255,255,255,.18)', ink: '#F4F2FF' }
+            : { page: '#F3F1FB', blobs: 'radial-gradient(60% 70% at 15% 10%, rgba(139,92,246,.45), transparent 70%), radial-gradient(55% 60% at 95% 20%, rgba(6,182,212,.35), transparent 70%), radial-gradient(60% 60% at 60% 110%, rgba(236,72,153,.3), transparent 70%)', glass: 'rgba(255,255,255,.7)', rim: 'rgba(255,255,255,.95)', ink: '#15102C' })
+    : (dark ? { page: '#0A0E17', surface: '#121826', line: '#232D40', ink: '#EEF2F8', accent: '#6D8BFF', card: 'radial-gradient(130% 120% at 100% 0%, #3B57E6, #2340C8 45%, #13246F)' }
+            : { page: '#F4F6FA', surface: '#FFFFFF', line: '#E6E9F0', ink: '#0E1726', accent: '#2146E0', card: 'radial-gradient(130% 120% at 100% 0%, #4C6BFF, #2146E0 45%, #142C9C)' });
+  if (key === 'aurora') return h('span', { class: 'style-prev', style: { background: P.blobs + ', ' + P.page } },
+    h('i', { style: { left: '8px', top: '8px', bottom: '8px', width: '18px', borderRadius: '9px', background: P.glass, boxShadow: `0 0 0 1px ${P.rim} inset` } }),
+    h('i', { style: { left: '34px', top: '10px', right: '10px', height: '46px', borderRadius: '12px', background: 'radial-gradient(70% 90% at 100% 0%, rgba(34,211,238,.6), transparent 60%), linear-gradient(135deg, #8B5CF6, #4C2BC2 55%, #0A5C74)' } }),
+    h('i', { style: { left: '34px', top: '64px', width: 'calc(50% - 26px)', height: '38px', borderRadius: '10px', background: P.glass, boxShadow: `0 0 0 1px ${P.rim} inset` } }),
+    h('i', { style: { right: '10px', top: '64px', width: 'calc(50% - 26px)', height: '38px', borderRadius: '10px', background: P.glass, boxShadow: `0 0 0 1px ${P.rim} inset` } }),
+    h('i', { style: { left: '42px', top: '20px', width: '34px', height: '5px', borderRadius: '3px', background: 'rgba(255,255,255,.75)' } }),
+    h('i', { style: { left: '42px', top: '31px', width: '58px', height: '10px', borderRadius: '4px', background: '#fff' } }));
+  return h('span', { class: 'style-prev', style: { background: P.page, boxShadow: `0 0 0 1px ${P.line} inset` } },
+    h('i', { style: { left: 0, top: 0, bottom: 0, width: '26px', background: P.surface, borderRight: `1px solid ${P.line}` } }),
+    h('i', { style: { left: '7px', top: '10px', width: '12px', height: '12px', borderRadius: '4px', background: P.accent } }),
+    h('i', { style: { left: '34px', top: '10px', right: '10px', height: '46px', borderRadius: '10px', background: P.card } }),
+    h('i', { style: { left: '34px', top: '64px', width: 'calc(50% - 26px)', height: '38px', borderRadius: '8px', background: P.surface, border: `1px solid ${P.line}` } }),
+    h('i', { style: { right: '10px', top: '64px', width: 'calc(50% - 26px)', height: '38px', borderRadius: '8px', background: P.surface, border: `1px solid ${P.line}` } }),
+    h('i', { style: { left: '42px', top: '20px', width: '34px', height: '5px', borderRadius: '3px', background: 'rgba(255,255,255,.75)' } }),
+    h('i', { style: { left: '42px', top: '31px', width: '58px', height: '10px', borderRadius: '4px', background: '#fff' } }));
+}
 function openAppearanceSheet() {
-  const grid = h('div', { class: 'theme-grid', role: 'radiogroup', 'aria-label': 'Colour theme' });
+  const grid = h('div', { class: 'style-grid', role: 'radiogroup', 'aria-label': 'Style' });
   const paint = () => {
     clear(grid);
     const dark = currentTheme() === 'dark';
-    PALETTES.forEach(t => {
-      const c = dark ? t.dark : t.light, on = currentPalette() === t.key;
-      grid.appendChild(h('button', { class: 'theme-swatch' + (on ? ' on' : ''), role: 'radio', 'aria-checked': on, onclick: () => { setPalette(t.key); setTimeout(paint, 60); } },
-        h('span', { class: 'ts-preview', style: { background: c.page, borderColor: c.line } },
-          h('span', { class: 'ts-card', style: { background: `linear-gradient(135deg, ${c.card[0]}, ${c.card[1]} 55%, ${c.card[2]})` } },
-            h('i', { style: { width: '46%' } }), h('i', { style: { width: '70%', height: '7px', opacity: .95 } })),
-          h('span', { class: 'ts-row', style: { background: c.surface, borderColor: c.line } }, h('b', { style: { background: c.accent } }), h('i', { style: { background: c.ink } }))),
-        h('span', { class: 'ts-name' }, t.name, on ? h('span', { class: 'ts-check', 'aria-hidden': 'true' }, '✓') : null),
-        h('span', { class: 'ts-note' }, t.note)));
+    SKINS.forEach(s => {
+      const on = currentSkin() === s.key;
+      grid.appendChild(h('button', { class: 'style-card' + (on ? ' on' : ''), role: 'radio', 'aria-checked': on, onclick: () => { if (!on) { setSkin(s.key); setTimeout(paint, 80); } } },
+        stylePreview(s.key, dark),
+        h('span', { class: 'style-name' }, s.name, on ? h('span', { class: 'style-check', 'aria-hidden': 'true' }, '✓') : null),
+        h('span', { class: 'style-note' }, s.note)));
     });
   };
-  const modeSeg = () => seg([['light', '☀️ Light'], ['dark', '🌙 Dark'], ['auto', 'Auto']], themeMode(), v => { setMode(v); setTimeout(paint, 60); }, { full: true });
+  const modeSeg = () => seg([['light', '☀️ Light'], ['dark', '🌙 Dark'], ['auto', 'Auto']], themeMode(), v => { setMode(v); setTimeout(paint, 80); }, { full: true });
   paint();
   openSheet('Appearance', h('div', null,
+    h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Style'), grid),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Mode'), modeSeg(),
       h('div', { class: 'hint', style: { marginTop: '8px' } }, 'Auto follows your phone or computer, light by day and dark at night if it is set that way.')),
-    h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Colour'), grid),
-    h('div', { class: 'hint' }, 'Saved on this device. Each colour has a light and a dark version.')));
+    h('div', { class: 'hint' }, 'Saved on this device. Both styles have a light and a dark version, and every page works the same in both.')));
 }
+
+/* ══════════════════════════ Aurora: the moving parts ══════════════════════════
+   Only runs while the Aurora style is on. Everything listens once on the document and does its work
+   in one animation frame, so it stays light. Touch screens skip the hover-only parts. */
+const aurora = (() => {
+  const on = () => currentSkin() === 'aurora';
+  const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+  let fontsLoaded = false, raf = 0, lastMove = null, tiltEl = null, magEl = null, wired = false, palette = null;
+
+  function fonts() {
+    if (fontsLoaded || document.getElementById('aurFonts')) { fontsLoaded = true; return; }
+    const l = document.createElement('link');
+    l.id = 'aurFonts'; l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&family=Space+Grotesk:wght@500..700&display=swap';
+    document.head.appendChild(l); fontsLoaded = true;
+  }
+
+  /* one pointer handler: spotlight, tilt, magnetic pull and the sky's lean */
+  function frame() {
+    raf = 0;
+    const e = lastMove; if (!e || !on()) return;
+    root.style.setProperty('--px', (e.clientX / innerWidth - .5).toFixed(3));
+    root.style.setProperty('--py', (e.clientY / innerHeight - .5).toFixed(3));
+    const t = e.target instanceof Element ? e.target : null;
+    const card = t?.closest('.panel, .list, .tile, .stat, .login-card, .more-tile, .rp-card, .an-deck, .calc-box, .style-card');
+    if (card) { const r = card.getBoundingClientRect(); card.style.setProperty('--mx', (e.clientX - r.left) + 'px'); card.style.setProperty('--my', (e.clientY - r.top) + 'px'); }
+    if (calm()) return;
+    const tl = t?.closest('.tile, .month-card');
+    if (tiltEl && tiltEl !== tl) untilt(tiltEl);
+    if (tl) {
+      const r = tl.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      const k = tl.classList.contains('month-card') ? 4 : 7;
+      tl.classList.add('aur-tilting'); tl.style.setProperty('--rx', (-y * k).toFixed(2) + 'deg'); tl.style.setProperty('--ry', (x * k).toFixed(2) + 'deg');
+      tiltEl = tl;
+    }
+    const mg = t?.closest('.btn-primary, .round-btn, .rail-add, .mc-add');
+    if (magEl && magEl !== mg) unmag(magEl);
+    if (mg) {
+      const r = mg.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+      const pull = mg.classList.contains('rail-add') ? .08 : .22;
+      mg.style.setProperty('--gx', (dx * pull).toFixed(1) + 'px'); mg.style.setProperty('--gy', (dy * pull * 1.4).toFixed(1) + 'px');
+      magEl = mg;
+    }
+  }
+  function untilt(el) { el.classList.remove('aur-tilting'); el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); if (tiltEl === el) tiltEl = null; }
+  function unmag(el) { el.style.removeProperty('--gx'); el.style.removeProperty('--gy'); if (magEl === el) magEl = null; }
+  function onMove(e) { if (!on() || e.pointerType === 'touch') return; lastMove = e; if (!raf) raf = requestAnimationFrame(frame); }
+  function onLeave() { if (tiltEl) untilt(tiltEl); if (magEl) unmag(magEl); }
+
+  /* a ripple where you press, and the spot the next page opens from */
+  function onDown(e) {
+    root.style.setProperty('--vt-x', e.clientX + 'px'); root.style.setProperty('--vt-y', e.clientY + 'px');
+    if (!on() || calm()) return;
+    const host = e.target instanceof Element ? e.target.closest('.btn, .seg button, .dock-btn, .rail-link, .more-tile, .style-card, .aur-cmd-item, .tile') : null;
+    if (!host || host.disabled) return;
+    const r = host.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2.4;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    const sp = document.createElement('span');
+    sp.className = 'aur-ripple'; sp.style.width = sp.style.height = size + 'px';
+    sp.style.left = (e.clientX - r.left) + 'px'; sp.style.top = (e.clientY - r.top) + 'px';
+    if (host.classList.contains('tile')) host.style.overflow = 'hidden';
+    host.appendChild(sp); setTimeout(() => sp.remove(), 700);
+  }
+
+  /* the light behind the current page in the rail and the dock */
+  function indicator(box, sel, vertical) {
+    if (!box) return;
+    let ind = box.querySelector(':scope > .aur-ind');
+    if (!on()) { ind?.remove(); return; }
+    if (!ind) { ind = document.createElement('span'); ind.className = 'aur-ind'; ind.setAttribute('aria-hidden', 'true'); box.prepend(ind); }
+    const act = box.querySelector(sel);
+    if (!act || !act.offsetParent) { ind.classList.remove('on'); return; }
+    if (vertical) { ind.style.top = act.offsetTop + 'px'; ind.style.height = act.offsetHeight + 'px'; }
+    else { const w = Math.min(act.offsetWidth - 8, 74); ind.style.left = (act.offsetLeft + (act.offsetWidth - w) / 2) + 'px'; ind.style.width = w + 'px'; }
+    requestAnimationFrame(() => ind.classList.add('on'));
+  }
+  function paintNav() {
+    indicator($('railNav'), '.rail-link.active', true);
+    indicator($('dock'), '.dock-btn.active', false);
+  }
+  /* when a page opens, its parts rise in one by one, then the class goes so later rebuilds stay still */
+  function enter(v) {
+    paintNav();
+    if (!on() || calm() || !v) return;
+    [...v.children].slice(0, 14).forEach((c, i) => c.style.setProperty('--i', i));
+    v.classList.add('aur-stagger');
+    clearTimeout(v._aurT); v._aurT = setTimeout(() => v.classList.remove('aur-stagger'), 1500);
+  }
+
+  /* ── the command palette ── */
+  function commands() {
+    const list = [];
+    Object.entries(VIEWS).forEach(([k, v]) => list.push({ group: 'Go to', emo: v.emoji, label: v.title, hint: ui.view === k ? 'You are here' : '', run: () => go(k) }));
+    list.push(
+      { group: 'Do', emo: '➕', label: 'Add an expense', run: () => openEntrySheet() },
+      { group: 'Do', emo: '🎯', label: 'Set your daily limit', run: () => openLimitSheet() },
+      { group: 'Do', emo: '🔄', label: 'Refresh prices', run: () => refreshMarkets() },
+      { group: 'Look', emo: currentTheme() === 'dark' ? '☀️' : '🌙', label: currentTheme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode', run: () => toggleTheme() },
+      { group: 'Look', emo: '🎨', label: 'Open Appearance', run: () => openAppearanceSheet() },
+      { group: 'Look', emo: '🏦', label: 'Switch to the Classic style', run: () => setSkin('classic') },
+      { group: 'Account', emo: '👤', label: 'Account', run: () => openAccountSheet() });
+    return list;
+  }
+  function score(label, q) {
+    if (!q) return 1;
+    const L = label.toLowerCase(); let i = 0, s = 0, last = -1;
+    for (const ch of q) { const j = L.indexOf(ch, i); if (j < 0) return 0; s += j === last + 1 ? 3 : 1; if (j === 0 || L[j - 1] === ' ') s += 2; last = j; i = j + 1; }
+    return s + (L.startsWith(q) ? 5 : 0);
+  }
+  function mark(label, q) {
+    if (!q) return [label];
+    const out = []; let i = 0; const L = label.toLowerCase();
+    for (const ch of q) { const j = L.indexOf(ch, i); if (j < 0) break; if (j > i) out.push(label.slice(i, j)); out.push(h('mark', null, label[j])); i = j + 1; }
+    out.push(label.slice(i)); return out;
+  }
+  function openPalette() {
+    if (palette) return;
+    const input = h('input', { type: 'text', placeholder: 'Jump to a page or do something…', 'aria-label': 'Search', autocomplete: 'off', spellcheck: 'false' });
+    const listBox = h('div', { class: 'aur-cmd-list', role: 'listbox' });
+    let items = [], sel = 0;
+    const paint = () => {
+      const q = input.value.trim().toLowerCase();
+      items = commands().map(c => ({ ...c, s: score(c.label, q) })).filter(c => c.s > 0);
+      if (q) items.sort((a, b) => b.s - a.s);
+      sel = Math.min(sel, Math.max(0, items.length - 1));
+      clear(listBox);
+      if (!items.length) { listBox.appendChild(h('div', { class: 'aur-cmd-empty' }, 'Nothing matches “' + input.value.trim() + '”')); return; }
+      let g = null;
+      items.forEach((c, i) => {
+        if (!q && c.group !== g) { g = c.group; listBox.appendChild(h('div', { class: 'aur-cmd-group' }, g)); }
+        listBox.appendChild(h('button', { class: 'aur-cmd-item' + (i === sel ? ' on' : ''), role: 'option', 'aria-selected': i === sel, onclick: () => run(i), onpointermove: () => { if (sel !== i) { sel = i; paint(); } } },
+          h('span', { class: 'emo', 'aria-hidden': 'true' }, c.emo), h('span', null, ...mark(c.label, q)), c.hint ? h('small', null, c.hint) : null));
+      });
+      listBox.querySelector('.on')?.scrollIntoView({ block: 'nearest' });
+    };
+    const run = i => { const c = items[i]; if (!c) return; close(); setTimeout(c.run, 140); };
+    const close = () => {
+      if (!palette) return;
+      const w = palette; palette = null; w.classList.remove('open');
+      setTimeout(() => w.remove(), 260); document.removeEventListener('keydown', keys, true);
+    };
+    const keys = e => {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % Math.max(1, items.length); paint(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); sel = (sel - 1 + items.length) % Math.max(1, items.length); paint(); }
+      else if (e.key === 'Enter') { e.preventDefault(); run(sel); }
+    };
+    input.addEventListener('input', () => { sel = 0; paint(); });
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+    palette = h('div', { class: 'aur-cmd-wrap', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Search' },
+      h('div', { class: 'aur-cmd-back', onclick: () => close() }),
+      h('div', { class: 'aur-cmd' },
+        h('div', { class: 'aur-cmd-top' }, ico('search'), input, h('kbd', { class: 'aur-kbd' }, 'Esc')),
+        listBox,
+        h('div', { class: 'aur-cmd-foot' }, h('span', null, h('kbd', { class: 'aur-kbd' }, '↑'), h('kbd', { class: 'aur-kbd' }, '↓'), 'move'),
+          h('span', null, h('kbd', { class: 'aur-kbd' }, '↵'), 'open'), h('span', null, h('kbd', { class: 'aur-kbd' }, mac ? '⌘K' : 'Ctrl K'), 'anywhere'))));
+    document.body.appendChild(palette);
+    document.addEventListener('keydown', keys, true);
+    paint();
+    requestAnimationFrame(() => { palette?.classList.add('open'); input.focus(); });
+  }
+
+  function wire() {
+    if (wired) return; wired = true;
+    document.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerleave', onLeave);
+    document.addEventListener('pointerdown', onDown, { passive: true, capture: true });
+    document.addEventListener('keydown', e => {
+      if (!on()) return;
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); palette ? null : openPalette(); }
+    });
+    window.addEventListener('resize', () => { if (on()) paintNav(); }, { passive: true });
+    $('btnCmdTop')?.addEventListener('click', openPalette);
+    $('btnCmdRail')?.addEventListener('click', openPalette);
+    const kb = $('btnCmdRail')?.querySelector('kbd'); if (kb) kb.textContent = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl K';
+  }
+  function sync() {
+    wire();
+    if (on()) fonts();
+    else { onLeave(); ['--px', '--py'].forEach(p => root.style.removeProperty(p)); }
+    paintNav();
+  }
+  return { fonts, sync, enter, paintNav, openPalette };
+})();
+
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', paintThemeButtons);
 
 /* ══════════════════════════ toast + tooltip ══════════════════════════ */
@@ -2350,7 +2851,7 @@ function enterApp(u) {
   $('railUser').textContent = u.email;
   $('btnAccount').textContent = (u.email || '?').slice(0, 1).toUpperCase();
   if (!booted) { booted = true; buildNav(); }
-  paintThemeButtons();
+  paintThemeButtons(); aurora.sync();
   showView(ui.view, { intro: false });
   refreshAll(true);
 }
@@ -2431,6 +2932,7 @@ function showView(name, { intro = true } = {}) {
     hideTip();
     paintPrimary();
     if (intro) playIntro(name);
+    aurora.enter(changed ? v : null);
   };
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (changed && document.startViewTransition && !calm && !document.hidden) {
@@ -2500,7 +3002,7 @@ async function refreshAll(first = false) {
   ]);
   const bad = [e, t, g, th, p, ac, sn].find(r => r.error);
   if (bad) toast('Could not load everything: ' + bad.error.message, 'error');
-  cache.entries   = e.data || [];
+  cache.entries   = (e.data || []).map(x => x.subcategory === 'Metro' ? { ...x, subcategory: 'Subway' } : x);   /* Metro was renamed to Subway */
   cache.trades    = t.data || [];
   cache.gold      = g.data || [];
   cache.thesis    = th.data || [];
@@ -5528,7 +6030,7 @@ document.addEventListener('keydown', e => {
    table; until that exists, trips are kept in this browser and linked by date. */
 const TRIP_SUBS = ['Hotel / Hostel', 'Transport', 'Restaurant', 'Food Order', 'Market', 'Coffee & Snacks', 'Cigarettes', 'Shopping', 'Gifts & Souvenirs',
   'Tickets & Tours', 'Entertainment', 'Health', 'SIM & Internet', 'Visa & Insurance', 'Other'];
-const TRIP_TRANSPORT = ['Taxi', 'Bus', 'Metro', 'Train', 'Airplane', 'Ferry', 'Car Rental'];
+const TRIP_TRANSPORT = ['Taxi', 'Bus', 'Subway', 'Train', 'Airplane', 'Ferry', 'Car Rental'];
 const TRIP_EMOJIS = ['✈️', '🏖️', '🏔️', '🏙️', '🕌', '🏰', '🚗', '🎒', '🎄', '⚽'];
 const TRIP_CURS = ['GBP', 'AZN', 'USD', 'TRY'];
 const TRIPS_SQL = `-- FD Finance: trips. Run this once in Supabase, SQL Editor, New query.
@@ -6401,7 +6903,7 @@ function openEntrySheet(preset = {}) {
     subWrap.hidden = !subs;
     clear(subGrid);
     (subs || []).forEach(sb => subGrid.appendChild(h('button', { type: 'button', class: 'pill' + (st.sub === sb ? ' on' : ''), onclick: () => { st.sub = st.sub === sb ? null : sb; paintSubs(); } },
-      h('span', { class: 'emo', 'aria-hidden': 'true' }, SUB_EMOJI[sb] || ''), sb)));
+      h('span', { class: 'emo', 'aria-hidden': 'true' }, SUB_EMOJI[sb] || CAT_EMOJI[sb] || ''), sb)));
   };
   /* trip: which trip, what for, and which transport */
   const paintTrip = () => {
@@ -6434,7 +6936,7 @@ function openEntrySheet(preset = {}) {
         }))),
       tripGroup(st.sub) === 'Transport' && st.sub ? h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Which transport?'),
         h('div', { class: 'pill-grid' }, TRIP_TRANSPORT.map(sb => h('button', { type: 'button', class: 'pill' + (st.sub === sb ? ' on' : ''), onclick: () => { st.sub = st.sub === sb ? 'Transport' : sb; paintTrip(); } },
-          h('span', { class: 'emo', 'aria-hidden': 'true' }, SUB_EMOJI[sb] || ''), sb)))) : null]);
+          h('span', { class: 'emo', 'aria-hidden': 'true' }, SUB_EMOJI[sb] || CAT_EMOJI[sb] || ''), sb)))) : null]);
   };
   const typeSeg = seg([['expense', 'Expense', 'out'], ['income', 'Income', 'in']], st.type, v => {
     st.type = v; st.cat = null; st.sub = null; paintCats(); paintSubs(); paintTrip(); paintCur(); paintAcct();
