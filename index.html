@@ -1719,6 +1719,157 @@ kbd.aur-kbd { font: 700 11px var(--font-ui); padding: 3px 7px; border-radius: 7p
   :root[data-skin="aurora"]::view-transition-old(root), :root[data-skin="aurora"]::view-transition-new(root) { animation: none !important; }
   .aur-ind { transition: none; }
 }
+
+/* ═════════════════════════ ASK FD: the money assistant ═════════════════════════
+   Works in both styles through the colour tokens; Aurora adds glass and glow at the end. */
+@property --orb-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.ask-orb { position: relative; flex: none; width: 34px; height: 34px; border-radius: 50%; isolation: isolate; display: inline-block;
+  background: conic-gradient(from var(--orb-a), #4C6BFF, #22D3EE, #8B5CF6, #F472B6, #4C6BFF); animation: orbSpin 9s linear infinite; box-shadow: 0 6px 18px -6px rgba(76,107,255,.6); }
+.ask-orb i { position: absolute; border-radius: 50%; }
+.ask-orb i:first-child { inset: 3px; background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.95), rgba(255,255,255,.25) 32%, transparent 60%), conic-gradient(from calc(var(--orb-a) * -1.5), rgba(255,255,255,.0), rgba(255,255,255,.35), rgba(255,255,255,0)); mix-blend-mode: screen; }
+.ask-orb i:last-child { inset: -6px; z-index: -1; background: inherit; filter: blur(10px); opacity: .45; }
+.ask-orb.sm { width: 26px; height: 26px; } .ask-orb.sm i:last-child { display: none; }
+.ask-orb.lg { width: 74px; height: 74px; } .ask-orb.lg i:last-child { inset: -18px; filter: blur(22px); opacity: .55; }
+.busy .ask-orb, .ask-msg.pending .ask-orb { animation-duration: 1.4s; }
+@keyframes orbSpin { to { --orb-a: 360deg; } }
+
+/* floating button */
+.ask-fab { position: fixed; z-index: 45; right: 24px; bottom: 24px; display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 20px 0 9px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); font-weight: 750; font-size: 15px; letter-spacing: -.01em; box-shadow: var(--shadow-float);
+  transition: transform .5s var(--spring), opacity .25s, box-shadow .25s; }
+.ask-fab:hover { transform: translateY(-3px); box-shadow: var(--shadow-float), 0 0 0 4px var(--accent-soft); }
+.ask-fab:active { transform: scale(.95); }
+body.ask-open .ask-fab { transform: scale(.6) translateY(20px); opacity: 0; pointer-events: none; }
+@media (max-width: 959px) {
+  .ask-fab { right: 14px; bottom: calc(env(safe-area-inset-bottom) + 92px); height: 50px; width: 50px; padding: 0; justify-content: center; }
+  .ask-fab .ask-fab-l { display: none; }
+  .ask-fab .ask-orb { width: 32px; height: 32px; }
+}
+
+/* the panel: a floating drawer on a computer, a full sheet on a phone */
+.ask-wrap { position: fixed; inset: 0; z-index: 55; pointer-events: none; }
+.ask-back { position: absolute; inset: 0; background: var(--backdrop); opacity: 0; transition: opacity .3s; }
+.ask { position: absolute; display: flex; flex-direction: column; overflow: hidden; pointer-events: auto; background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); box-shadow: var(--shadow-float); transition: transform .6s var(--spring), opacity .25s, visibility 0s .6s; visibility: hidden; }
+.ask-wrap.open .ask { visibility: visible; transition: transform .6s var(--spring), opacity .25s, visibility 0s; }
+@media (min-width: 960px) {
+  .ask { top: 16px; right: 16px; bottom: 16px; width: min(460px, calc(100vw - 32px)); border-radius: 28px; transform: translateX(calc(100% + 40px)) scale(.98); opacity: 0; }
+  .ask-wrap.open .ask { transform: none; opacity: 1; }
+  .ask-back { display: none; }
+}
+@media (max-width: 959px) {
+  .ask-wrap.open { pointer-events: auto; }
+  .ask-wrap.open .ask-back { opacity: 1; }
+  .ask { left: 0; right: 0; bottom: 0; top: calc(env(safe-area-inset-top) + 10px); border-radius: 26px 26px 0 0; transform: translateY(104%); }
+  .ask-wrap.open .ask { transform: none; }
+}
+.ask-head { display: flex; align-items: center; gap: 11px; padding: 14px 14px 12px 16px; border-bottom: 1px solid var(--line); position: relative; }
+.ask-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, #4C6BFF, #22D3EE, #8B5CF6, transparent); opacity: .55; }
+.ask-id { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.ask-id b { font-family: var(--font-display); font-size: 17px; letter-spacing: -.03em; }
+.ask-sub { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ask-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px var(--green-soft); flex: none; }
+.ask-tool { height: 36px; min-width: 36px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 13px; transition: background-color .2s, color .2s, border-color .2s; }
+.ask-tool:hover { color: var(--ink); border-color: var(--line-2); }
+.ask-tool .ico svg { width: 16px; height: 16px; }
+.ask-web[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); border-color: transparent; }
+.ask-web[aria-pressed="false"] { opacity: .7; }
+@media (max-width: 420px) { .ask-web-l { display: none; } }
+
+.ask-body { flex: 1; overflow-y: auto; padding: 18px 16px 8px; overscroll-behavior: contain; scroll-behavior: smooth; display: flex; flex-direction: column; gap: 18px; }
+.ask-hello { margin: auto 0; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 18px 6px; }
+.ask-hello .ask-orb { margin-bottom: 20px; }
+.ask-hello-t { font-family: var(--font-display); font-weight: 700; font-size: 23px; letter-spacing: -.04em; margin-bottom: 6px; }
+.ask-hello-s { color: var(--muted); font-size: 14px; line-height: 1.5; max-width: 340px; margin-bottom: 20px; font-weight: 500; }
+.ask-ideas { display: grid; gap: 8px; width: 100%; }
+.ask-idea { display: flex; align-items: center; gap: 10px; justify-content: space-between; text-align: left; padding: 12px 14px; border-radius: 15px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-weight: 650; font-size: 14px; line-height: 1.35;
+  animation: askIn .5s var(--ease-out) both; animation-delay: calc(var(--i) * 60ms + 120ms); transition: border-color .2s, transform .35s var(--spring), background-color .2s; }
+.ask-idea b { color: var(--accent-ink); font-weight: 800; transition: transform .3s var(--spring); }
+.ask-idea:hover { border-color: var(--accent); background: var(--accent-soft); }
+.ask-idea:hover b { transform: translate(2px, -2px); }
+.ask-idea:active { transform: scale(.98); }
+@keyframes askIn { from { opacity: 0; transform: translateY(10px); } }
+
+.ask-msg { display: flex; gap: 10px; animation: askIn .4s var(--ease-out) both; }
+.ask-msg.me { justify-content: flex-end; }
+.ask-bubble { max-width: 86%; padding: 10px 14px; border-radius: 18px 18px 6px 18px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; box-shadow: 0 8px 22px -12px var(--accent-glow); }
+.ask-msg.ai .ask-orb { margin-top: 2px; }
+.ask-col { flex: 1; min-width: 0; }
+.ask-md { font-size: 14.5px; line-height: 1.6; color: var(--ink); overflow-wrap: anywhere; }
+.ask-md p { margin: 0 0 10px; } .ask-md > :last-child { margin-bottom: 0; }
+.ask-md h4 { margin: 14px 0 6px; font-size: 15px; font-weight: 800; letter-spacing: -.02em; }
+.ask-md ul, .ask-md ol { margin: 0 0 10px; padding-left: 20px; } .ask-md li { margin: 3px 0; } .ask-md li::marker { color: var(--accent-ink); }
+.ask-md strong { font-weight: 800; color: var(--ink); }
+.ask-md code { font-size: 12.5px; padding: 1px 6px; border-radius: 6px; background: var(--surface-3); }
+.ask-md pre { background: var(--surface-3); padding: 10px 12px; border-radius: 12px; overflow-x: auto; } .ask-md pre code { background: none; padding: 0; }
+.ask-md a { color: var(--accent-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.ask-table { overflow-x: auto; margin: 4px 0 10px; border: 1px solid var(--line); border-radius: 12px; }
+.ask-table table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.ask-table th, .ask-table td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.ask-table th { background: var(--surface-2); font-weight: 800; color: var(--ink-2); font-size: 12px; }
+.ask-table tr:last-child td { border-bottom: 0; }
+.ask-md.streaming > :last-child::after { content: ''; display: inline-block; width: 7px; height: 15px; margin-left: 3px; vertical-align: -2px; border-radius: 2px; background: linear-gradient(#4C6BFF, #22D3EE); animation: askCaret 1s steps(2) infinite; }
+@keyframes askCaret { 50% { opacity: 0; } }
+.ask-think { display: inline-flex; align-items: center; gap: 10px; padding: 6px 2px; font-size: 13.5px; font-weight: 650; }
+.ask-think-l { background: linear-gradient(90deg, var(--muted) 20%, var(--ink) 50%, var(--muted) 80%) 0 0 / 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: askShimmer 1.6s linear infinite; }
+@keyframes askShimmer { to { background-position: -200% 0; } }
+.ask-dots { display: inline-flex; gap: 4px; }
+.ask-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: askBounce 1.1s ease-in-out infinite; }
+.ask-dots i:nth-child(2) { animation-delay: .15s; background: #22D3EE; } .ask-dots i:nth-child(3) { animation-delay: .3s; background: #8B5CF6; }
+@keyframes askBounce { 0%, 80%, 100% { transform: translateY(0); opacity: .45; } 40% { transform: translateY(-5px); opacity: 1; } }
+.ask-note { margin-top: 8px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+.ask-err { margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: var(--red-soft); color: var(--ink); font-size: 13.5px; font-weight: 600; }
+.ask-setup { margin-top: 10px; padding: 14px 16px; border-radius: 16px; border: 1px dashed var(--line-2); background: var(--surface-2); font-size: 13.5px; line-height: 1.5; }
+.ask-setup-t { font-weight: 800; margin-bottom: 6px; }
+.ask-setup ol { margin: 0; padding-left: 20px; } .ask-setup li { margin: 5px 0; }
+.ask-setup code { font-size: 12.5px; padding: 1px 6px; border-radius: 6px; background: var(--surface-3); }
+.ask-setup a { color: var(--accent-ink); font-weight: 700; }
+.ask-src { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.ask-src-l { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+.ask-chip { display: inline-flex; align-items: center; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); font-size: 12px; font-weight: 650; text-decoration: none; transition: border-color .2s, color .2s; }
+.ask-chip:hover { border-color: var(--accent); color: var(--accent-ink); }
+.ask-acts { display: flex; gap: 4px; margin-top: 6px; opacity: .75; transition: opacity .2s; }
+.ask-msg:hover .ask-acts { opacity: 1; }
+.ask-act { border: 0; background: none; color: var(--muted); font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 8px; }
+.ask-act:hover { background: var(--surface-2); color: var(--ink); }
+
+.ask-foot { padding: 10px 14px calc(env(safe-area-inset-bottom) + 12px); border-top: 1px solid var(--line); }
+.ask-input { display: flex; align-items: flex-end; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 20px; border: 1px solid var(--line-2); background: var(--surface-2); transition: border-color .2s, box-shadow .2s; }
+.ask-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.ask-input textarea { flex: 1; min-width: 0; resize: none; border: 0; outline: 0; background: none; color: var(--ink); font: 500 15px/1.45 var(--font-ui); padding: 8px 0; max-height: 150px; }
+.ask-input textarea::placeholder { color: var(--muted); }
+.ask-send { flex: none; width: 40px; height: 40px; border-radius: 14px; border: 0; position: relative; color: #fff; background: var(--surface-3); transition: background .25s, transform .35s var(--spring), box-shadow .25s; }
+.ask-send::before { content: ''; position: absolute; left: 50%; top: 50%; width: 11px; height: 11px; margin: -4px 0 0 -5.5px; border-left: 2.6px solid currentColor; border-top: 2.6px solid currentColor; transform: rotate(45deg); border-radius: 2px; }
+.ask-send::after { content: ''; position: absolute; left: 50%; top: 50%; width: 2.6px; height: 15px; margin: -5px 0 0 -1.3px; background: currentColor; border-radius: 2px; }
+.ask-send.ready, .ask-send.busy { background: linear-gradient(135deg, #4C6BFF, #8B5CF6 60%, #22D3EE); box-shadow: 0 8px 20px -8px rgba(76,107,255,.7); }
+.ask-send.ready:hover { transform: translateY(-2px); }
+.ask-send.busy::before { width: 12px; height: 12px; margin: -6px 0 0 -6px; border: 0; background: currentColor; transform: none; border-radius: 3px; }
+.ask-send.busy::after { display: none; }
+.ask-fine { text-align: center; font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 8px; }
+
+/* the box in Analysis */
+.ask-card { position: relative; overflow: hidden; }
+.ask-card::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none; background: linear-gradient(120deg, #4C6BFF, #22D3EE, #8B5CF6, #F472B6); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: .5; }
+.ask-mini { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 8px; border-radius: 20px; background: var(--surface-2); border: 1px solid var(--line); transition: border-color .2s, box-shadow .2s; }
+.ask-mini:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.ask-mini-in { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: 600 15px var(--font-ui); padding: 10px 0; }
+.ask-mini-in::placeholder { color: var(--muted); font-weight: 500; }
+.ask-mini-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ask-mini-chip { cursor: pointer; border: 1px solid var(--line); background: var(--surface); font-weight: 650; transition: border-color .2s, color .2s; }
+.ask-mini-chip:hover { border-color: var(--accent); color: var(--accent-ink); }
+
+/* Aurora: glass and glow */
+[data-skin="aurora"] .ask { background: var(--sheet-bg); -webkit-backdrop-filter: blur(34px) saturate(1.6); backdrop-filter: blur(34px) saturate(1.6); border-color: var(--line-2); box-shadow: var(--shadow-float), 0 1px 0 var(--rim) inset; }
+[data-skin="aurora"] .ask-bubble { background: var(--grad); color: #fff; }
+[data-skin="aurora"] .ask-fab { background: var(--glass); border-color: var(--line-2); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--shadow-float), 0 0 26px -10px var(--accent-glow); }
+[data-skin="aurora"] .ask-fab::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--orb-a), transparent, #22D3EE, #8B5CF6, #F472B6, transparent 70%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: orbSpin 5s linear infinite; pointer-events: none; }
+[data-skin="aurora"] .ask-idea, [data-skin="aurora"] .ask-input, [data-skin="aurora"] .ask-mini { background: var(--surface); }
+[data-skin="aurora"] .ask-tool { background: var(--surface); border-color: var(--line-2); }
+@media (min-width: 960px) { [data-skin="aurora"] .ask-fab { right: 28px; bottom: 28px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-orb, .ask-fab::before, .ask-think-l, .ask-dots i, .ask-md.streaming > :last-child::after, .ask-idea, .ask-msg { animation: none !important; }
+}
 </style>
 </head>
 <body class="booting">
@@ -2275,6 +2426,7 @@ const aurora = (() => {
     const list = [];
     Object.entries(VIEWS).forEach(([k, v]) => list.push({ group: 'Go to', emo: v.emoji, label: v.title, hint: ui.view === k ? 'You are here' : '', run: () => go(k) }));
     list.push(
+      { group: 'Do', emo: '✨', label: 'Ask FD, your money assistant', run: () => openAsk() },
       { group: 'Do', emo: '➕', label: 'Add an expense', run: () => openEntrySheet() },
       { group: 'Do', emo: '🎯', label: 'Set your daily limit', run: () => openLimitSheet() },
       { group: 'Do', emo: '🔄', label: 'Refresh prices', run: () => refreshMarkets() },
@@ -2851,7 +3003,7 @@ function enterApp(u) {
   $('railUser').textContent = u.email;
   $('btnAccount').textContent = (u.email || '?').slice(0, 1).toUpperCase();
   if (!booted) { booted = true; buildNav(); }
-  paintThemeButtons(); aurora.sync();
+  paintThemeButtons(); aurora.sync(); mountAskFab();
   showView(ui.view, { intro: false });
   refreshAll(true);
 }
@@ -4048,6 +4200,7 @@ function renderAnalysis() {
 
   root.appendChild(separateSection(cache.entries.filter(e => e.date >= r.from && e.date <= r.to && matchAll(e))));
   root.appendChild(portfolioChecks(b));
+  root.appendChild(askSection());
 }
 
 function timePicker(r) {
@@ -5279,6 +5432,329 @@ function portfolioChecks(b) {
       goldShare !== null ? meter({ label: '💍 Gold vs investments', value: goldShare, mark: 20, markLabel: 'ceiling',
         chip: h('span', { class: 'chip ' + (goldShare <= 20 ? 'good' : 'bad') }, goldShare <= 20 ? '✓ under 20%' : '⚠ over 20%'),
         note: 'Gold sits still while funds grow. Keep it a side dish.' }) : null));
+}
+
+/* ══════════════════════════ Ask FD: what the assistant gets to read ══════════════════════════
+   The app does every sum here, exactly, and hands Gemini the results as short tables.
+   Gemini only reads and explains them, so its numbers match the screen. */
+function aiContext() {
+  const b = base(), ok = ratesReady(), t = todayStr(), L = [];
+  const r2 = v => Number.isFinite(v) ? (Math.round(v * 100) / 100).toString() : '?';
+  const inB = (v, c) => { const x = conv(v, c, b); return Number.isFinite(x) ? r2(x) : '?'; };
+  const csv = (head, rows) => [head.join(','), ...rows.map(r => r.map(v => { const s = v === null || v === undefined ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(','))].join('\n');
+  const view = VIEWS[ui.view]?.title || ui.view;
+
+  L.push('# About', 'Today: ' + t + ' (' + new Date().toLocaleDateString('en-GB', { weekday: 'long' }) + ')', 'Main currency for sums: ' + b + ' (' + SYM[b] + ')',
+    ok ? 'Exchange rates in the app: £1 = ₼' + r2(rates.gbpAzn) + ', $1 = ₼' + r2(rates.usdAzn) + ', so £1 = $' + r2(rates.gbpAzn / rates.usdAzn) : 'Exchange rates are not set, so some sums are missing (?)',
+    'The owner is looking at the ' + view + ' page right now.');
+  if (ui.view === 'analysis') { const r = currentRange(); L.push('Analysis period on screen: ' + r.label + ' (' + r.from + ' to ' + r.to + '), showing ' + (anMode === 'income' ? 'income' : 'spending') + '.'); }
+
+  /* daily limit */
+  if (limitOn() && ok) {
+    const lim = limitPerDay(b), ym = t.slice(0, 7), mb = monthBounds(ym), n = daysBetween(mb.first, t) + 1, spent = sumBase(spendRows(mb.first, t), b);
+    L.push('', '# Daily limit', 'Limit: ' + r2(lim) + ' ' + b + ' a day (set as ' + dLimit.amount + ' ' + dLimit.cur + ').',
+      'This month so far: ' + n + ' days, allowed ' + r2(lim * n) + ', spent ' + r2(spent) + ', ' + (lim * n - spent >= 0 ? 'under by ' + r2(lim * n - spent) : 'over by ' + r2(spent - lim * n)) + '.');
+    if (dLimit.planAmt && dLimit.planEnd) L.push('Plan: ' + dLimit.planAmt + ' ' + dLimit.cur + ' has to last until ' + dLimit.planEnd + '.');
+  }
+
+  /* spending and income, month by month */
+  const exp = cache.entries.filter(e => e.type === 'expense'), inc = cache.entries.filter(e => e.type === 'income');
+  if (cache.entries.length && ok) {
+    const months = []; for (let i = 11; i >= 0; i--) months.push(addMonths(t.slice(0, 7), -i));
+    const cats = [...new Set(exp.map(e => e.category || 'Other'))];
+    const byMC = {}; exp.forEach(e => { const ym = e.date.slice(0, 7); if (!months.includes(ym)) return; const v = inBase(e, b); if (!Number.isFinite(v)) return; const k = ym + '|' + (e.category || 'Other'); byMC[k] = (byMC[k] || 0) + v; });
+    const incM = {}; inc.forEach(e => { const ym = e.date.slice(0, 7); const v = inBase(e, b); if (Number.isFinite(v)) incM[ym] = (incM[ym] || 0) + v; });
+    L.push('', '# Spending by month and category (' + b + '), last 12 months. The current month is not finished.',
+      csv(['month', 'total', 'income', ...cats], months.map(ym => { const tot = cats.reduce((a, c) => a + (byMC[ym + '|' + c] || 0), 0); return [ym, r2(tot), r2(incM[ym] || 0), ...cats.map(c => r2(byMC[ym + '|' + c] || 0))]; })));
+    const subs = {}; exp.filter(e => e.subcategory && e.date >= addMonths(t.slice(0, 7), -11) + '-01').forEach(e => { const k = e.category + ' > ' + e.subcategory; const v = inBase(e, b); if (Number.isFinite(v)) subs[k] = (subs[k] || 0) + v; });
+    if (Object.keys(subs).length) L.push('', '# Sub kinds, last 12 months (' + b + ')', csv(['kind', 'total'], Object.entries(subs).sort((x, y) => y[1] - x[1]).map(([k, v]) => [k, r2(v)])));
+    const first = cache.entries.map(e => e.date).sort()[0];
+    L.push('', 'All time: ' + exp.length + ' expenses totalling ' + r2(sumBase(exp, b)) + ' ' + b + ', ' + inc.length + ' income payments totalling ' + r2(sumBase(inc, b)) + ' ' + b + '. First entry ' + first + '.');
+  }
+  /* every entry of the last 120 days, as typed */
+  const since = shiftDays(t, -120), recent = cache.entries.filter(e => e.date >= since).slice(0, 700);
+  if (recent.length) {
+    const acct = id => cache.accounts.find(a => String(a.id) === String(id))?.name || '';
+    const trip = id => cache.trips.find(x => x.id === id)?.name || '';
+    L.push('', '# Entries in the last 120 days (newest first). amount is in the entry\'s own currency; in_' + b + ' is converted.',
+      csv(['date', 'type', 'amount', 'currency', 'in_' + b, 'category', 'sub', 'note', 'account', 'trip'],
+        recent.map(e => [e.date, e.type, r2(num(e.amount)), e.currency || 'GBP', ok ? inB(num(e.amount), e.currency || 'GBP') : '', e.category || '', e.subcategory || '', (e.description || '').slice(0, 80), e.account_id ? acct(e.account_id) : '', e.trip_id ? trip(e.trip_id) : ''])));
+  }
+
+  /* accounts and net worth */
+  if (cache.accounts.length) L.push('', '# Accounts (cash and bank)', csv(['name', 'kind', 'balance', 'currency', 'in_' + b], cache.accounts.map(a => [a.name, a.kind, r2(num(a.balance)), a.currency, ok ? inB(num(a.balance), a.currency) : ''])));
+  if (ok) {
+    const nw = netWorthParts(b);
+    L.push('', '# Net worth now (' + b + ')', 'Investments ' + r2(nw.investments) + ', gold ' + r2(nw.gold) + ', cash and bank ' + r2(nw.cash) + ', total ' + r2(nw.total) + '.');
+    if (cache.snapshots.length) L.push('Saved snapshots:', csv(['date', 'total_' + b], cache.snapshots.slice(0, 12).map(s => [s.snap_date, r2(snapTotalIn(s, b))])));
+  }
+
+  /* investments */
+  const { open, closed } = buildHoldings();
+  if (open.length || closed.length) {
+    const priced = open.filter(x => x.value !== null), tot = priced.reduce((a, x) => a + x.value, 0);
+    L.push('', '# Investments (US dollars). Prices last refreshed in the app: ' + (cache.priceStamp ? cache.priceStamp.slice(0, 16).replace('T', ' ') : 'never') + '. Bought through ABB, commission 0.40% ($1 min, $100 max).',
+      csv(['ticker', 'shares', 'avg_cost', 'price_now', 'value', 'cost_basis', 'gain', 'gain_pct', 'weight_pct', 'type'],
+        open.map(x => [x.ticker, +x.shares.toFixed(6), r2(x.avg), x.price ?? '', x.value === null ? '' : r2(x.value), r2(x.netUsd), x.gain === null ? '' : r2(x.gain), x.gain === null || !x.netUsd ? '' : r2(x.gain / x.netUsd * 100), x.value === null || !tot ? '' : r2(x.value / tot * 100), INTL_TICKERS.has(x.ticker) ? 'outside US' : TECH_TICKERS.has(x.ticker) ? 'tech fund' : ''])));
+    if (tot) {
+      const cost = priced.reduce((a, x) => a + x.netUsd, 0);
+      const intl = priced.filter(x => INTL_TICKERS.has(x.ticker)).reduce((a, x) => a + x.value, 0) / tot * 100;
+      const tech = priced.filter(x => TECH_TICKERS.has(x.ticker)).reduce((a, x) => a + x.value, 0) / tot * 100;
+      L.push('Total value $' + r2(tot) + ' (' + (ok ? inB(tot, 'USD') + ' ' + b : '') + '), cost $' + r2(cost) + ', gain $' + r2(tot - cost) + ' (' + r2((tot - cost) / cost * 100) + '%).',
+        'Portfolio checks: outside the US ' + r2(intl) + '% (target about 30%), dedicated tech funds ' + r2(tech) + '% (ceiling about 20%).');
+    }
+    if (closed.length) L.push('Closed positions (fully sold), net result in $ (negative means profit taken out): ' + closed.map(x => x.ticker + ' ' + r2(-x.netUsd)).join(', '));
+    L.push('', 'All trades:', csv(['date', 'ticker', 'side', 'shares', 'price', 'commission'], cache.trades.slice(0, 200).map(x => [x.trade_date, x.ticker, x.side, num(x.quantity), num(x.price_per_share), num(x.commission)])));
+  }
+  if (cache.thesis.length) L.push('', '# Why the owner holds each one (their notes)', cache.thesis.map(x => '- ' + x.ticker + (x.company ? ' (' + x.company + ')' : '') + (x.next_earnings ? ', next earnings ' + x.next_earnings : '') + (x.why ? ': ' + String(x.why).slice(0, 300) : '')).join('\n'));
+
+  /* gold */
+  if (cache.gold.length) {
+    const gv = goldValue(), pure = cache.gold.reduce((a, i) => a + pureGrams(i), 0), gross = cache.gold.reduce((a, i) => a + num(i.grams), 0);
+    L.push('', '# Gold (owned for pleasure as much as return)',
+      csv(['name', 'bought', 'grams', 'karat', 'pure_grams', 'paid', 'currency', 'gift', 'value_now', 'value_currency'],
+        cache.gold.map(i => { const pv = pieceValue(i); return [i.item_name, i.buy_date, num(i.grams), i.karat, r2(pureGrams(i)), r2(num(i.paid)), i.currency, i.is_gift ? 'yes' : '', pv ? r2(pv.v) : '', pv ? pv.cur : '']; })),
+      'Total ' + r2(gross) + ' g on the scale, ' + r2(pure) + ' g pure.' + (gv ? ' Worth about ' + r2(gv.v) + ' ' + gv.cur + (ok && gv.cur !== b ? ' (' + inB(gv.v, gv.cur) + ' ' + b + ')' : '') + ', priced from ' + (gv.src === 'table' ? 'the Turkish jeweller buy prices' : 'the world gold price') + '.' : ' No live gold price loaded.'),
+      goldSpot.price ? 'World gold price in the app: ' + r2(num(goldSpot.price)) + ' ' + goldSpot.cur + ' per gram of pure gold.' : '');
+  }
+
+  /* trips */
+  if (cache.trips.length && ok) {
+    L.push('', '# Trips', csv(['name', 'from', 'to', 'budget', 'budget_currency', 'spent_' + b], cache.trips.map(x => [x.name, x.start_date, x.end_date, x.budget ?? '', x.currency || '', r2(sumBase(cache.entries.filter(e => e.trip_id === x.id && e.type === 'expense'), b))])));
+  }
+  return L.filter(s => s !== '').join('\n');
+}
+
+/* ══════════════════════════ Ask FD: the chat ══════════════════════════
+   A floating button on every page opens it; Analysis also has a box to start from.
+   Questions go to the Supabase "ask" function, which adds the Gemini key and streams the answer back. */
+const ASK_FN = SUPABASE_URL + '/functions/v1/ask';
+const ASK_CODE_URL = 'https://github.com/garibli/ledger/blob/main/supabase/functions/ask/index.ts';
+const ask = { el: null, busy: false, ctrl: null, search: load('ledger.askSearch', true), msgs: load('ledger.askChat', []).filter(m => m && m.text && !m.pending) };
+const saveAsk = () => save('ledger.askChat', ask.msgs.filter(m => !m.pending && (m.text || m.error)).slice(-40).map(({ role, text, sources, note }) => ({ role, text, sources, note })));
+
+function askIdeas() {
+  const v = ui.view;
+  const by = {
+    invest: ['How is my portfolio doing?', 'How should I split my next deposit to get closer to 30% outside the US?', 'Any news this week on the funds I hold?', 'Which holding has done best and worst?'],
+    gold: ['How much has my gold gained since I bought it?', 'What is the gold price today?', 'Is my gold under 20% of my investments?', 'Which piece was the best buy?'],
+    networth: ['How has my net worth changed?', 'What is my net worth made of?', 'How much cash am I holding?', 'What would help my net worth grow fastest?'],
+    trips: ['How much did my trips cost per day?', 'Which trip was the most expensive?', 'Help me plan a budget for my next trip', 'What did I spend most on while travelling?'],
+    missions: ['Where did most of my money go this month?', 'Am I on track for my daily limit?', 'How much do I spend on subscriptions?', 'What should I watch this week?'],
+  };
+  return by[v] || ['Where did most of my money go this month?', 'Am I on track for my daily limit?', 'Where can I cut £100 a month?', 'Compare this month with last month'];
+}
+
+/* a small, safe markdown: everything is escaped first, then a few marks become tags */
+function askMd(src) {
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const inline = s => esc(s)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>')
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, t, u) => '<a href="' + u.replace(/"/g, '%22') + '" target="_blank" rel="noopener noreferrer">' + t + '</a>');
+  const lines = String(src || '').replace(/\r/g, '').split('\n'), out = [];
+  let i = 0;
+  while (i < lines.length) {
+    const ln = lines[i];
+    if (/^```/.test(ln)) { const buf = []; i++; while (i < lines.length && !/^```/.test(lines[i])) buf.push(lines[i++]); i++; out.push('<pre><code>' + esc(buf.join('\n')) + '</code></pre>'); continue; }
+    if (/^\s*\|.*\|\s*$/.test(ln) && i + 1 < lines.length && /^\s*\|?\s*:?-{2,}/.test(lines[i + 1])) {
+      const cells = s => s.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      const head = cells(ln); i += 2; const rows = [];
+      while (i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(cells(lines[i++]));
+      out.push('<div class="ask-table"><table><thead><tr>' + head.map(c => '<th>' + inline(c) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + r.map(c => '<td>' + inline(c) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>');
+      continue;
+    }
+    const hd = ln.match(/^(#{1,4})\s+(.*)$/);
+    if (hd) { out.push('<h4>' + inline(hd[2]) + '</h4>'); i++; continue; }
+    if (/^\s*([-*•]|\d+[.)])\s+/.test(ln)) {
+      const ordered = /^\s*\d+[.)]\s+/.test(ln), items = [];
+      while (i < lines.length && /^\s*([-*•]|\d+[.)])\s+/.test(lines[i])) items.push(lines[i++].replace(/^\s*([-*•]|\d+[.)])\s+/, ''));
+      out.push((ordered ? '<ol>' : '<ul>') + items.map(x => '<li>' + inline(x) + '</li>').join('') + (ordered ? '</ol>' : '</ul>'));
+      continue;
+    }
+    if (!ln.trim()) { i++; continue; }
+    const para = [];
+    while (i < lines.length && lines[i].trim() && !/^(```|#{1,4}\s|\s*([-*•]|\d+[.)])\s+|\s*\|)/.test(lines[i])) para.push(lines[i++]);
+    if (para.length) out.push('<p>' + para.map(inline).join('<br>') + '</p>'); else { out.push('<p>' + inline(ln) + '</p>'); i++; }
+  }
+  return out.join('');
+}
+
+function askOrb(size = '') { return h('span', { class: 'ask-orb ' + size, 'aria-hidden': 'true' }, h('i'), h('i')); }
+
+function buildAsk() {
+  if (ask.el) return ask.el;
+  const ta = h('textarea', { rows: 1, placeholder: 'Ask about your money…', 'aria-label': 'Your question', enterkeyhint: 'send' });
+  const send = h('button', { type: 'submit', class: 'ask-send', 'aria-label': 'Send' });
+  const body = h('div', { class: 'ask-body', 'aria-live': 'polite' });
+  const web = h('button', { type: 'button', class: 'ask-tool ask-web', title: 'Search the web for live prices and news', 'aria-pressed': String(ask.search) }, h('span', { 'aria-hidden': 'true' }, '🌐'), h('span', { class: 'ask-web-l' }, 'Live web'));
+  web.addEventListener('click', () => { ask.search = !ask.search; save('ledger.askSearch', ask.search); web.setAttribute('aria-pressed', String(ask.search)); toast(ask.search ? 'Live web search on' : 'Live web search off, answers use only your data'); });
+  const fresh = h('button', { type: 'button', class: 'ask-tool', title: 'New chat', 'aria-label': 'New chat', onclick: () => { if (ask.busy) ask.ctrl?.abort(); ask.msgs = []; saveAsk(); paintAsk(); ta.focus(); } }, ico('plus'));
+  const close = h('button', { type: 'button', class: 'ask-tool', title: 'Close', 'aria-label': 'Close', onclick: () => closeAsk() }, '✕');
+  const grow = () => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 150) + 'px'; send.classList.toggle('ready', !!ta.value.trim()); };
+  ta.addEventListener('input', grow);
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+  const form = h('form', { class: 'ask-foot', onsubmit: e => { e.preventDefault(); if (ask.busy) { ask.ctrl?.abort(); return; } const q = ta.value; ta.value = ''; grow(); askSend(q); } },
+    h('div', { class: 'ask-input' }, ta, send),
+    h('div', { class: 'ask-fine' }, 'Gemini reads your ledger to answer. It can be wrong, so check before you act.'));
+  const panel = h('aside', { class: 'ask', role: 'dialog', 'aria-label': 'Ask FD, your money assistant' },
+    h('header', { class: 'ask-head' }, askOrb(),
+      h('div', { class: 'ask-id' }, h('b', null, 'Ask FD'), h('span', { class: 'ask-sub' }, h('i', { class: 'ask-dot', 'aria-hidden': 'true' }), 'Gemini, reading your ledger')),
+      web, fresh, close),
+    body, form);
+  const wrap = h('div', { class: 'ask-wrap', id: 'askWrap' }, h('div', { class: 'ask-back', onclick: () => closeAsk() }), panel);
+  document.body.appendChild(wrap);
+  ask.el = { wrap, panel, body, ta, send, web };
+  paintAsk();
+  return ask.el;
+}
+function openAsk(prefill) {
+  const el = buildAsk();
+  if (el.wrap.classList.contains('open')) { if (prefill) { el.ta.value = prefill; el.ta.dispatchEvent(new Event('input')); } el.ta.focus(); return; }
+  el.wrap.classList.add('open'); document.body.classList.add('ask-open');
+  paintAsk(); el.body.scrollTop = el.body.scrollHeight;
+  if (prefill) { el.ta.value = prefill; el.ta.dispatchEvent(new Event('input')); }
+  setTimeout(() => { if (finePointer() || prefill === undefined) el.ta.focus({ preventScroll: true }); }, 320);
+}
+function closeAsk() {
+  if (!ask.el) return;
+  ask.el.wrap.classList.remove('open'); document.body.classList.remove('ask-open');
+  $('askFab')?.focus({ preventScroll: true });
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && ask.el?.wrap.classList.contains('open') && !document.querySelector('.sheet-wrap.open, .aur-cmd-wrap')) closeAsk(); });
+
+function askSetupCard(kind) {
+  return h('div', { class: 'ask-setup' },
+    h('div', { class: 'ask-setup-t' }, kind === 'key' ? '🔑 One step left: add your Gemini key' : '🛠️ The assistant is not set up yet'),
+    h('ol', null,
+      kind === 'key' ? null : h('li', null, 'In Supabase open ', h('b', null, 'Edge Functions'), ', press ', h('b', null, 'Deploy a new function'), ', then ', h('b', null, 'Via Editor'), '. Name it ', h('code', null, 'ask'), ', paste ', h('a', { href: ASK_CODE_URL, target: '_blank', rel: 'noopener' }, 'this code'), ' and press Deploy.'),
+      h('li', null, 'In ', h('b', null, 'Edge Functions'), ', open ', h('b', null, 'Secrets'), ' and add ', h('code', null, 'GEMINI_API_KEY'), ' with your key from Google AI Studio.'),
+      h('li', null, 'Come back here and ask again.')));
+}
+function paintAskMsg(m, node) {
+  clear(node);
+  if (m.role === 'user') { node.className = 'ask-msg me'; node.appendChild(h('div', { class: 'ask-bubble' }, m.text)); return; }
+  node.className = 'ask-msg ai' + (m.pending ? ' pending' : '');
+  const col = h('div', { class: 'ask-col' });
+  node.append(askOrb('sm'), col);
+  if (m.pending && !m.text) col.appendChild(h('div', { class: 'ask-think' }, h('span', { class: 'ask-dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', { class: 'ask-think-l' }, m.searching ? 'Searching the web…' : 'Reading your ledger…')));
+  if (m.text) { const md = h('div', { class: 'ask-md' + (m.pending ? ' streaming' : '') }); md.innerHTML = askMd(m.text); col.appendChild(md); }
+  if (m.note) col.appendChild(h('div', { class: 'ask-note' }, 'ℹ️ ' + m.note));
+  if (m.error) col.appendChild(h('div', { class: 'ask-err' }, h('span', null, '⚠️ ' + m.error), h('button', { type: 'button', class: 'btn btn-ghost sm', onclick: () => askRetry() }, 'Try again')));
+  if (m.setup) col.appendChild(askSetupCard(m.setup));
+  if (m.sources?.length) col.appendChild(h('div', { class: 'ask-src' }, h('span', { class: 'ask-src-l' }, 'Sources'), ...m.sources.map(s => h('a', { href: s.uri, target: '_blank', rel: 'noopener noreferrer', class: 'ask-chip', title: s.title }, '🔗 ' + String(s.title).replace(/^www\./, '').slice(0, 32)))));
+  if (!m.pending && m.text) {
+    const copy = h('button', { type: 'button', class: 'ask-act', title: 'Copy', onclick: async () => { try { await navigator.clipboard.writeText(m.text); toast('Copied'); } catch { toast('Could not copy', 'error'); } } }, '⧉ Copy');
+    const last = ask.msgs[ask.msgs.length - 1] === m;
+    col.appendChild(h('div', { class: 'ask-acts' }, copy, last ? h('button', { type: 'button', class: 'ask-act', title: 'Ask again', onclick: () => askRetry() }, '↻ Again') : null));
+  }
+}
+function paintAsk() {
+  const el = ask.el; if (!el) return;
+  clear(el.body);
+  el.send.classList.toggle('busy', ask.busy);
+  el.send.setAttribute('aria-label', ask.busy ? 'Stop' : 'Send');
+  el.panel.classList.toggle('busy', ask.busy);
+  if (!ask.msgs.length) {
+    el.body.appendChild(h('div', { class: 'ask-hello' },
+      askOrb('lg'),
+      h('div', { class: 'ask-hello-t' }, 'Ask me about your money'),
+      h('div', { class: 'ask-hello-s' }, 'I can see your spending, daily limit, investments, gold, accounts and trips. With live web on, I can check today\'s prices and news too.'),
+      h('div', { class: 'ask-ideas' }, ...askIdeas().map((q, i) => h('button', { type: 'button', class: 'ask-idea', style: { '--i': i }, onclick: () => askSend(q) }, h('span', null, q), h('b', { 'aria-hidden': 'true' }, '↗'))))));
+    return;
+  }
+  ask.msgs.forEach(m => { const n = h('div'); m._node = n; paintAskMsg(m, n); el.body.appendChild(n); });
+}
+let askPaintRaf = 0;
+function paintAskLive(m) {
+  if (askPaintRaf) return;
+  askPaintRaf = requestAnimationFrame(() => {
+    askPaintRaf = 0; const b = ask.el?.body; if (!b || !m._node) return;
+    const near = b.scrollHeight - b.scrollTop - b.clientHeight < 120;
+    paintAskMsg(m, m._node);
+    if (near) b.scrollTop = b.scrollHeight;
+  });
+}
+
+async function askSend(q) {
+  q = String(q || '').trim();
+  if (!q || ask.busy) return;
+  openAsk();
+  ask.msgs.push({ role: 'user', text: q });
+  const m = { role: 'model', text: '', pending: true };
+  ask.msgs.push(m);
+  ask.busy = true; paintAsk(); ask.el.body.scrollTop = ask.el.body.scrollHeight;
+  const searchTimer = ask.search ? setTimeout(() => { if (m.pending && !m.text) { m.searching = true; paintAskLive(m); } }, 1600) : 0;
+  const history = ask.msgs.filter(x => x !== m && !x.error && x.text).slice(-16).map(x => ({ role: x.role, text: x.text }));
+  try {
+    const { data: { session } } = await db.auth.getSession();
+    if (!session) throw new Error('Please sign in again.');
+    ask.ctrl = new AbortController();
+    const res = await fetch(ASK_FN, { method: 'POST', signal: ask.ctrl.signal,
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token, apikey: SUPABASE_ANON },
+      body: JSON.stringify({ messages: history, context: aiContext(), search: ask.search }) });
+    if (!res.ok) {
+      let j = {}; try { j = await res.json(); } catch { /* not json */ }
+      if (res.status === 404) m.setup = 'deploy';
+      else if (j.error === 'no_key') m.setup = 'key';
+      else m.error = j.message || j.msg || 'The assistant answered with error ' + res.status + '.';
+    } else {
+      const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+      for (;;) {
+        const { value, done } = await reader.read(); if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let k;
+        while ((k = buf.indexOf('\n\n')) >= 0) {
+          const block = buf.slice(0, k); buf = buf.slice(k + 2);
+          const line = block.split('\n').find(l => l.startsWith('data:')); if (!line) continue;
+          let ev; try { ev = JSON.parse(line.slice(5)); } catch { continue; }
+          if (ev.t === 'text') { m.text += ev.v; m.searching = false; }
+          else if (ev.t === 'sources') m.sources = ev.v;
+          else if (ev.t === 'note') m.note = ev.v;
+          else if (ev.t === 'error') m.error = ev.v;
+          else if (ev.t === 'meta') m.model = ev.model;
+          paintAskLive(m);
+        }
+      }
+      if (!m.text && !m.error) m.error = 'Gemini sent an empty answer. Try asking again.';
+    }
+  } catch (e) {
+    if (e.name === 'AbortError') m.note = m.text ? 'Stopped.' : 'Stopped before an answer came.';
+    else if (/Failed to fetch|NetworkError|Load failed|fetch/i.test(e.message)) { m.error = navigator.onLine === false ? 'You are offline.' : 'Could not reach the assistant.'; if (navigator.onLine !== false) m.setup = 'deploy'; }
+    else m.error = e.message;
+  }
+  clearTimeout(searchTimer);
+  m.pending = false; m.searching = false; ask.busy = false; ask.ctrl = null;
+  if (m.error && m.setup) m.error = m.error + ' If you have not set it up yet, here is how.';
+  paintAsk(); saveAsk();
+  const b = ask.el?.body; if (b) b.scrollTop = b.scrollHeight;
+}
+function askRetry() {
+  if (ask.busy) return;
+  let i = ask.msgs.length - 1;
+  while (i >= 0 && ask.msgs[i].role !== 'user') i--;
+  if (i < 0) return;
+  const q = ask.msgs[i].text;
+  ask.msgs = ask.msgs.slice(0, i);
+  askSend(q);
+}
+
+/* the box at the bottom of Analysis */
+function askSection() {
+  const input = h('input', { type: 'text', class: 'ask-mini-in', placeholder: 'Ask anything about your money…', 'aria-label': 'Ask FD', enterkeyhint: 'send' });
+  const go = () => { const q = input.value.trim(); if (q) { input.value = ''; askSend(q); } else openAsk(); };
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  return section('Ask FD', 'Your money assistant. It reads your ledger, and with live web on it can check today\'s prices and news.',
+    h('div', { class: 'panel ask-card' },
+      h('div', { class: 'ask-mini' }, askOrb(), input, h('button', { type: 'button', class: 'ask-send ready', 'aria-label': 'Ask', onclick: go })),
+      h('div', { class: 'ask-mini-ideas' }, ...askIdeas().slice(0, 3).concat(['How is my portfolio doing?']).filter((q, i, a) => a.indexOf(q) === i).map(q => h('button', { type: 'button', class: 'chip ask-mini-chip', onclick: () => askSend(q) }, '✨ ' + q)))));
+}
+/* the button that floats on every page */
+function mountAskFab() {
+  if ($('askFab')) return;
+  const fab = h('button', { id: 'askFab', class: 'ask-fab', 'aria-label': 'Ask FD, your money assistant', title: 'Ask FD', onclick: () => openAsk() }, askOrb(), h('span', { class: 'ask-fab-l' }, 'Ask FD'));
+  ($('app') || document.body).appendChild(fab);
 }
 
 /* ══════════════════════════ MISSIONS ══════════════════════════ */
