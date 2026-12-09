@@ -1375,89 +1375,95 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 }
 
 /* ═════════════════════════ AURORA STYLE ═════════════════════════
-   A second look for the whole app, picked in Appearance. Everything below only applies under
-   html[data-skin="aurora"], so the Classic look above is untouched. Glass on a moving aurora,
+   A second look for the whole app, called Mint in Appearance (its code name stays "aurora", so saved
+   choices keep working). Everything below only applies under html[data-skin="aurora"], so Classic is
+   untouched. Cream or ink navy, fresh mint with coral and sunshine, glass on soft moving light,
    Space Grotesk numbers, a floating rail that opens on hover, a pill dock with a sliding light. */
 :root[data-skin="aurora"] {
   --font-ui: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --font-display: 'Space Grotesk', 'Inter Tight', system-ui, sans-serif;
   color-scheme: light;
-  --page: #F3F1FB;
-  --surface: rgba(255,255,255,.74); --surface-2: rgba(92,64,200,.045); --surface-3: rgba(92,64,200,.085);
-  --sheet-bg: rgba(250,249,255,.9);
-  --line: rgba(64,40,150,.11); --line-2: rgba(64,40,150,.2);
-  --ink: #15102C; --ink-2: #463F6E; --muted: #6C6692;
-  --accent: #7C3AED; --accent-ink: #6425D6; --accent-soft: rgba(124,58,237,.11); --on-accent: #FFFFFF;
-  --accent-deep: #4C1D95; --accent-glow: rgba(124,58,237,.38);
-  --accent-2: #0891B2; --accent-3: #DB2777;
-  --grad: linear-gradient(120deg, #8B5CF6 0%, #6366F1 45%, #06B6D4 100%);
-  --green: #0B9A6A; --green-soft: rgba(11,154,106,.11);
-  --red: #DF3361; --red-soft: rgba(223,51,97,.1);
-  --gold: #A86A00; --gold-soft: rgba(214,150,20,.13);
-  --bar-muted: rgba(64,40,150,.13); --grid: rgba(64,40,150,.07); --axis: rgba(64,40,150,.18);
-  --c1: #7C3AED; --c2: #0891B2; --c3: #0B9A6A; --c4: #D99A06; --c5: #DB2777; --c6: #2563EB; --c7: #EA6A1F; --c8: #DF3361;
-  --shadow-soft: 0 1px 2px rgba(40,20,110,.06);
-  --shadow-card: 0 1px 0 rgba(255,255,255,.7) inset, 0 18px 40px -26px rgba(50,25,140,.35);
-  --shadow-float: 0 30px 70px -22px rgba(40,20,120,.42), 0 4px 16px rgba(40,20,120,.08);
-  --backdrop: rgba(24,14,60,.3);
-  --glass: rgba(255,255,255,.62);
-  --rim: rgba(255,255,255,.9); --rim-2: rgba(124,58,237,.25);
-  --spot: rgba(124,58,237,.10); --spot-rim: rgba(124,58,237,.55);
-  --blob-1: rgba(139,92,246,.30); --blob-2: rgba(6,182,212,.24); --blob-3: rgba(236,72,153,.18);
-  --card-1: #8B5CF6; --card-2: #5B32D6; --card-3: #0C6E8A;
-  --r-xl: 30px; --r-lg: 22px; --r-md: 16px; --r-sm: 12px;
+  /* Mint, light: warm cream paper, navy ink, fresh mint with coral and sunshine */
+  --page: #F6F3EC;
+  --surface: rgba(255,255,255,.86); --surface-2: rgba(14,30,50,.04); --surface-3: rgba(14,30,50,.075);
+  --sheet-bg: rgba(255,253,249,.94);
+  --line: rgba(14,30,50,.09); --line-2: rgba(14,30,50,.16);
+  --ink: #0E1A2B; --ink-2: #3B4A60; --muted: #6A7689;
+  --accent: #14C498; --accent-ink: #067A63; --accent-soft: rgba(20,196,152,.13); --on-accent: #052A21;
+  --accent-deep: #0B6F5C; --accent-glow: rgba(20,196,152,.38);
+  --accent-2: #F0604D; --accent-3: #F2B33D; --sky: #3A9FF0;
+  --grad: linear-gradient(120deg, #2EE6B0 0%, #1FCFC2 55%, #59C3FF 100%);
+  --btn-grad: linear-gradient(120deg, #2EE6B0, #1FCFC2 45%, #67D3FF 75%, #2EE6B0);
+  --btn-ink: #052A21;
+  --green: #0E9F62; --green-soft: rgba(14,159,98,.11);
+  --red: #E5483F; --red-soft: rgba(229,72,63,.1);
+  --gold: #A86E05; --gold-soft: rgba(242,179,61,.16);
+  --bar-muted: rgba(14,30,50,.12); --grid: rgba(14,30,50,.065); --axis: rgba(14,30,50,.16);
+  --c1: #10B994; --c2: #F0604D; --c3: #3A9FF0; --c4: #E2A21F; --c5: #9C7BEA; --c6: #EC6FA0; --c7: #1FB6D6; --c8: #D9404F;
+  --shadow-soft: 0 1px 2px rgba(14,30,50,.06);
+  --shadow-card: 0 1px 0 rgba(255,255,255,.8) inset, 0 16px 36px -24px rgba(14,30,50,.28);
+  --shadow-float: 0 30px 70px -24px rgba(14,30,50,.38), 0 4px 16px rgba(14,30,50,.07);
+  --backdrop: rgba(10,20,34,.32);
+  --glass: rgba(255,253,249,.7);
+  --rim: rgba(255,255,255,.95); --rim-2: rgba(20,196,152,.22);
+  --spot: rgba(20,196,152,.11); --spot-rim: rgba(20,196,152,.6);
+  --blob-1: rgba(46,230,176,.30); --blob-2: rgba(255,201,74,.24); --blob-3: rgba(255,122,102,.17);
+  --card-1: #1BCF9F; --card-2: #0C8574; --card-3: #0B3047;
+  --orb: conic-gradient(from var(--orb-a), #2EE6B0, #59C3FF, #FFC94A, #FF7A66, #2EE6B0);
+  --r-xl: 28px; --r-lg: 22px; --r-md: 16px; --r-sm: 12px;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-skin="aurora"]:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #07060F;
-    --surface: rgba(24,20,46,.58); --surface-2: rgba(255,255,255,.04); --surface-3: rgba(255,255,255,.075);
-    --sheet-bg: rgba(17,14,34,.9);
-    --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.15);
-    --ink: #F4F2FF; --ink-2: #C5C0E2; --muted: #8F89B3;
-    --accent: #8B5CF6; --accent-ink: #C4B5FD; --accent-soft: rgba(139,92,246,.17); --on-accent: #FFFFFF;
-    --accent-deep: #4C1D95; --accent-glow: rgba(139,92,246,.5);
-    --accent-2: #22D3EE; --accent-3: #F472B6;
-    --green: #3BE3A6; --green-soft: rgba(59,227,166,.13);
-    --red: #FF6B8E; --red-soft: rgba(255,107,142,.14);
-    --gold: #FBCB5C; --gold-soft: rgba(251,203,92,.13);
+    /* Mint, dark: deep ink navy with the same fresh colours */
+    --page: #08101C;
+    --surface: rgba(20,30,48,.66); --surface-2: rgba(255,255,255,.04); --surface-3: rgba(255,255,255,.075);
+    --sheet-bg: rgba(13,21,35,.92);
+    --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.14);
+    --ink: #F2F6FB; --ink-2: #BAC6D8; --muted: #7E8CA4;
+    --accent: #2EE6B0; --accent-ink: #6CF2CA; --accent-soft: rgba(46,230,176,.14); --on-accent: #04241B;
+    --accent-deep: #0B6F5C; --accent-glow: rgba(46,230,176,.38);
+    --accent-2: #FF7A66; --accent-3: #FFC94A; --sky: #5AB8FF;
+    --green: #4BE38C; --green-soft: rgba(75,227,140,.13);
+    --red: #FF6B6B; --red-soft: rgba(255,107,107,.14);
+    --gold: #FFC94A; --gold-soft: rgba(255,201,74,.13);
     --bar-muted: rgba(255,255,255,.12); --grid: rgba(255,255,255,.06); --axis: rgba(255,255,255,.15);
-    --c1: #A78BFA; --c2: #22D3EE; --c3: #3BE3A6; --c4: #FBCB5C; --c5: #F472B6; --c6: #60A5FA; --c7: #FB923C; --c8: #FF6B8E;
+    --c1: #2EE6B0; --c2: #FF7A66; --c3: #5AB8FF; --c4: #FFC94A; --c5: #B89CFF; --c6: #FF9BC2; --c7: #7BE0FF; --c8: #FF5C7A;
     --shadow-soft: 0 1px 2px rgba(0,0,0,.4);
-    --shadow-card: 0 1px 0 rgba(255,255,255,.05) inset, 0 24px 50px -26px rgba(0,0,0,.85);
+    --shadow-card: 0 1px 0 rgba(255,255,255,.05) inset, 0 22px 46px -26px rgba(0,0,0,.85);
     --shadow-float: 0 34px 90px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.05);
-    --backdrop: rgba(3,2,10,.62);
-    --glass: rgba(15,12,30,.6);
-    --rim: rgba(255,255,255,.16); --rim-2: rgba(167,139,250,.3);
-    --spot: rgba(167,139,250,.12); --spot-rim: rgba(196,181,253,.7);
-    --blob-1: rgba(124,58,237,.42); --blob-2: rgba(6,182,212,.3); --blob-3: rgba(219,39,119,.26);
-    --card-1: #7C3AED; --card-2: #4C2BC2; --card-3: #0A5C74;
+    --backdrop: rgba(2,6,12,.62);
+    --glass: rgba(12,20,34,.62);
+    --rim: rgba(255,255,255,.14); --rim-2: rgba(46,230,176,.26);
+    --spot: rgba(46,230,176,.10); --spot-rim: rgba(108,242,202,.65);
+    --blob-1: rgba(46,230,176,.20); --blob-2: rgba(90,184,255,.15); --blob-3: rgba(255,122,102,.15);
+    --card-1: #17C49A; --card-2: #0B7466; --card-3: #0A2638;
   }
 }
 :root[data-skin="aurora"][data-theme="dark"] {
     color-scheme: dark;
-    --page: #07060F;
-    --surface: rgba(24,20,46,.58); --surface-2: rgba(255,255,255,.04); --surface-3: rgba(255,255,255,.075);
-    --sheet-bg: rgba(17,14,34,.9);
-    --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.15);
-    --ink: #F4F2FF; --ink-2: #C5C0E2; --muted: #8F89B3;
-    --accent: #8B5CF6; --accent-ink: #C4B5FD; --accent-soft: rgba(139,92,246,.17); --on-accent: #FFFFFF;
-    --accent-deep: #4C1D95; --accent-glow: rgba(139,92,246,.5);
-    --accent-2: #22D3EE; --accent-3: #F472B6;
-    --green: #3BE3A6; --green-soft: rgba(59,227,166,.13);
-    --red: #FF6B8E; --red-soft: rgba(255,107,142,.14);
-    --gold: #FBCB5C; --gold-soft: rgba(251,203,92,.13);
+    --page: #08101C;
+    --surface: rgba(20,30,48,.66); --surface-2: rgba(255,255,255,.04); --surface-3: rgba(255,255,255,.075);
+    --sheet-bg: rgba(13,21,35,.92);
+    --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.14);
+    --ink: #F2F6FB; --ink-2: #BAC6D8; --muted: #7E8CA4;
+    --accent: #2EE6B0; --accent-ink: #6CF2CA; --accent-soft: rgba(46,230,176,.14); --on-accent: #04241B;
+    --accent-deep: #0B6F5C; --accent-glow: rgba(46,230,176,.38);
+    --accent-2: #FF7A66; --accent-3: #FFC94A; --sky: #5AB8FF;
+    --green: #4BE38C; --green-soft: rgba(75,227,140,.13);
+    --red: #FF6B6B; --red-soft: rgba(255,107,107,.14);
+    --gold: #FFC94A; --gold-soft: rgba(255,201,74,.13);
     --bar-muted: rgba(255,255,255,.12); --grid: rgba(255,255,255,.06); --axis: rgba(255,255,255,.15);
-    --c1: #A78BFA; --c2: #22D3EE; --c3: #3BE3A6; --c4: #FBCB5C; --c5: #F472B6; --c6: #60A5FA; --c7: #FB923C; --c8: #FF6B8E;
+    --c1: #2EE6B0; --c2: #FF7A66; --c3: #5AB8FF; --c4: #FFC94A; --c5: #B89CFF; --c6: #FF9BC2; --c7: #7BE0FF; --c8: #FF5C7A;
     --shadow-soft: 0 1px 2px rgba(0,0,0,.4);
-    --shadow-card: 0 1px 0 rgba(255,255,255,.05) inset, 0 24px 50px -26px rgba(0,0,0,.85);
+    --shadow-card: 0 1px 0 rgba(255,255,255,.05) inset, 0 22px 46px -26px rgba(0,0,0,.85);
     --shadow-float: 0 34px 90px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.05);
-    --backdrop: rgba(3,2,10,.62);
-    --glass: rgba(15,12,30,.6);
-    --rim: rgba(255,255,255,.16); --rim-2: rgba(167,139,250,.3);
-    --spot: rgba(167,139,250,.12); --spot-rim: rgba(196,181,253,.7);
-    --blob-1: rgba(124,58,237,.42); --blob-2: rgba(6,182,212,.3); --blob-3: rgba(219,39,119,.26);
-    --card-1: #7C3AED; --card-2: #4C2BC2; --card-3: #0A5C74;
+    --backdrop: rgba(2,6,12,.62);
+    --glass: rgba(12,20,34,.62);
+    --rim: rgba(255,255,255,.14); --rim-2: rgba(46,230,176,.26);
+    --spot: rgba(46,230,176,.10); --spot-rim: rgba(108,242,202,.65);
+    --blob-1: rgba(46,230,176,.20); --blob-2: rgba(90,184,255,.15); --blob-3: rgba(255,122,102,.15);
+    --card-1: #17C49A; --card-2: #0B7466; --card-3: #0A2638;
 }
 
 /* ── the sky: three slow lights that drift, lean toward the pointer, and a fine grain on top ── */
@@ -1483,15 +1489,19 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 }
 
 /* ── glass surfaces with a lit rim, and a spotlight that follows the pointer (--mx, --my set by script) ── */
+@property --so { syntax: '<number>'; inherits: false; initial-value: 0; }
 [data-skin="aurora"] :is(.panel, .list, .tile, .stat, .login-card, .more-tile, .rp-card, .an-deck, .calc-box, .theme-swatch, .aur-glass) {
   border: 1px solid transparent;
   background:
-    radial-gradient(420px circle at var(--mx, -999px) var(--my, -999px), var(--spot), transparent 42%) padding-box,
+    radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--spot) calc(var(--so) * 100%), transparent), transparent 42%) padding-box,
     linear-gradient(var(--surface), var(--surface)) padding-box,
-    radial-gradient(300px circle at var(--mx, -999px) var(--my, -999px), var(--spot-rim), transparent 46%) border-box,
+    radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--spot-rim) calc(var(--so) * 100%), transparent), transparent 46%) border-box,
     linear-gradient(150deg, var(--rim), transparent 38%, transparent 62%, var(--rim-2)) border-box;
   box-shadow: var(--shadow-card);
 }
+[data-skin="aurora"] :is(.panel, .list, .stat, .login-card, .rp-card, .an-deck, .calc-box, .theme-swatch, .aur-glass) { transition: --so .5s ease; }
+[data-skin="aurora"] .more-tile { transition: --so .5s ease, transform .35s var(--spring), background-color .2s; }
+[data-skin="aurora"] .spot-on { --so: 1; }
 [data-skin="aurora"] .an-deck { border-radius: var(--r-xl); }
 [data-skin="aurora"] .an-deck::before { opacity: .6; }
 [data-skin="aurora"] .panel, [data-skin="aurora"] .list { border-radius: var(--r-lg); }
@@ -1517,10 +1527,10 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 /* ── buttons: a living gradient, glass ghosts, pulled toward the pointer (--gx, --gy) ── */
 [data-skin="aurora"] .btn { border-radius: 14px; position: relative; overflow: hidden; isolation: isolate; translate: var(--gx, 0) var(--gy, 0); transition: transform .4s var(--spring), translate .5s var(--spring), background-position .6s var(--ease), box-shadow .25s, border-color .2s, opacity .2s; }
 [data-skin="aurora"] .btn-primary {
-  background: linear-gradient(120deg, #8B5CF6, #6366F1 40%, #06B6D4 70%, #8B5CF6) 0 0 / 220% 100%; color: #fff;
+  background: var(--btn-grad) 0 0 / 220% 100%; color: var(--btn-ink);
   box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 10px 28px -10px var(--accent-glow), 0 0 0 1px rgba(255,255,255,.06);
 }
-[data-skin="aurora"] .btn-primary:hover { background-position: 100% 0; box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 14px 34px -10px var(--accent-glow), 0 0 22px -6px rgba(34,211,238,.45); }
+[data-skin="aurora"] .btn-primary:hover { background-position: 100% 0; box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 14px 34px -10px var(--accent-glow), 0 0 22px -6px rgba(89,195,255,.45); }
 [data-skin="aurora"] .btn-ghost { background: var(--surface); border: 1px solid var(--line-2); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 [data-skin="aurora"] .btn-ghost:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 [data-skin="aurora"] .btn-soft { background: var(--accent-soft); color: var(--accent-ink); }
@@ -1544,15 +1554,18 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 @media (hover: hover) { [data-skin="aurora"] .row:hover .bubble { transform: scale(1.08) rotate(-4deg); } }
 [data-skin="aurora"] .bubble { border-radius: 15px; background: linear-gradient(145deg, var(--surface-3), var(--surface-2)); box-shadow: 0 0 0 1px var(--line) inset; transition: transform .45s var(--spring); }
 [data-skin="aurora"] .bubble.in { background: var(--green-soft); }
+[data-skin="aurora"] .bubble[style*="--tint"] { background: color-mix(in srgb, var(--tint) 17%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tint) 30%, transparent) inset; }
+[data-skin="aurora"] .bubble.in[style*="--tint"] { background: var(--green-soft); box-shadow: 0 0 0 1px color-mix(in srgb, var(--green) 30%, transparent) inset; }
+.aur-confetti { position: fixed; z-index: 96; pointer-events: none; width: 9px; height: 13px; border-radius: 3px; left: 0; top: 0; will-change: transform, opacity; }
 [data-skin="aurora"] .group-head { background: transparent; text-transform: uppercase; letter-spacing: .08em; font-size: 11.5px; color: var(--muted); }
 [data-skin="aurora"] .icon-btn { border-radius: 10px; }
 
 /* ── tiles and cards lean toward the pointer (--rx, --ry set by script) ── */
 [data-skin="aurora"] .tile, [data-skin="aurora"] .month-card {
   transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform .6s var(--spring), border-color .2s, box-shadow .3s;
+  transition: transform .6s var(--spring), border-color .2s, box-shadow .3s, --so .5s ease;
 }
-[data-skin="aurora"] .tile.aur-tilting, [data-skin="aurora"] .month-card.aur-tilting { transition: transform .12s linear, box-shadow .3s; }
+[data-skin="aurora"] .tile.aur-tilting, [data-skin="aurora"] .month-card.aur-tilting { transition: transform .12s linear, box-shadow .3s, --so .5s ease; }
 [data-skin="aurora"] .tile:hover { box-shadow: var(--shadow-card), 0 0 0 1px var(--rim-2), 0 24px 50px -28px var(--accent-glow); }
 [data-skin="aurora"] .tile:active { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(.97); }
 [data-skin="aurora"] .tile { border-radius: 20px; }
@@ -1561,8 +1574,8 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 [data-skin="aurora"] .month-card {
   border-radius: var(--r-xl);
   background:
-    radial-gradient(70% 90% at 100% 0%, rgba(34,211,238,.55), transparent 60%),
-    radial-gradient(60% 80% at 0% 100%, rgba(236,72,153,.35), transparent 65%),
+    radial-gradient(70% 90% at 100% 0%, rgba(255,201,74,.38), transparent 60%),
+    radial-gradient(60% 80% at 0% 100%, rgba(255,122,102,.45), transparent 65%),
     radial-gradient(130% 120% at 100% 0%, var(--card-1) 0%, var(--card-2) 45%, var(--card-3) 100%);
   box-shadow: 0 40px 80px -36px var(--accent-glow), 0 0 0 1px rgba(255,255,255,.12) inset;
 }
@@ -1573,7 +1586,7 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
   animation: aurSpin 14s linear infinite;
 }
 @keyframes aurSpin { to { transform: rotate(1turn); } }
-[data-skin="aurora"] .mc-add { color: #4C1D95; }
+[data-skin="aurora"] .mc-add { color: #0B4A3E; }
 
 /* ── the sheet and the little helpers become glass ── */
 [data-skin="aurora"] .sheet { background: var(--sheet-bg); -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5); box-shadow: var(--shadow-float), 0 0 0 1px var(--line) inset; }
@@ -1609,11 +1622,11 @@ button.trip-an:hover { transform: translateY(-2px); box-shadow: var(--shadow-flo
 [data-skin="aurora"] .dock-btn.active { color: var(--accent-ink); }
 [data-skin="aurora"] .dock-btn.active .ico svg { transform: translateY(-1px) scale(1.08); }
 [data-skin="aurora"] .dock-add {
-  width: 54px; height: 54px; border-radius: 18px; transform: translateY(-14px); color: #fff;
-  background: linear-gradient(140deg, #8B5CF6, #6366F1 50%, #06B6D4);
+  width: 54px; height: 54px; border-radius: 18px; transform: translateY(-14px);
+  background: var(--btn-grad); color: var(--btn-ink);
   box-shadow: 0 14px 30px -10px var(--accent-glow), 0 0 0 4px var(--page), 0 0 0 5px var(--line-2);
 }
-[data-skin="aurora"] .dock-add::after { content: ''; position: absolute; inset: -7px; border-radius: 22px; z-index: -1; background: conic-gradient(from var(--aur-a, 0deg), transparent, #22D3EE, #8B5CF6, #F472B6, transparent 70%); filter: blur(8px); opacity: .55; animation: aurAngle 6s linear infinite; }
+[data-skin="aurora"] .dock-add::after { content: ''; position: absolute; inset: -7px; border-radius: 22px; z-index: -1; background: conic-gradient(from var(--aur-a, 0deg), transparent, #2EE6B0, #59C3FF, #FFC94A, #FF7A66, transparent 75%); filter: blur(8px); opacity: .55; animation: aurAngle 6s linear infinite; }
 [data-skin="aurora"] .dock-add { position: relative; isolation: isolate; }
 @property --aur-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @keyframes aurAngle { to { --aur-a: 360deg; } }
@@ -1860,9 +1873,15 @@ body.ask-open .ask-fab { transform: scale(.6) translateY(20px); opacity: 0; poin
 
 /* Aurora: glass and glow */
 [data-skin="aurora"] .ask { background: var(--sheet-bg); -webkit-backdrop-filter: blur(34px) saturate(1.6); backdrop-filter: blur(34px) saturate(1.6); border-color: var(--line-2); box-shadow: var(--shadow-float), 0 1px 0 var(--rim) inset; }
-[data-skin="aurora"] .ask-bubble { background: var(--grad); color: #fff; }
+[data-skin="aurora"] .ask-bubble { background: var(--btn-grad) 0 0 / 160% 100%; color: var(--btn-ink); }
+[data-skin="aurora"] .ask-orb { background: var(--orb); box-shadow: 0 6px 18px -6px var(--accent-glow); }
+[data-skin="aurora"] .ask-send.ready, [data-skin="aurora"] .ask-send.busy { background: var(--btn-grad) 0 0 / 160% 100%; color: var(--btn-ink); box-shadow: 0 8px 20px -8px var(--accent-glow); }
+[data-skin="aurora"] .ask-head::after, [data-skin="aurora"] .ask-card::before { background: linear-gradient(90deg, transparent, #2EE6B0, #59C3FF, #FFC94A, #FF7A66, transparent); }
+[data-skin="aurora"] .ask-card::before { background: linear-gradient(120deg, #2EE6B0, #59C3FF, #FFC94A, #FF7A66); }
+[data-skin="aurora"] .ask-md.streaming > :last-child::after { background: linear-gradient(#2EE6B0, #59C3FF); }
+[data-skin="aurora"] .ask-dots i:nth-child(2) { background: #59C3FF; } [data-skin="aurora"] .ask-dots i:nth-child(3) { background: #FF7A66; }
 [data-skin="aurora"] .ask-fab { background: var(--glass); border-color: var(--line-2); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); box-shadow: var(--shadow-float), 0 0 26px -10px var(--accent-glow); }
-[data-skin="aurora"] .ask-fab::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--orb-a), transparent, #22D3EE, #8B5CF6, #F472B6, transparent 70%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: orbSpin 5s linear infinite; pointer-events: none; }
+[data-skin="aurora"] .ask-fab::before { content: ''; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; background: conic-gradient(from var(--orb-a), transparent, #2EE6B0, #59C3FF, #FFC94A, #FF7A66, transparent 75%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: orbSpin 5s linear infinite; pointer-events: none; }
 [data-skin="aurora"] .ask-idea, [data-skin="aurora"] .ask-input, [data-skin="aurora"] .ask-mini { background: var(--surface); }
 [data-skin="aurora"] .ask-tool { background: var(--surface); border-color: var(--line-2); }
 @media (min-width: 960px) { [data-skin="aurora"] .ask-fab { right: 28px; bottom: 28px; } }
@@ -2242,9 +2261,10 @@ function setBase(v) {
 /* ══════════════════════════ theme ══════════════════════════ */
 /* ── appearance: a colour theme, and light, dark or auto (follows the phone or computer) ── */
 /* the two styles. Classic is the cobalt bank look; Aurora is glass, glow and motion */
+/* "aurora" is the code name of the Mint style, kept so a saved choice still works */
 const SKINS = [
   { key: 'classic', name: 'Classic', note: 'Clean bank blue, calm and quiet' },
-  { key: 'aurora', name: 'Aurora', note: 'Glass, glow and motion, plus quick search' },
+  { key: 'aurora', name: 'Mint', note: 'Fresh mint and coral, glass, motion and quick search' },
 ];
 function currentTheme() {
   const set = document.documentElement.getAttribute('data-theme');
@@ -2289,13 +2309,13 @@ function toggleTheme() { setMode(currentTheme() === 'dark' ? 'light' : 'dark'); 
 /* a tiny drawing of each style, so you can see it before you pick it */
 function stylePreview(key, dark) {
   const P = key === 'aurora'
-    ? (dark ? { page: '#07060F', blobs: 'radial-gradient(60% 70% at 15% 10%, rgba(124,58,237,.7), transparent 70%), radial-gradient(55% 60% at 95% 20%, rgba(6,182,212,.5), transparent 70%), radial-gradient(60% 60% at 60% 110%, rgba(219,39,119,.45), transparent 70%)', glass: 'rgba(255,255,255,.08)', rim: 'rgba(255,255,255,.18)', ink: '#F4F2FF' }
-            : { page: '#F3F1FB', blobs: 'radial-gradient(60% 70% at 15% 10%, rgba(139,92,246,.45), transparent 70%), radial-gradient(55% 60% at 95% 20%, rgba(6,182,212,.35), transparent 70%), radial-gradient(60% 60% at 60% 110%, rgba(236,72,153,.3), transparent 70%)', glass: 'rgba(255,255,255,.7)', rim: 'rgba(255,255,255,.95)', ink: '#15102C' })
+    ? (dark ? { page: '#08101C', blobs: 'radial-gradient(60% 70% at 15% 10%, rgba(46,230,176,.38), transparent 70%), radial-gradient(55% 60% at 95% 20%, rgba(90,184,255,.28), transparent 70%), radial-gradient(60% 60% at 60% 110%, rgba(255,122,102,.32), transparent 70%)', glass: 'rgba(255,255,255,.07)', rim: 'rgba(255,255,255,.16)', ink: '#F2F6FB' }
+            : { page: '#F6F3EC', blobs: 'radial-gradient(60% 70% at 15% 10%, rgba(46,230,176,.45), transparent 70%), radial-gradient(55% 60% at 95% 20%, rgba(255,201,74,.38), transparent 70%), radial-gradient(60% 60% at 60% 110%, rgba(255,122,102,.3), transparent 70%)', glass: 'rgba(255,255,255,.85)', rim: 'rgba(255,255,255,.95)', ink: '#0E1A2B' })
     : (dark ? { page: '#0A0E17', surface: '#121826', line: '#232D40', ink: '#EEF2F8', accent: '#6D8BFF', card: 'radial-gradient(130% 120% at 100% 0%, #3B57E6, #2340C8 45%, #13246F)' }
             : { page: '#F4F6FA', surface: '#FFFFFF', line: '#E6E9F0', ink: '#0E1726', accent: '#2146E0', card: 'radial-gradient(130% 120% at 100% 0%, #4C6BFF, #2146E0 45%, #142C9C)' });
   if (key === 'aurora') return h('span', { class: 'style-prev', style: { background: P.blobs + ', ' + P.page } },
     h('i', { style: { left: '8px', top: '8px', bottom: '8px', width: '18px', borderRadius: '9px', background: P.glass, boxShadow: `0 0 0 1px ${P.rim} inset` } }),
-    h('i', { style: { left: '34px', top: '10px', right: '10px', height: '46px', borderRadius: '12px', background: 'radial-gradient(70% 90% at 100% 0%, rgba(34,211,238,.6), transparent 60%), linear-gradient(135deg, #8B5CF6, #4C2BC2 55%, #0A5C74)' } }),
+    h('i', { style: { left: '34px', top: '10px', right: '10px', height: '46px', borderRadius: '12px', background: 'radial-gradient(70% 90% at 0% 100%, rgba(255,122,102,.55), transparent 60%), radial-gradient(130% 120% at 100% 0%, #1BCF9F, #0C8574 45%, #0B3047)' } }),
     h('i', { style: { left: '34px', top: '64px', width: 'calc(50% - 26px)', height: '38px', borderRadius: '10px', background: P.glass, boxShadow: `0 0 0 1px ${P.rim} inset` } }),
     h('i', { style: { right: '10px', top: '64px', width: 'calc(50% - 26px)', height: '38px', borderRadius: '10px', background: P.glass, boxShadow: `0 0 0 1px ${P.rim} inset` } }),
     h('i', { style: { left: '42px', top: '20px', width: '34px', height: '5px', borderRadius: '3px', background: 'rgba(255,255,255,.75)' } }),
@@ -2339,7 +2359,9 @@ const aurora = (() => {
   const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const root = document.documentElement;
-  let fontsLoaded = false, raf = 0, lastMove = null, tiltEl = null, magEl = null, wired = false, palette = null;
+  let fontsLoaded = false, raf = 0, lastMove = null, tiltEl = null, magEl = null, spotEl = null, wired = false, palette = null;
+  /* the light stays where it was and fades out there, so it never sits on a card you are not pointing at */
+  function unspot() { spotEl?.classList.remove('spot-on'); spotEl = null; }
 
   function fonts() {
     if (fontsLoaded || document.getElementById('aurFonts')) { fontsLoaded = true; return; }
@@ -2357,7 +2379,11 @@ const aurora = (() => {
     root.style.setProperty('--py', (e.clientY / innerHeight - .5).toFixed(3));
     const t = e.target instanceof Element ? e.target : null;
     const card = t?.closest('.panel, .list, .tile, .stat, .login-card, .more-tile, .rp-card, .an-deck, .calc-box, .style-card');
-    if (card) { const r = card.getBoundingClientRect(); card.style.setProperty('--mx', (e.clientX - r.left) + 'px'); card.style.setProperty('--my', (e.clientY - r.top) + 'px'); }
+    if (spotEl && spotEl !== card) unspot();
+    if (card) {
+      const r = card.getBoundingClientRect(); card.style.setProperty('--mx', (e.clientX - r.left) + 'px'); card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      if (spotEl !== card) { card.classList.add('spot-on'); spotEl = card; }
+    }
     if (calm()) return;
     const tl = t?.closest('.tile, .month-card');
     if (tiltEl && tiltEl !== tl) untilt(tiltEl);
@@ -2379,7 +2405,7 @@ const aurora = (() => {
   function untilt(el) { el.classList.remove('aur-tilting'); el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); if (tiltEl === el) tiltEl = null; }
   function unmag(el) { el.style.removeProperty('--gx'); el.style.removeProperty('--gy'); if (magEl === el) magEl = null; }
   function onMove(e) { if (!on() || e.pointerType === 'touch') return; lastMove = e; if (!raf) raf = requestAnimationFrame(frame); }
-  function onLeave() { if (tiltEl) untilt(tiltEl); if (magEl) unmag(magEl); }
+  function onLeave() { if (tiltEl) untilt(tiltEl); if (magEl) unmag(magEl); unspot(); }
 
   /* a ripple where you press, and the spot the next page opens from */
   function onDown(e) {
@@ -2499,6 +2525,9 @@ const aurora = (() => {
     if (wired) return; wired = true;
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', onLeave);
+    document.addEventListener('pointerout', e => { if (!e.relatedTarget) onLeave(); });
+    window.addEventListener('blur', onLeave);
+    document.addEventListener('scroll', () => { if (spotEl) unspot(); }, { passive: true, capture: true });
     document.addEventListener('pointerdown', onDown, { passive: true, capture: true });
     document.addEventListener('keydown', e => {
       if (!on()) return;
@@ -2515,7 +2544,27 @@ const aurora = (() => {
     else { onLeave(); ['--px', '--py'].forEach(p => root.style.removeProperty(p)); }
     paintNav();
   }
-  return { fonts, sync, enter, paintNav, openPalette };
+  /* a small burst of confetti when an expense still keeps you under today's limit */
+  function celebrate(date) {
+    if (!on() || !limitOn() || date !== todayStr() || !ratesReady()) return;
+    const b = base(), L = limitPerDay(b), spent = sumBase(spendRows(date, date), b);
+    if (!Number.isFinite(L) || spent > L) return;
+    toast('Still under today\'s limit, ' + money(L - spent, b) + ' left 🎉');
+    if (calm()) return;
+    const cols = ['#2EE6B0', '#59C3FF', '#FFC94A', '#FF7A66', '#FFFFFF'], x0 = innerWidth / 2, y0 = innerHeight - (innerWidth < 960 ? 120 : 90);
+    for (let i = 0; i < 34; i++) {
+      const p = document.createElement('i'); p.className = 'aur-confetti';
+      p.style.background = cols[i % cols.length]; if (i % 4 === 0) p.style.borderRadius = '50%';
+      document.body.appendChild(p);
+      const a = -Math.PI / 2 + (Math.random() - .5) * 1.9, v = 260 + Math.random() * 300, dx = Math.cos(a) * v, dy = Math.sin(a) * v, spin = (Math.random() - .5) * 900;
+      p.animate([
+        { transform: `translate(${x0}px, ${y0}px) rotate(0deg)`, opacity: 1 },
+        { transform: `translate(${x0 + dx * .8}px, ${y0 + dy}px) rotate(${spin * .6}deg)`, opacity: 1, offset: .55 },
+        { transform: `translate(${x0 + dx}px, ${y0 + dy + 260}px) rotate(${spin}deg)`, opacity: 0 },
+      ], { duration: 1300 + Math.random() * 500, easing: 'cubic-bezier(.2,.7,.3,1)' }).onfinish = () => p.remove();
+    }
+  }
+  return { fonts, sync, enter, paintNav, openPalette, celebrate };
 })();
 
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', paintThemeButtons);
@@ -3350,12 +3399,16 @@ function renderExpenses() {
   ui.flashKey = null;
 }
 function stepDay(n) { ui.day = shiftDays(ui.day, n); ui.month = ui.day.slice(0, 7); renderExpenses(); }
+/* a soft colour for each category, used by the Mint style behind the emoji */
+const CAT_TINT = { 'Restaurant': '#FF7A66', 'Food Order': '#FF9F43', 'Market': '#2EE6B0', 'Meat': '#FF5C7A', 'Cigarettes': '#9AA5B8', 'Transport': '#5AB8FF', 'Trip': '#4FD1FF',
+  'Shopping': '#FF9BC2', 'Health': '#4BE38C', 'Entertainment': '#B89CFF', 'Monthly Payments': '#FFC94A', 'Date & Romantic': '#FF6FA8', 'Laundry': '#7BE0FF', 'Barber': '#D7A97A', 'Other': '#8C96A8' };
+function catTint(e) { return e?.type === 'income' ? '#4BE38C' : CAT_TINT[e?.category] || '#8C96A8'; }
 function entryRow(e) {
   const cur = e.currency || 'GBP', isIn = e.type === 'income';
   const key = e.date + '|' + e.description + '|' + num(e.amount);
   const x = shown(e.amount, cur), sign = isIn ? '+' : '−';
   return h('div', { class: 'row' + (ui.flashKey === key ? ' row-new' : '') },
-    h('div', { class: 'bubble emo' + (isIn ? ' in' : ''), 'aria-hidden': 'true' }, emojiFor(e)),
+    h('div', { class: 'bubble emo' + (isIn ? ' in' : ''), 'aria-hidden': 'true', style: { '--tint': catTint(e) } }, emojiFor(e)),
     h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, e.description), h('div', { class: 'row-sub' }, catLabel(e), (() => { const l = entryLink(e), a = l && acctById(l.a); return a ? h('span', { class: 'acct-tag' }, (isIn ? 'into ' : 'from ') + a.name) : null; })())),
     h('div', null,
       h('div', { class: 'amt' + (isIn ? ' in' : '') }, sign + money(x.v, x.cur)),
@@ -4445,7 +4498,7 @@ function spendDashboard(root, { r, end, b, rows, all }) {
     h('div', { class: 'section-head' }, h('div', null, h('h2', { class: 'section-title' }, 'Biggest expenses'), h('div', { class: 'section-note' }, 'The ' + top.length + ' largest in this period.'))),
     h('div', { class: 'list' }, top.map((x, i) => h('div', { class: 'row no-del top-row' },
       h('span', { class: 'top-rank' }, String(i + 1)),
-      h('div', { class: 'bubble emo', 'aria-hidden': 'true' }, emojiFor(x.e)),
+      h('div', { class: 'bubble emo', 'aria-hidden': 'true', style: { '--tint': catTint(x.e) } }, emojiFor(x.e)),
       h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, x.e.description || x.e.category), h('div', { class: 'row-sub' }, shortDate(x.e.date) + ', ' + catLabel(x.e))),
       h('div', { class: 'amt' }, money(x.v, b)))))));
   root.appendChild(h('div', { class: 'section' }, twoA));
@@ -7460,7 +7513,8 @@ function openEntrySheet(preset = {}) {
     const tr = isTrip ? (row.trip_id ? tripById(row.trip_id) : tripForDate(st.date)) : null;
     toast((st.type === 'income' ? 'Income saved' : tr ? 'Saved to ' + tr.name : 'Expense saved') + moved);
     if (st.cur === 'TRY' && !tryPerUsd() && ratesReady()) fetchLiveRates();   // so lira can be converted
-    refreshAll();
+    const when = st.date, kind = st.type;
+    refreshAll().then(() => { if (kind === 'expense') aurora.celebrate(when); });
   });
 
   openSheet('Add to your ledger', h('div', null,
