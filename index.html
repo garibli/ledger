@@ -2242,6 +2242,7 @@ function toAzn(a, cur, r = rates) {
   if (cur === 'GBP') return r.gbpAzn ? a * r.gbpAzn : NaN;
   if (cur === 'USD') return r.usdAzn ? a * r.usdAzn : NaN;
   if (cur === 'TRY') return r.usdAzn && tryPerUsd() ? a / tryPerUsd() * r.usdAzn : NaN;
+  if (cur === 'EUR') return r.eurAzn ? a * r.eurAzn : NaN;
   return NaN;
 }
 function fromAzn(a, cur, r = rates) {
@@ -2250,6 +2251,7 @@ function fromAzn(a, cur, r = rates) {
   if (cur === 'GBP') return r.gbpAzn ? a / r.gbpAzn : NaN;
   if (cur === 'USD') return r.usdAzn ? a / r.usdAzn : NaN;
   if (cur === 'TRY') return r.usdAzn && tryPerUsd() ? a / r.usdAzn * tryPerUsd() : NaN;
+  if (cur === 'EUR') return r.eurAzn ? a / r.eurAzn : NaN;
   return NaN;
 }
 function tryPerUsd() { return num(trGold?.usdTry) > 0 ? num(trGold.usdTry) : null; }
@@ -2257,7 +2259,7 @@ function conv(a, from, to, r = rates) { return fromAzn(toAzn(a, from, r), to, r)
 
 /* show an amount in the chosen currency when it can be converted, otherwise as it is */
 function shown(a, from) {
-  if (ratesReady() && (['GBP', 'AZN', 'USD'].includes(from) || (from === 'TRY' && tryPerUsd()))) {
+  if (ratesReady()) {                 // any currency with a known rate (euro and lira need theirs)
     const v = conv(a, from, base());
     if (Number.isFinite(v)) return { v, cur: base() };
   }
@@ -2300,7 +2302,8 @@ function applySettings(rows, readError) {
     return;
   }
   const b = SET_BASES[m['@BASE']] || base();
-  if (m['@GBPAZN'] > 0 && m['@USDAZN'] > 0) rates = { gbpAzn: m['@GBPAZN'], usdAzn: m['@USDAZN'], base: b };
+  if (m['@GBPAZN'] > 0 && m['@USDAZN'] > 0) rates = { ...rates, gbpAzn: m['@GBPAZN'], usdAzn: m['@USDAZN'], base: b };
+  if (m['@EURAZN'] > 0) rates = { ...rates, eurAzn: m['@EURAZN'] };
   else rates = { ...rates, base: b };
   if (m['@GOLD'] > 0) goldSpot = { price: m['@GOLD'], cur: SET_GOLDCUR[m['@GOLDCUR']] || 'AZN' };
   save('ledger.rates', rates); save('ledger.goldSpot', goldSpot);
@@ -2325,6 +2328,7 @@ function pushSettings(byUser = true) {
     let error = null;
     const now = new Date().toISOString(), rows = [{ ticker: '@BASE', price: Math.max(0, SET_BASES.indexOf(base())) }];
     if (Number(rates.gbpAzn) > 0 && Number(rates.usdAzn) > 0) rows.push({ ticker: '@GBPAZN', price: Number(rates.gbpAzn) }, { ticker: '@USDAZN', price: Number(rates.usdAzn) });
+    if (Number(rates.eurAzn) > 0) rows.push({ ticker: '@EURAZN', price: Number(rates.eurAzn) });
     if (Number(goldSpot.price) > 0) rows.push({ ticker: '@GOLD', price: Number(goldSpot.price) }, { ticker: '@GOLDCUR', price: Math.max(0, SET_GOLDCUR.indexOf(goldSpot.cur)) });
     if (typeof dLimit.amount === 'number') {
       rows.push({ ticker: '@LIMIT', price: Math.max(0, Number(dLimit.amount) || 0) }, { ticker: '@LIMITCUR', price: Math.max(0, LIMIT_CURS.indexOf(dLimit.cur)) });
@@ -3463,7 +3467,9 @@ function snapTotalIn(snap, b) {
 }
 
 /* ══════════════════════════ EXPENSES ══════════════════════════ */
-const ENTRY_CURS = ['GBP', 'AZN', 'USD', 'TRY'];
+const ENTRY_CURS = ['GBP', 'AZN', 'USD', 'EUR', 'TRY'];
+/* what you can type an expense in */
+const EXP_CURS = ['GBP', 'AZN', 'USD', 'EUR', 'TRY'];
 function renderExpenses() {
   const root = beginView('expenses');
   root.appendChild(pageHead('expenses', { label: 'Add', onclick: () => openEntrySheet() }));
@@ -3585,7 +3591,8 @@ function convertedBlock(rows, b) {
     exp > 0 ? catBars(categoryRows(expRows, e => inBase(e, b)), b, { max: 6 }) : null);
 }
 /* quick converter between pounds, manat and dollars, using the same rates as every page */
-const CV_CURS = [['GBP', '£'], ['AZN', '₼'], ['USD', '$']];
+const CV_BASE = [['GBP', '£'], ['AZN', '₼'], ['USD', '$']];
+const cvCurs = () => [...CV_BASE, ...(rates.eurAzn > 0 ? [['EUR', '€']] : []), ...(tryPerUsd() ? [['TRY', '₺']] : [])];
 function converterPanel() {
   const head = h('div', { class: 'month-nav' }, h('div', { class: 't' }, '💱 Converter'),
     h('button', { class: 'btn btn-ghost sm', onclick: e => fetchLiveRates(e.currentTarget) }, '↻ Live rates'));
@@ -3598,7 +3605,7 @@ function converterPanel() {
   const paint = () => {
     clear(list);
     const a = parseAmount(amount.value), from = ui.cvFrom;
-    CV_CURS.filter(([c]) => c !== from).forEach(([c]) => {
+    cvCurs().filter(([c]) => c !== from).forEach(([c]) => {
       const v = conv(a, from, c), one = conv(1, from, c);
       list.appendChild(h('button', { type: 'button', class: 'cv-row', title: 'Convert from ' + CUR_NAME[c].toLowerCase() + ' instead',
         onclick: () => { ui.cvAmt = a ? String(Number(v.toFixed(2))) : ''; ui.cvFrom = c; amount.value = ui.cvAmt; fromSeg.replaceWith(fromSeg = makeSeg()); paint(); } },
@@ -3607,7 +3614,7 @@ function converterPanel() {
         h('span', { class: 'cv-val' }, money(v, c))));
     });
   };
-  const makeSeg = () => seg(CV_CURS, ui.cvFrom, v => { ui.cvFrom = v; paint(); });
+  const makeSeg = () => seg(cvCurs(), ui.cvFrom, v => { ui.cvFrom = v; paint(); });
   let fromSeg = makeSeg();
   amount.addEventListener('input', () => { ui.cvAmt = amount.value; paint(); });
   amount.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); amount.blur(); } });
@@ -5652,7 +5659,7 @@ function aiContext() {
   const view = VIEWS[ui.view]?.title || ui.view;
 
   L.push('# About', 'Today: ' + t + ' (' + new Date().toLocaleDateString('en-GB', { weekday: 'long' }) + ')', 'Main currency for sums: ' + b + ' (' + SYM[b] + ')',
-    ok ? 'Exchange rates in the app: £1 = ₼' + r2(rates.gbpAzn) + ', $1 = ₼' + r2(rates.usdAzn) + ', so £1 = $' + r2(rates.gbpAzn / rates.usdAzn) : 'Exchange rates are not set, so some sums are missing (?)',
+    ok ? 'Exchange rates in the app: £1 = ₼' + r2(rates.gbpAzn) + ', $1 = ₼' + r2(rates.usdAzn) + ', so £1 = $' + r2(rates.gbpAzn / rates.usdAzn) + (rates.eurAzn ? ', €1 = ₼' + r2(rates.eurAzn) : '') + (tryPerUsd() ? ', $1 = ₺' + r2(tryPerUsd()) : '') : 'Exchange rates are not set, so some sums are missing (?)',
     'The owner is looking at the ' + view + ' page right now.');
   if (ui.view === 'analysis') { const r = currentRange(); L.push('Analysis period on screen: ' + r.label + ' (' + r.from + ' to ' + r.to + '), showing ' + (anMode === 'income' ? 'income' : 'spending') + '.'); }
 
@@ -6874,7 +6881,7 @@ const TRIP_SUBS = ['Hotel / Hostel', 'Transport', 'Restaurant', 'Food Order', 'M
   'Tickets & Tours', 'Entertainment', 'Health', 'SIM & Internet', 'Visa & Insurance', 'Other'];
 const TRIP_TRANSPORT = ['Taxi', 'Bus', 'Subway', 'Train', 'Airplane', 'Ferry', 'Car Rental'];
 const TRIP_EMOJIS = ['✈️', '🏖️', '🏔️', '🏙️', '🕌', '🏰', '🚗', '🎒', '🎄', '⚽'];
-const TRIP_CURS = ['GBP', 'AZN', 'USD', 'TRY'];
+const TRIP_CURS = ['GBP', 'AZN', 'USD', 'EUR', 'TRY'];
 const TRIPS_SQL = `-- FD Finance: trips. Run this once in Supabase, SQL Editor, New query.
 create table if not exists public.trips (
   id uuid primary key default gen_random_uuid(),
@@ -7710,7 +7717,7 @@ function openEntrySheet(preset = {}) {
         cache.accounts.map(a => h('button', { type: 'button', class: 'pill' + (String(st.acct) === String(a.id) ? ' on' : ''), onclick: () => {
           st.acct = a.id;
           /* match the money to the account when that currency can be typed here */
-          const list = st.cat === 'Trip' ? TRIP_CURS : ['GBP', 'AZN', 'USD'];
+          const list = st.cat === 'Trip' ? TRIP_CURS : EXP_CURS;
           if (list.includes(a.currency) && !parseAmount(amount.value)) { st.cur = a.currency; paintCur(); }
           paintAcct();
         } }, h('span', { class: 'emo', 'aria-hidden': 'true' }, (ACCOUNT_KINDS[a.kind] || ACCOUNT_KINDS.other)[0]), a.name, h('small', { class: 'pill-note' }, money(num(a.balance), a.currency))))),
@@ -7723,7 +7730,7 @@ function openEntrySheet(preset = {}) {
 
   const curBox = h('div', { class: 'cur-box' });
   const paintCur = () => {
-    const list = st.cat === 'Trip' ? TRIP_CURS : ['GBP', 'AZN', 'USD'];
+    const list = st.cat === 'Trip' ? TRIP_CURS : EXP_CURS;
     if (!list.includes(st.cur)) st.cur = list[0];
     clear(curBox); curBox.appendChild(seg(list.map(c => [c, SYM[c]]), st.cur, v => { st.cur = v; label(); paintAcctNote(); }));
     label(); paintAcctNote();
@@ -7825,7 +7832,7 @@ function openEntrySheet(preset = {}) {
     closeSheet();
     const tr = isTrip ? (row.trip_id ? tripById(row.trip_id) : tripForDate(st.date)) : null;
     toast((st.type === 'income' ? 'Income saved' : tr ? 'Saved to ' + tr.name : 'Expense saved') + moved);
-    if (st.cur === 'TRY' && !tryPerUsd() && ratesReady()) fetchLiveRates();   // so lira can be converted
+    if (((st.cur === 'TRY' && !tryPerUsd()) || (st.cur === 'EUR' && !(rates.eurAzn > 0))) && ratesReady()) fetchLiveRates();   // so lira and euro can be converted
     const when = st.date, kind = st.type;
     refreshAll().then(() => { if (kind === 'expense') aurora.celebrate(when); });
   });
@@ -7985,18 +7992,21 @@ function openRatesSheet() {
   let b = base();
   const g = input({ type: 'text', inputmode: 'decimal', value: rates.gbpAzn ? String(rates.gbpAzn) : '', placeholder: '2.25' });
   const u = input({ type: 'text', inputmode: 'decimal', value: rates.usdAzn ? String(rates.usdAzn) : '', placeholder: '1.70' });
+  const e = input({ type: 'text', inputmode: 'decimal', value: rates.eurAzn ? String(rates.eurAzn) : '', placeholder: '1.85' });
   const btn = h('button', { class: 'btn btn-primary block' }, 'Save rates');
   const liveBtn = h('button', { class: 'btn btn-ghost block', style: { marginBottom: '12px' }, onclick: () => fetchLiveRates(liveBtn) }, '↻ Live rates');
   btn.addEventListener('click', () => {
     const gv = parseAmount(g.value), uv = parseAmount(u.value);
     if (!(gv > 0)) return shake(g);
     if (!(uv > 0)) return shake(u);
-    rates = { gbpAzn: gv, usdAzn: uv, base: b }; save('ledger.rates', rates); pushSettings();
+    const ev = parseAmount(e.value);
+    rates = { gbpAzn: gv, usdAzn: uv, eurAzn: ev > 0 ? ev : null, base: b }; save('ledger.rates', rates); pushSettings();
     closeSheet(); toast('Rates saved. Showing everything in ' + CUR_NAME[b].toLowerCase()); renderAll();
   });
   openSheet('Exchange rates', h('div', null,
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Show totals in'), seg([['AZN', '₼ Manat'], ['GBP', '£ Pounds'], ['USD', '$ Dollars']], b, v => { b = v; }, { full: true })),
     h('div', { class: 'field-row' }, field('£1 in manat', g), field('$1 in manat', u)),
+    h('div', { class: 'field-row' }, field('€1 in manat', e), h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Lira'), h('div', { class: 'hint', style: { paddingTop: '6px' } }, tryPerUsd() ? '$1 = ₺' + fmtRate(tryPerUsd()) + ', fetched live' : 'Fetched live with ↻ Live rates'))),
     liveBtn,
     h('div', { class: 'hint box' }, (rates.at
       ? 'Live market rates from ' + new Date(rates.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (tryPerUsd() ? ', and $1 = ₺' + fmtRate(tryPerUsd()) : '') + '. '
@@ -8140,12 +8150,13 @@ async function refreshPrices(ev) {
 }
 /* live exchange rates from the market (the same numbers Google shows):
    $ to ₼, £ to ₼ (worked out as £ to $ times $ to ₼), and $ to ₺ */
-const FX_TICKERS = ['AZN=X', 'GBPUSD=X', 'TRY=X'];
+const FX_TICKERS = ['AZN=X', 'GBPUSD=X', 'EURUSD=X', 'TRY=X'];
 function applyLiveRates(prices) {
-  const usdAzn = num(prices?.['AZN=X']), gbpUsd = num(prices?.['GBPUSD=X']), usdTry = num(prices?.['TRY=X']);
+  const usdAzn = num(prices?.['AZN=X']), gbpUsd = num(prices?.['GBPUSD=X']), eurUsd = num(prices?.['EURUSD=X']), usdTry = num(prices?.['TRY=X']);
   let done = false;
   if (usdAzn > 0 && gbpUsd > 0) {
-    rates = { gbpAzn: Number((gbpUsd * usdAzn).toFixed(4)), usdAzn: Number(usdAzn.toFixed(4)), base: base(), at: new Date().toISOString() };
+    rates = { ...rates, gbpAzn: Number((gbpUsd * usdAzn).toFixed(4)), usdAzn: Number(usdAzn.toFixed(4)), base: base(), at: new Date().toISOString() };
+    if (eurUsd > 0) rates.eurAzn = Number((eurUsd * usdAzn).toFixed(4));
     save('ledger.rates', rates); done = true;
   }
   if (usdTry > 0) { trGold = { ...(trGold || { items: {} }), usdTry: Number(usdTry.toFixed(4)) }; save('ledger.trGold', trGold); done = true; }
@@ -8160,7 +8171,7 @@ async function fetchLiveRates(btn) {
     if (error) throw error;
     if (!applyLiveRates(data?.prices)) throw new Error('no rates came back');
     closeSheet();
-    toast('Live rates: £1 = ₼' + fmtRate(rates.gbpAzn) + ', $1 = ₼' + fmtRate(rates.usdAzn) + (tryPerUsd() ? ', $1 = ₺' + fmtRate(tryPerUsd()) : ''));
+    toast('Live rates: £1 = ₼' + fmtRate(rates.gbpAzn) + ', $1 = ₼' + fmtRate(rates.usdAzn) + (rates.eurAzn ? ', €1 = ₼' + fmtRate(rates.eurAzn) : '') + (tryPerUsd() ? ', $1 = ₺' + fmtRate(tryPerUsd()) : ''));
     renderAll();
   } catch (err) {
     toast('Could not fetch rates (' + (err.message || err) + '). Type them in instead.', 'error');
