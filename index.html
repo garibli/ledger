@@ -168,6 +168,14 @@ body.booting #loginScreen { visibility: hidden; }
 .login-emoji { display: none; }
 .login-line { color: var(--ink-2); font-size: 16px; margin: 14px 0 26px; max-width: 32ch; }
 .login-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 24px; box-shadow: var(--shadow-card); }
+.login-link { display: block; margin: 14px auto 0; border: 0; background: none; color: var(--accent-ink); font: 700 14px var(--font-ui); padding: 6px 10px; border-radius: 10px; }
+.login-link:hover { background: var(--accent-soft); }
+.login-note { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--green-soft); color: var(--ink); font-size: 13.5px; font-weight: 600; line-height: 1.45; text-align: center; }
+.pw-row { position: relative; }
+.pw-row .input { padding-right: 76px; }
+.pw-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: var(--surface-2); color: var(--ink-2); font: 700 12.5px var(--font-ui); padding: 6px 10px; border-radius: 9px; }
+.pw-meter { display: flex; gap: 5px; margin-top: 8px; }
+.pw-meter i { flex: 1; height: 5px; border-radius: 3px; background: var(--bar-muted); transition: background-color .25s; }
 .login-err { color: var(--red); font-size: 14px; font-weight: 600; margin-top: 12px; }
 
 /* ───────────────────────── shell ───────────────────────── */
@@ -247,7 +255,10 @@ main { max-width: 1120px; margin: 0 auto; min-width: 0; overflow-x: clip; paddin
   .rail-link.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; }
   .rail-link.active::before { content: ''; position: absolute; left: -14px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
   .rail-foot { margin-top: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px 4px 0; border-top: 1px solid var(--line); }
-  .rail-user { font-size: 13px; color: var(--muted); padding: 0 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rail-user { font-size: 13px; color: var(--muted); padding: 6px 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; background: none; text-align: left; width: 100%; border-radius: 9px; font-weight: 500; }
+  .rail-user:hover { color: var(--ink); background: var(--surface-2); }
+  .rail-user::after { content: '  ·  Account'; color: var(--accent-ink); font-weight: 700; opacity: 0; transition: opacity .2s; }
+  .rail-user:hover::after { opacity: 1; }
   .rail-row { display: flex; gap: 8px; }
   .rail-row .btn { flex: 1; }
   main { margin-left: 248px; max-width: none; padding: 30px 48px 72px; }
@@ -1992,6 +2003,8 @@ html.wl-landing *, html.wl-landing *::before, html.wl-landing *::after { -webkit
         <input class="input" type="password" id="loginPassword" autocomplete="current-password" required></div>
       <button class="btn btn-primary block" id="btnLogin" type="submit">Sign in</button>
       <div class="login-err" id="loginError" hidden></div>
+      <div class="login-note" id="loginNote" hidden></div>
+      <button class="login-link" id="btnForgot" type="button">Forgot password?</button>
     </form>
   </div>
 </div>
@@ -2014,7 +2027,7 @@ html.wl-landing *, html.wl-landing *::before, html.wl-landing *::after { -webkit
     <nav class="rail-nav" id="railNav"></nav>
     <div class="rail-foot">
       <button class="aur-cmd-rail aur-cmd-btn" id="btnCmdRail" aria-label="Search and jump"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>Search<kbd class="aur-kbd">Ctrl K</kbd></button>
-      <div class="rail-user" id="railUser"></div>
+      <button type="button" class="rail-user" id="railUser" title="Your account: password and settings"></button>
       <div class="rail-row">
         <button class="btn btn-ghost sm" id="btnThemeRail"></button>
         <button class="btn btn-ghost sm" id="btnSignOutRail">Sign out</button>
@@ -3118,6 +3131,60 @@ function field(label, control) {
 }
 
 /* ══════════════════════════ auth ══════════════════════════ */
+/* forgot password: Supabase emails a link; opening it signs you in and asks for a new password */
+$('railUser').addEventListener('click', () => openAccountSheet());
+$('btnForgot').addEventListener('click', async () => {
+  const email = $('loginEmail').value.trim(), err = $('loginError'), note = $('loginNote'), btn = $('btnForgot');
+  err.hidden = true; note.hidden = true;
+  if (!email || !$('loginEmail').checkValidity()) { err.textContent = 'Type your email above first, then press Forgot password.'; err.hidden = false; $('loginEmail').focus(); return; }
+  btn.disabled = true; btn.textContent = 'Sending…';
+  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+  btn.disabled = false; btn.textContent = 'Forgot password?';
+  if (error) { err.textContent = 'Could not send the email: ' + error.message; err.hidden = false; return; }
+  note.textContent = 'If ' + email + ' has an account, a link to set a new password is on its way. Check your inbox (and spam).'; note.hidden = false;
+});
+/* set a new password: from the Account menu, or after opening the reset link */
+function openPasswordSheet(fromLink = false) {
+  const mk = (id, label, ac) => {
+    const inp = input({ type: 'password', id, autocomplete: ac, minlength: 8, placeholder: 'At least 8 characters' });
+    const eye = h('button', { type: 'button', class: 'pw-eye', onclick: () => { const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; eye.textContent = show ? 'Hide' : 'Show'; } }, 'Show');
+    return { inp, el: h('div', { class: 'field' }, h('label', { for: id }, label), h('div', { class: 'pw-row' }, inp, eye)) };
+  };
+  const a = mk('pwNew', 'New password', 'new-password'), b = mk('pwAgain', 'Type it again', 'new-password');
+  const bars = [h('i'), h('i'), h('i'), h('i')], word = h('span', { class: 'hint' });
+  const score = v => (v.length >= 8) + (v.length >= 12) + (/[A-Z]/.test(v) && /[a-z]/.test(v)) + (/\d/.test(v) && /[^A-Za-z0-9]/.test(v));
+  a.inp.addEventListener('input', () => {
+    const v = a.inp.value, sc = v ? Math.max(1, score(v)) : 0, col = ['', 'var(--red)', 'var(--gold)', 'var(--accent)', 'var(--green)'][sc];
+    bars.forEach((x, i) => x.style.background = i < sc ? col : '');
+    word.textContent = !v ? '' : v.length < 8 ? 'Too short' : ['', 'Weak', 'OK', 'Good', 'Strong'][sc];
+  });
+  const err = h('div', { class: 'login-err', hidden: true });
+  const save = h('button', { class: 'btn btn-primary', onclick: async () => {
+    err.hidden = true;
+    if (a.inp.value.length < 8) { err.textContent = 'Use at least 8 characters.'; err.hidden = false; return shake(a.inp); }
+    if (a.inp.value !== b.inp.value) { err.textContent = 'The two passwords are not the same.'; err.hidden = false; return shake(b.inp); }
+    save.disabled = true; save.textContent = 'Saving…';
+    const { error } = await db.auth.updateUser({ password: a.inp.value });
+    save.disabled = false; save.textContent = 'Save password';
+    if (error) { err.textContent = /different from the old/i.test(error.message) ? 'That is your current password. Pick a new one.' : 'Could not change it: ' + error.message; err.hidden = false; return; }
+    closeSheet(); toast('Password changed 🔑');
+  } }, 'Save password');
+  openSheet(fromLink ? 'Set a new password' : 'Change password', h('div', null,
+    fromLink ? h('div', { class: 'hint box', style: { marginBottom: '16px' } }, 'You opened a reset link, so you are signed in as ' + (user?.email || '') + '. Choose a new password now.') : null,
+    a.el, h('div', { class: 'pw-meter', 'aria-hidden': 'true', style: { marginTop: '-8px', marginBottom: '6px' } }, ...bars), h('div', { style: { minHeight: '20px', marginBottom: '10px' } }, word),
+    b.el, err), { onOpen: () => a.inp.focus(), footer: h('div', { class: 'foot-row' }, save) });
+}
+/* a different person on this device: forget the last person's personal bits first (chat, limit, account picks) */
+const PERSONAL_KEYS = ['ledger.askChat', 'ledger.dailyLimit', 'ledger.entryAcct', 'ledger.lastAcct', 'ledger.anAcct', 'ledger.anFilter', 'ledger.missions', 'ledger.trips'];
+function samePersonOrReset(u) {
+  const prev = load('ledger.lastUser', null);
+  save('ledger.lastUser', u.id);
+  if (!prev || prev === u.id) return true;
+  PERSONAL_KEYS.forEach(k => { try { localStorage.removeItem(k); } catch { /* fine */ } });
+  location.reload();            // start clean, with nothing of the last person in memory
+  return false;
+}
+const afterWelcome = fn => (welcome.active() ? setTimeout(() => afterWelcome(fn), 300) : fn());
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const email = $('loginEmail').value.trim(), password = $('loginPassword').value;
@@ -3131,6 +3198,7 @@ $('loginForm').addEventListener('submit', async e => {
 });
 
 function enterApp(u) {
+  if (!samePersonOrReset(u)) return;
   user = u;
   $('loginScreen').style.display = 'none';
   $('app').style.display = 'block';
@@ -7941,6 +8009,7 @@ function openAccountSheet() {
   openSheet('Your account', h('div', null,
     h('div', { class: 'hint box', style: { marginBottom: '16px' } }, 'Signed in as ' + (user?.email || '')),
     h('div', { class: 'field' }, h('button', { class: 'btn btn-ghost block', onclick: () => { closeSheet(); setTimeout(openAppearanceSheet, 60); } }, '🎨 Appearance and themes')),
+    h('div', { class: 'field' }, h('button', { class: 'btn btn-ghost block', onclick: () => { closeSheet(); setTimeout(() => openPasswordSheet(false), 60); } }, '🔑 Change password')),
     h('button', { class: 'btn btn-ghost block', style: { color: 'var(--red)' }, onclick: () => { closeSheet(); db.auth.signOut(); } }, 'Sign out')));
 }
 
@@ -8236,6 +8305,7 @@ document.body.classList.remove('booting');
 db.auth.onAuthStateChange((evt, s) => {
   if (s && (!user || user.id !== s.user.id)) enterApp(s.user);
   else if (!s) leaveApp();
+  if (evt === 'PASSWORD_RECOVERY' && s) afterWelcome(() => setTimeout(() => openPasswordSheet(true), 200));
 });
 </script>
 <script>
