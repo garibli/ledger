@@ -1889,6 +1889,71 @@ body.ask-open .ask-fab { transform: scale(.6) translateY(20px); opacity: 0; poin
 @media (prefers-reduced-motion: reduce) {
   .ask-orb, .ask-fab::before, .ask-think-l, .ask-dots i, .ask-md.streaming > :last-child::after, .ask-idea, .ask-msg { animation: none !important; }
 }
+
+/* ── the living cell (Ask FD) ── */
+:root { --cell-core: #F1F7FF; --cell-1: #8FB4FF; --cell-2: #4C6BFF; --cell-3: #6B4DF0; --cell-nuc: #1A2878; --cell-org: #7BE0FF; --cell-glow: rgba(76,107,255,.55); }
+[data-skin="aurora"] { --cell-core: #F2FFFA; --cell-1: #6EF3CC; --cell-2: #1DCDAE; --cell-3: #1E8FC9; --cell-nuc: #07465A; --cell-org: #FF8A73; --cell-glow: rgba(46,230,176,.55); }
+.ask-orb { position: relative; flex: none; width: 34px; height: 34px; display: inline-block; background: none !important; box-shadow: none !important; animation: none !important; border-radius: 0; }
+.ask-orb .cell { position: absolute; left: -22%; top: -22%; width: 144%; height: 144%; overflow: visible; filter: drop-shadow(0 3px 8px var(--cell-glow)); }
+.ask-orb.sm { width: 26px; height: 26px; }
+.ask-orb.lg { width: 78px; height: 78px; }
+.ask-orb.lg .cell { filter: drop-shadow(0 6px 22px var(--cell-glow)) drop-shadow(0 0 40px var(--cell-glow)); }
+.cell { --reach: 1; --speed: 1; }
+.cell-spin { transform-origin: 0 0; animation: cellSpin calc(46s * var(--speed)) linear infinite; }
+.cell-body { transform-origin: 0 0; animation: cellBreathe calc(5.2s * var(--speed)) ease-in-out infinite; }
+.cell-lobe { animation: cellLobe calc(7s * var(--speed)) ease-in-out infinite; }
+.cell-lobe.l2 { animation-duration: calc(8.6s * var(--speed)); animation-direction: reverse; }
+.cell-arm { transform-box: fill-box; transform-origin: center; animation: cellArm calc(var(--dur) * var(--speed)) cubic-bezier(.45,.05,.35,1) infinite; }
+.cell-flow { fill: #fff; opacity: .16; animation: cellFlow calc(6.4s * var(--speed)) ease-in-out infinite; }
+.cell-nuc { fill: var(--cell-nuc); opacity: .5; animation: cellNuc calc(9s * var(--speed)) ease-in-out infinite; }
+.cell-nucleolus { fill: var(--cell-nuc); opacity: .75; animation: cellNuc calc(9s * var(--speed)) ease-in-out infinite; }
+.cell-org { fill: var(--cell-org); opacity: .85; }
+.cell-org.o1 { animation: cellOrb1 calc(6s * var(--speed)) linear infinite; }
+.cell-org.o2 { fill: #fff; animation: cellOrb2 calc(8s * var(--speed)) linear infinite; }
+.cell-org.o3 { animation: cellOrb3 calc(7s * var(--speed)) linear infinite; }
+.cell-shine { fill: #fff; opacity: .55; }
+@keyframes cellSpin { to { transform: rotate(360deg); } }
+@keyframes cellBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07, .96); } }
+@keyframes cellLobe { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(-5px, 4px); } 66% { transform: translate(4px, 3px); } }
+@keyframes cellArm {
+  0%, 100% { transform: translate(0, 0) scale(.72); }
+  38% { transform: translate(calc(var(--dx) * var(--reach) * 1px), calc(var(--dy) * var(--reach) * 1px)) scale(1); }
+  55% { transform: translate(calc(var(--dx) * var(--reach) * .82px), calc(var(--dy) * var(--reach) * .82px)) scale(.95); }
+  78% { transform: translate(calc(var(--dx) * .2px), calc(var(--dy) * .2px)) scale(.8); }
+}
+@keyframes cellFlow { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(7px, -5px) rotate(40deg); } }
+@keyframes cellNuc { 0%, 100% { transform: translate(2px, 1px); } 30% { transform: translate(-3px, 3px); } 65% { transform: translate(3px, -3px); } }
+@keyframes cellOrb1 { from { transform: rotate(0deg) translate(15px) rotate(0deg); } to { transform: rotate(360deg) translate(15px) rotate(-360deg); } }
+@keyframes cellOrb2 { from { transform: rotate(140deg) translate(18px) scale(1); } 50% { transform: rotate(320deg) translate(12px) scale(.6); } to { transform: rotate(500deg) translate(18px) scale(1); } }
+@keyframes cellOrb3 { from { transform: rotate(260deg) translate(11px); } to { transform: rotate(-100deg) translate(11px); } }
+/* thinking: faster and reaching further. Hovering the button: it leans out toward you */
+.busy .cell, .ask-msg.pending .cell { --speed: .45; --reach: 1.35; }
+.ask-fab:hover .cell, .ask-mini:focus-within .cell { --reach: 1.4; --speed: .7; }
+/* finished answers and the hidden button rest, so many cells never cost anything */
+.ask-msg.ai:not(.pending) .cell *, body.ask-open .ask-fab .cell * { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .cell * { animation: none !important; } }
+
+/* ── the welcome ── */
+html.welcoming #app { visibility: hidden; }
+html.welcoming .ask-fab, html.welcoming #askWrap { visibility: hidden; }
+html.wl-landing .home-hello .home-title, html.wl-landing .home-hello .home-date { opacity: 0; transition: opacity .25s; }
+.welcome { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; pointer-events: auto; cursor: default; }
+.welcome.wl-out { pointer-events: none; }
+.welcome.wl-out .wl-stack { opacity: 0; transition: opacity .25s .05s; }
+.wl-glow { position: absolute; left: 50%; top: 46%; width: min(780px, 120vw); height: min(420px, 70vh); margin: calc(min(420px, 70vh) / -2) 0 0 calc(min(780px, 120vw) / -2); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, var(--accent-soft), transparent 70%); filter: blur(10px); animation: wlGlow 2.4s ease-out both; }
+.wl-stack { position: relative; display: flex; flex-direction: column; align-items: flex-start; transform: translateY(-4vh); }
+.wl-tbox { position: relative; transform-origin: 0 0; }
+.wl-title.home-title { margin: 0; font-size: clamp(44px, 9.5vw, 96px); line-height: 1.05; white-space: nowrap; background: none; -webkit-text-fill-color: currentColor; color: var(--ink); animation: none; }
+.wl-ch { display: inline-block; animation: wlCh .9s cubic-bezier(.16,1,.3,1) both, wlWave .9s ease-in-out both; animation-delay: calc(var(--i) * 48ms + 120ms), calc(var(--i) * 45ms + 1000ms); }
+.wl-date { margin-top: 12px; font-size: clamp(16px, 2.6vw, 22px); transform-origin: 0 0; animation: wlUp .8s .75s cubic-bezier(.16,1,.3,1) both; }
+.welcome.wl-hold .wl-tbox { animation: wlBreathe 2.2s ease-in-out infinite; }
+@keyframes wlCh { from { opacity: 0; transform: translateY(.45em) rotate(6deg); filter: blur(12px); } }
+@keyframes wlUp { from { opacity: 0; transform: translateY(12px); filter: blur(6px); } }
+@keyframes wlWave { 45% { color: var(--accent); text-shadow: 0 0 28px var(--accent-glow), 0 0 2px var(--accent-glow); transform: translateY(-.04em); } }
+@keyframes wlGlow { from { opacity: 0; transform: scale(.6); } }
+@keyframes wlBreathe { 50% { transform: scale(1.025); opacity: .85; } }
+@media (max-width: 600px) { .wl-stack { transform: translateY(-6vh); } }
 </style>
 </head>
 <body class="booting">
@@ -3053,6 +3118,7 @@ function enterApp(u) {
   $('btnAccount').textContent = (u.email || '?').slice(0, 1).toUpperCase();
   if (!booted) { booted = true; buildNav(); }
   paintThemeButtons(); aurora.sync(); mountAskFab();
+  welcome.start();
   showView(ui.view, { intro: false });
   refreshAll(true);
 }
@@ -3216,7 +3282,7 @@ async function refreshAll(first = false) {
   cache.snapshots = sn.data || [];
   await missionsLoad; await tripsLoad;
   renderAll();
-  if (first) playIntro(ui.view);
+  if (first) welcome.afterLoad(() => playIntro(ui.view));
 }
 function renderAll() { renderHome(); renderExpenses(); renderInvest(); renderGold(); renderNetWorth(); renderAnalysis(); renderMissions(); renderTrips(); paintNavBadge(); paintPrimary(); }
 
@@ -5634,7 +5700,7 @@ function askMd(src) {
   return out.join('');
 }
 
-function askOrb(size = '') { return h('span', { class: 'ask-orb ' + size, 'aria-hidden': 'true' }, h('i'), h('i')); }
+function askOrb(size = '') { return h('span', { class: 'ask-orb ' + size, 'aria-hidden': 'true' }, cellSvg()); }
 
 function buildAsk() {
   if (ask.el) return ask.el;
@@ -5809,6 +5875,146 @@ function mountAskFab() {
   const fab = h('button', { id: 'askFab', class: 'ask-fab', 'aria-label': 'Ask FD, your money assistant', title: 'Ask FD', onclick: () => openAsk() }, askOrb(), h('span', { class: 'ask-fab-l' }, 'Ask FD'));
   ($('app') || document.body).appendChild(fab);
 }
+
+/* the Ask FD mark: a small living cell. Soft arms push out of a jelly body and melt back in
+   (a "goo" filter joins them), a nucleus drifts inside, a few particles stream around it.
+   It moves faster and reaches further while Ask FD is thinking, and leans out when you hover. */
+const CELL_ARMS = [[0, 9.5, 0], [72, 11.5, 1.6], [144, 8.7, 3.1], [216, 12.3, .8], [288, 10.1, 2.4]];   // angle, seconds, delay
+function cellSvg() {
+  const g = fxId('cg'), f = fxId('cf');
+  const stop = (o, c) => s('stop', { offset: o, style: { stopColor: c } });
+  const arms = CELL_ARMS.map(([deg, dur, delay], i) => {
+    const a = deg * Math.PI / 180;
+    return s('circle', { class: 'cell-arm', r: i % 2 ? 10 : 11.5, cx: (Math.cos(a) * 12).toFixed(1), cy: (Math.sin(a) * 12).toFixed(1),
+      style: { '--dx': (Math.cos(a) * 17).toFixed(2), '--dy': (Math.sin(a) * 17).toFixed(2), '--dur': dur + 's', animationDelay: -delay + 's' } });
+  });
+  return s('svg', { class: 'cell', viewBox: '-50 -50 100 100', 'aria-hidden': 'true', focusable: 'false' },
+    s('defs', null,
+      s('radialGradient', { id: g, cx: 0, cy: 0, r: 46, fx: -9, fy: -11, gradientUnits: 'userSpaceOnUse' },
+        stop('0%', 'var(--cell-core)'), stop('38%', 'var(--cell-1)'), stop('72%', 'var(--cell-2)'), stop('100%', 'var(--cell-3)')),
+      s('filter', { id: f, x: '-60%', y: '-60%', width: '220%', height: '220%', 'color-interpolation-filters': 'sRGB' },
+        s('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 4.6, result: 'b' }),
+        s('feColorMatrix', { in: 'b', values: '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 15 -6.2' }))),
+    s('g', { class: 'cell-spin' },
+      s('g', { filter: `url(#${f})`, fill: `url(#${g})` },
+        s('circle', { class: 'cell-body', r: 26 }),
+        s('circle', { class: 'cell-lobe l1', r: 15, cx: 8, cy: -6 }),
+        s('circle', { class: 'cell-lobe l2', r: 13, cx: -9, cy: 8 }),
+        ...arms),
+      s('ellipse', { class: 'cell-flow', rx: 15, ry: 9, cx: -4, cy: 2 }),
+      s('circle', { class: 'cell-nuc', r: 7.5 }),
+      s('circle', { class: 'cell-nucleolus', r: 2.6 }),
+      s('circle', { class: 'cell-org o1', r: 1.9 }),
+      s('circle', { class: 'cell-org o2', r: 1.5 }),
+      s('circle', { class: 'cell-org o3', r: 1.2 })),
+    s('ellipse', { class: 'cell-shine', rx: 8, ry: 4.6, cx: -9, cy: -13, transform: 'rotate(-28 -9 -13)' }));
+}
+
+/* ══════════════════════════ the welcome ══════════════════════════
+   Each time the app is opened or refreshed: the greeting writes itself in the middle of an empty screen,
+   the date fades in under it, then the greeting glides into its place at the top left while the
+   home cards, the menu and the buttons fly out from the middle to where they live.
+   It waits for the data, so the page it reveals is complete. A click or a key skips it. */
+const welcome = (() => {
+  let state = 'off', wrap = null, titleEl = null, dateEl = null, started = 0, dataReady = false, afterFns = [], anims = [], holdTimer = 0, capTimer = 0;
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MIN_SHOW = 2150;     // the greeting is on screen at least this long, so the light can run through every letter
+  const MAX_WAIT = 8000;     // if the data is very slow, go anyway
+
+  let played = false;            // once per page load: every time the app is opened or refreshed
+  function wanted() { return !played && !calm(); }
+  function start() {
+    if (state !== 'off' || !wanted()) return false;
+    played = true;
+    state = 'intro'; started = performance.now(); dataReady = false;
+    document.documentElement.classList.add('welcoming');
+    const text = greeting();
+    titleEl = h('h1', { class: 'home-title wl-title', 'aria-label': text },
+      ...[...text].map((ch, i) => h('span', { class: 'wl-ch' + (ch === ' ' ? ' sp' : ''), style: { '--i': i }, 'aria-hidden': 'true' }, ch === ' ' ? '\u00a0' : ch)));
+    dateEl = h('div', { class: 'home-date wl-date' }, dateOf(todayStr()).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }));
+    wrap = h('div', { class: 'welcome', role: 'presentation' },
+      h('div', { class: 'wl-glow', 'aria-hidden': 'true' }),
+      h('div', { class: 'wl-stack' }, h('div', { class: 'wl-tbox' }, titleEl), dateEl));
+    document.body.appendChild(wrap);
+    const skip = () => finish(true);
+    wrap.addEventListener('pointerdown', skip, { once: true });
+    window.addEventListener('keydown', skip, { once: true });
+    holdTimer = setTimeout(() => wrap?.classList.add('wl-hold'), MIN_SHOW + 200);   // still loading: the greeting breathes
+    capTimer = setTimeout(() => { dataReady = true; go(); }, MAX_WAIT);
+    return true;
+  }
+  /* called when the first load is done; fn runs once the page is revealed */
+  function afterLoad(fn) {
+    if (state === 'off' || state === 'done') { fn?.(); return; }
+    if (fn) afterFns.push(fn);
+    dataReady = true;
+    const wait = MIN_SHOW - (performance.now() - started);
+    if (wait > 0) setTimeout(go, wait); else go();
+  }
+
+  function go() {
+    if (state !== 'intro' || !dataReady) return;
+    state = 'fly';
+    clearTimeout(holdTimer); clearTimeout(capTimer);
+    wrap.classList.remove('wl-hold');
+    const onHome = ui.view === 'home';
+    if (onHome) renderHome();                          // fresh, so its own small intros play as it lands
+    const root = $('view-' + ui.view);
+    const realT = onHome ? root.querySelector('.home-hello .home-title') : null, realD = onHome ? root.querySelector('.home-hello .home-date') : null;
+    document.documentElement.classList.remove('welcoming');
+    document.documentElement.classList.add('wl-landing');
+    const E = 'cubic-bezier(.16,1,.3,1)', vw = innerWidth, vh = innerHeight, cx = vw / 2, cy = vh * .46;
+
+    /* 1. the greeting glides into its place (or lifts away on other pages) */
+    const tb = wrap.querySelector('.wl-tbox'), r0 = tb.getBoundingClientRect(), d0 = dateEl.getBoundingClientRect();
+    if (realT) {
+      const r1 = realT.getBoundingClientRect(), d1 = realD.getBoundingClientRect(), k = r1.height / r0.height;
+      anims.push(tb.animate([{ transform: 'none' }, { transform: `translate(${r1.left - r0.left}px, ${r1.top - r0.top}px) scale(${k})` }], { duration: 950, easing: E, fill: 'forwards' }));
+      anims.push(dateEl.animate([{ transform: 'none' }, { transform: `translate(${d1.left - d0.left}px, ${d1.top - d0.top}px) scale(${d1.height / d0.height})` }], { duration: 950, delay: 40, easing: E, fill: 'forwards' }));
+    } else {
+      anims.push(wrap.querySelector('.wl-stack').animate([{ transform: 'none', opacity: 1, filter: 'blur(0)' }, { transform: 'translateY(-40px) scale(.9)', opacity: 0, filter: 'blur(10px)' }], { duration: 700, easing: E, fill: 'forwards' }));
+    }
+    anims.push(wrap.querySelector('.wl-glow').animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.6)' }], { duration: 1000, easing: 'ease-out', fill: 'forwards' }));
+
+    /* 2. everything else flies out from the middle to its place, nearest first */
+    const parts = [...root.querySelectorAll('.home-cur, .month-card, .tile, .panel, .list, .stats, .section, .page-head, .callout, .an-tools, .datebar')]
+      .filter((el, i, all) => !all.some(o => o !== el && o.contains(el)) && !el.contains(realT) && el.getBoundingClientRect().top < vh + 40);
+    parts.sort((a, b) => dist(a) - dist(b));
+    function dist(el) { const r = el.getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - cx, r.top + r.height / 2 - cy); }
+    parts.forEach((el, i) => {
+      const r = el.getBoundingClientRect(), dx = (cx - (r.left + r.width / 2)) * .55, dy = (cy - (r.top + r.height / 2)) * .55;
+      anims.push(el.animate([
+        { transform: `translate(${dx}px, ${dy}px) scale(.78)`, opacity: 0, filter: 'blur(10px)' },
+        { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 1050, delay: 160 + i * 70, easing: E, fill: 'backwards' }));
+    });
+    /* the menu and the floating buttons come in from their edges */
+    const edge = (el, from, delay) => { if (el && el.offsetParent !== null) anims.push(el.animate([{ transform: from, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 900, delay, easing: E, fill: 'backwards' })); };
+    edge(document.querySelector('.rail'), 'translateX(-110%)', 260);
+    edge(document.querySelector('.topbar'), 'translateY(-100%)', 200);
+    edge($('dock'), 'translateY(140%)', 380);
+    edge($('askFab'), 'scale(.2)', 900);
+
+    const total = Math.max(1150, 160 + parts.length * 70 + 1050);
+    setTimeout(() => finish(false), total);
+    setTimeout(() => { realT && (realT.style.opacity = '1'); realD && (realD.style.opacity = '1'); wrap?.classList.add('wl-out'); }, 930);
+  }
+
+  function finish(skipped) {
+    if (state === 'off' || state === 'done') return;
+    const wasIntro = state === 'intro';
+    state = 'done';
+    clearTimeout(holdTimer); clearTimeout(capTimer);
+    if (skipped) anims.forEach(a => { try { a.finish(); } catch { /* gone */ } });
+    anims.forEach(a => { try { a.cancel(); } catch { /* gone */ } }); anims = [];
+    document.documentElement.classList.remove('welcoming', 'wl-landing');
+    document.querySelectorAll('.home-hello .home-title, .home-hello .home-date').forEach(el => el.style.opacity = '');
+    const w = wrap; wrap = null;
+    if (w) { w.classList.add('wl-out'); setTimeout(() => w.remove(), 300); }
+    if (wasIntro && !dataReady) { /* skipped while loading: the page shows as soon as data is in */ }
+    const fns = afterFns; afterFns = []; fns.forEach(fn => fn());
+  }
+  return { start, afterLoad, active: () => state === 'intro' || state === 'fly' };
+})();
 
 /* ══════════════════════════ MISSIONS ══════════════════════════ */
 /* Deadlines and things to do, for university, work and life.
