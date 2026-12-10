@@ -1998,6 +1998,11 @@ body.ask-open .ask-fab { transform: scale(.6) translateY(20px); opacity: 0; poin
 .mv-end { position: absolute; bottom: 0; font-size: 11.5px; color: var(--muted); }
 .mv-end.l { left: -6px; } .mv-end.r { right: -6px; }
 
+.layer-line:has(.layer-q) { display: block; }
+.layer-q { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.layer-q-t { font-weight: 600; color: var(--ink); flex: 1 1 180px; }
+.layer-q .layer-seg { flex: 1 1 260px; }
+.layer-q-h { margin-top: 8px; font-size: 12.5px; color: var(--muted); line-height: 1.4; }
 /* ── Runway ── */
 .runway-card { --tone: var(--green); --tone-soft: var(--green-soft);
   display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
@@ -4531,7 +4536,7 @@ function outsideSection(r, end, b) {
    money in the accounts you choose
    + money still coming in (future dated income not linked to an account)
    − money still going out (future dated expenses not yet taken from an account)
-   ÷ your pace: everyday spending a day over the last 30 days, plus monthly payments spread per day
+   ÷ your pace: everyday spending a day over the last 30 days
    (or your daily limit, if you choose that) */
 function runwayData(b = base()) {
   if (!ratesReady() || !cache.accounts.length) return null;
@@ -4544,15 +4549,11 @@ function runwayData(b = base()) {
   const from30 = shiftDays(t, -29), firstDay = cache.entries.map(e => e.date).sort()[0] || t;
   const days30 = Math.max(1, Math.min(30, daysBetween(firstDay, t) + 1));
   const everyday = sumBase(everydaySpend(from30, t), b) / days30;
-  const last90 = cache.entries.filter(e => e.type === 'expense' && e.date > shiftDays(t, -90) && e.date <= t);
-  /* monthly payments always repeat. Housing counts only when it repeats too (monthly rent), not a one off yearly dorm payment */
-  const housing90 = last90.filter(e => e.category === 'Housing' && !e.layer);
-  const mp90 = last90.filter(e => e.category === 'Monthly Payments' && layerOf(e) === 'fixed').concat(housing90.length >= 2 ? housing90 : []);
-  const monthly = sumBase(mp90, b) / Math.max(1, Math.min(90, daysBetween(firstDay, t) + 1));
+  const monthly = 0;   // the pace is everyday spending only: monthly payments, rent and big moves stay out
   const recent = everyday + monthly;
   const L = limitOn() ? limitPerDay(b) : NaN;
   const useLimit = runwayCfg.pace === 'limit' && Number.isFinite(L);
-  const pace = useLimit ? L + monthly : recent;
+  const pace = useLimit ? L : recent;
   const free = have + comingIn - comingOut;
   const days = pace > 0 ? Math.floor(free / pace) : Infinity;
   return { b, have, comingIn, comingOut, free, everyday, monthly, recent, L, pace, useLimit, days, until: Number.isFinite(days) && days >= 0 ? shiftDays(t, days) : null,
@@ -4607,7 +4608,6 @@ function openRunwaySheet() {
       R.comingOut ? line('− Still going out', money(R.comingOut, b), 'out') : null,
       line('= Money to live on', money(R.free, b), 'tot'),
       line('÷ ' + (R.useLimit ? 'Your daily limit' : 'Your everyday pace (last 30 days)'), money(R.useLimit ? R.L : R.everyday, b) + ' a day'),
-      R.monthly ? line('+ Repeating bills, spread per day', money(R.monthly, b) + ' a day') : null,
       line('= Days it lasts', Number.isFinite(R.days) ? String(Math.max(0, R.days)) : '∞', 'tot')),
     h('div', { class: 'field', style: { marginTop: '18px' } }, h('span', { class: 'field-label' }, 'Pace'), paceSeg),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Accounts that count'), accts),
@@ -6007,7 +6007,7 @@ function aiContext() {
     'The Analysis and Home switch is set to: ' + (lens === 'all' ? 'Everything' : 'Everyday only') + '.');
   const R = runwayData(b);
   if (R) L.push('', '# Runway', 'Money in the counted accounts: ' + r2(R.have) + ' ' + b + (R.skipped ? ' (' + R.skipped + ' account(s) left out by the owner)' : '') + '. Future dated income still to come: ' + r2(R.comingIn) + '. Future dated expenses still to go out: ' + r2(R.comingOut) + '.',
-    'Pace used: ' + r2(R.pace) + ' ' + b + ' a day (' + (R.useLimit ? 'daily limit' : 'everyday average of the last 30 days, ' + r2(R.everyday)) + ', plus monthly payments spread per day, ' + r2(R.monthly) + ').',
+    'Pace used: ' + r2(R.pace) + ' ' + b + ' a day (' + (R.useLimit ? 'daily limit' : 'everyday average of the last 30 days') + '). Monthly payments, housing and big moves are not in the pace.',
     runwayWords(R));
 
   /* accounts and net worth */
@@ -8008,23 +8008,36 @@ function openEntrySheet(preset = {}) {
   const acctWrap = h('div', { class: 'field acct-pick' });
   st.acct = preset.acct !== undefined ? preset.acct : (acctById(load('ledger.lastAcct', null)) ? load('ledger.lastAcct', null) : null);
   const saveBtn = h('button', { class: 'btn btn-primary' }, 'Save expense');
-  /* what this payment counts as: everyday, a fixed cost or a big move. The app guesses; you can change it */
-  st.layer = null; let layerOpen = false;
+  /* every expense asks: is this everyday spending? Yes counts it in your Runway pace and daily limit.
+     The answer starts on the app's guess, so most of the time you just press Save. */
+  st.layer = null;
   const layerLine = h('div', { class: 'layer-line' });
   const paintLayer = () => {
+    clear(layerLine);
+    if (!st.cat) { layerLine.hidden = true; return; }
     const a = parseAmount(amount.value);
-    const guess = a > 0 && st.cat ? autoLayer({ type: st.type, category: st.cat, amount: a, currency: st.cur }) : null;
+    const guess = autoLayer({ type: st.type, category: st.cat, amount: a > 0 ? a : 0, currency: st.cur });
     if (st.layer && st.layer === guess) st.layer = null;
     const now = st.layer || guess;
-    clear(layerLine);
-    if (!now) { layerLine.hidden = true; return; }
     layerLine.hidden = false;
     layerLine.className = 'layer-line lb-' + now;
-    layerLine.appendChild(h('span', { class: 'layer-now' }, h('span', { class: 'emo', 'aria-hidden': 'true' }, LAYERS[now].emo),
-      h('span', null, 'Counts as ', h('b', null, LAYERS[now].name.toLowerCase()), now === 'everyday' ? '' : ', kept out of everyday numbers')));
-    if (layerCol() !== false) layerLine.appendChild(h('button', { type: 'button', class: 'btn btn-ghost sm', 'aria-expanded': layerOpen, onclick: () => { layerOpen = !layerOpen; paintLayer(); } }, layerOpen ? 'Done' : 'Change'));
-    if (layerOpen) layerLine.appendChild(h('div', { class: 'layer-pills' }, Object.entries(LAYERS).map(([k, L]) =>
-      h('button', { type: 'button', class: 'pill' + (k === now ? ' on' : ''), onclick: () => { st.layer = k === guess ? null : k; layerOpen = false; paintLayer(); } }, L.emo + ' ' + L.name + (k === guess ? ' (auto)' : '')))));
+    if (st.type === 'income' || layerCol() === false) {
+      /* income, or the layer column is not in Supabase yet: just say what the app decided */
+      if (now === 'everyday' && st.type === 'income') { layerLine.hidden = true; return; }
+      layerLine.appendChild(h('span', { class: 'layer-now' }, h('span', { class: 'emo', 'aria-hidden': 'true' }, LAYERS[now].emo),
+        h('span', null, 'Counts as ', h('b', null, LAYERS[now].name.toLowerCase()), now === 'everyday' ? ', so it is in your Runway pace' : ', so it stays out of your Runway pace')));
+      return;
+    }
+    const aside = FIXED_CATS.has(st.cat) ? 'fixed' : 'big';
+    layerLine.appendChild(h('div', { class: 'layer-q' },
+      h('span', { class: 'layer-q-t' }, 'Count it in your Runway pace?'),
+      seg([['yes', '☕ Yes, everyday'], ['no', (aside === 'fixed' ? '🏠' : '⚡') + ' No, keep aside']], now === 'everyday' ? 'yes' : 'no', v => {
+        const pick = v === 'yes' ? 'everyday' : (guess !== 'everyday' ? guess : aside);
+        st.layer = pick === guess ? null : pick; paintLayer();
+      }, { full: true, cls: 'layer-seg' })));
+    layerLine.appendChild(h('div', { class: 'layer-q-h' }, now === 'everyday'
+      ? 'Yes means it is normal day to day spending. It sets your Runway pace and counts against your daily limit.'
+      : 'No means it is a one off or a fixed bill. It stays out of your pace and daily limit, but your balances still count it.'));
   };
   const label = () => {
     const a = parseAmount(amount.value);
