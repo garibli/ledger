@@ -1667,7 +1667,8 @@ html.scrolling[data-skin="aurora"] body::before, html.scrolling .month-card::aft
     box-shadow: var(--shadow-float), 0 1px 0 var(--rim) inset;
     transition: width .55s var(--spring), box-shadow .3s; z-index: 40;
   }
-  [data-skin="aurora"] .rail:hover, [data-skin="aurora"] .rail:focus-within { width: 260px; }
+  /* opens while the pointer is over it, and for keyboard users while they Tab through it; a mouse click does not keep it open */
+  [data-skin="aurora"] .rail:hover, [data-skin="aurora"] .rail:has(:focus-visible) { width: 260px; }
   [data-skin="aurora"] .rail .wordmark { padding: 0 0 0 14px; white-space: nowrap; gap: 16px; margin-bottom: 24px; }
   [data-skin="aurora"] .rail .wordmark .logo { width: 32px; height: 32px; border-radius: 11px; }
   [data-skin="aurora"] .rail-add { width: 100%; justify-content: flex-start; padding: 0 0 0 17px; gap: 20px; white-space: nowrap; height: 50px; border-radius: 16px; margin: 0 0 18px; }
@@ -1684,7 +1685,7 @@ html.scrolling[data-skin="aurora"] body::before, html.scrolling .month-card::aft
   [data-skin="aurora"] .rail-foot { border-top-color: var(--line); padding: 12px 0 0; }
   [data-skin="aurora"] .rail-user { padding-left: 16px; }
   [data-skin="aurora"] .rail-user, [data-skin="aurora"] #btnSignOutRail { opacity: 0; transition: opacity .25s; white-space: nowrap; }
-  [data-skin="aurora"] .rail:hover :is(.rail-user, #btnSignOutRail), [data-skin="aurora"] .rail:focus-within :is(.rail-user, #btnSignOutRail) { opacity: 1; transition-delay: .12s; }
+  [data-skin="aurora"] .rail:hover :is(.rail-user, #btnSignOutRail), [data-skin="aurora"] .rail:has(:focus-visible) :is(.rail-user, #btnSignOutRail) { opacity: 1; transition-delay: .12s; }
   [data-skin="aurora"] .rail-row { flex-direction: column; gap: 8px; }
   [data-skin="aurora"] .rail-row .btn { justify-content: flex-start; padding: 0 0 0 16px; gap: 22px; white-space: nowrap; height: 44px; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
   [data-skin="aurora"] .rail-row .btn:hover { background: var(--surface-2); }
@@ -1693,7 +1694,6 @@ html.scrolling[data-skin="aurora"] body::before, html.scrolling .month-card::aft
   /* while the rail is slim, every label sits just past the clip edge, so only the icons show */
   [data-skin="aurora"] .rail :is(.wordmark, .rail-link, .aur-cmd-rail, .rail-row .btn, .rail-add) { overflow: hidden; }
   [data-skin="aurora"] .aur-cmd-rail, [data-skin="aurora"] .rail-row .btn { gap: 26px; }
-  [data-skin="aurora"] .rail:not(:hover):not(:focus-within) .rail-link { text-indent: 0; }
   [data-skin="aurora"] main { margin-left: 100px; padding: 34px 44px 80px 48px; }
   [data-skin="aurora"] .toast { left: calc(50% + 50px); }
 }
@@ -1958,7 +1958,92 @@ body.ask-open .ask-fab { transform: scale(.6) translateY(20px); opacity: 0; poin
 .ask-msg.ai:not(.pending) .cell *, body.ask-open .ask-fab .cell * { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .cell * { animation: none !important; } }
 
-/* ── the welcome ── */
+/* ── three layers: the switch, badges, the kept aside timeline ── */
+.lens-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 18px; }
+.lens-row .seg button { white-space: nowrap; }
+.lens-note { font-size: 13px; color: var(--muted); line-height: 1.4; flex: 1 1 200px; }
+.layer-badge { display: inline-flex; align-items: center; gap: 4px; height: 20px; padding: 0 8px; margin-left: 6px; border: 0; border-radius: 999px;
+  font: 600 11px/1 var(--font-ui); cursor: pointer; vertical-align: 1px; background: var(--surface-3); color: var(--ink-2); transition: filter .15s; }
+.layer-badge:hover { filter: brightness(.96); }
+.layer-badge.lb-fixed { background: var(--accent-soft); color: var(--accent-ink); }
+.layer-badge.lb-big { background: var(--gold-soft); color: var(--gold); }
+.bubble.tap { cursor: pointer; transition: transform .15s var(--ease); }
+.bubble.tap:hover { transform: scale(1.06); }
+.bubble.tap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.layer-pick { display: grid; gap: 8px; }
+.layer-opt { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink);
+  font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+.layer-opt .emo { font-size: 22px; }
+.layer-opt > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; gap: 2px; }
+.layer-opt small { color: var(--muted); font-size: 12.5px; }
+.layer-opt:hover:not(:disabled) { border-color: var(--line-2); background: var(--surface-2); }
+.layer-opt.on { border-color: var(--accent); background: var(--accent-soft); }
+.layer-opt:disabled { opacity: .55; cursor: default; }
+.layer-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; margin-top: 14px; padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-2); font-size: 13.5px; color: var(--ink-2); }
+.layer-line.lb-fixed { background: var(--accent-soft); }
+.layer-line.lb-big { background: var(--gold-soft); }
+.layer-line .layer-now { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; }
+.layer-line .layer-now b { color: var(--ink); }
+.layer-pills { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
+.mc-chip.mc-lens { border: 0; cursor: pointer; color: inherit; font-family: inherit; background: rgba(255,255,255,.22); transition: background .15s; }
+.mc-chip.mc-lens:hover { background: rgba(255,255,255,.32); }
+.mv-panel { padding-top: 6px; }
+.mv-line { position: relative; height: 54px; margin: 6px 10px 4px; }
+.mv-rail { position: absolute; left: 0; right: 0; top: 20px; height: 2px; border-radius: 2px; background: var(--line); }
+.mv-dot { position: absolute; top: 8px; width: 26px; height: 26px; margin-left: -13px; display: grid; place-items: center; border-radius: 50%; font-size: 13px;
+  background: var(--surface); box-shadow: 0 0 0 2px var(--line-2), var(--shadow-soft); }
+.mv-dot.lb-big { box-shadow: 0 0 0 2px var(--gold), var(--shadow-soft); }
+.mv-dot.lb-fixed { box-shadow: 0 0 0 2px var(--accent), var(--shadow-soft); }
+.mv-dot.in { box-shadow: 0 0 0 2px var(--green), var(--shadow-soft); }
+.mv-end { position: absolute; bottom: 0; font-size: 11.5px; color: var(--muted); }
+.mv-end.l { left: -6px; } .mv-end.r { right: -6px; }
+
+/* ── Runway ── */
+.runway-card { --tone: var(--green); --tone-soft: var(--green-soft);
+  display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  padding: 18px 20px 16px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-card);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.runway-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-float); }
+.runway-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.runway-card.warn { --tone: var(--gold); --tone-soft: var(--gold-soft); }
+.runway-card.bad { --tone: var(--red); --tone-soft: var(--red-soft); }
+.runway-card.home { margin-top: 16px; }
+.rw-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rw-label { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--tone); }
+.rw-label svg { width: 18px; height: 18px; }
+.rw-pace { font-size: 12.5px; font-weight: 600; color: var(--muted); padding: 3px 9px; border-radius: 999px; background: var(--surface-2); font-variant-numeric: tabular-nums; }
+.rw-big { margin-top: 8px; font: 700 clamp(26px, 4vw, 32px)/1.1 var(--font-display); letter-spacing: -.02em; }
+.rw-sub { margin-top: 4px; font-size: 13.5px; color: var(--ink-2); }
+.rw-bar { position: relative; height: 10px; margin-top: 14px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.rw-bar i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: linear-gradient(90deg, var(--tone-soft), var(--tone)); transform-origin: left; animation: rwGrow 1s var(--ease-out) both; }
+.rw-bar b { position: absolute; top: 2px; bottom: 2px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--surface); opacity: .8; }
+@keyframes rwGrow { from { transform: scaleX(0); } }
+.rw-foot { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11.5px; color: var(--muted); }
+.rw-hero { text-align: center; padding: 4px 0 16px; }
+.rw-hero .rw-big { margin-top: 0; font-size: 34px; }
+.rw-sum { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.rw-line { display: flex; justify-content: space-between; gap: 12px; padding: 10px 14px; font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rw-line + .rw-line { border-top: 1px solid var(--line); }
+.rw-line b { color: var(--ink); white-space: nowrap; }
+.rw-line.in b { color: var(--green); } .rw-line.out b { color: var(--red); }
+.rw-line.tot { background: var(--surface-2); } .rw-line.tot span { font-weight: 600; color: var(--ink); }
+.rw-accts { display: grid; gap: 6px; }
+.rw-acct { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-md); cursor: pointer; opacity: .6; transition: opacity .15s, border-color .15s; }
+.rw-acct.on { opacity: 1; border-color: var(--line-2); }
+.rw-acct input { width: 18px; height: 18px; accent-color: var(--accent); }
+.rw-acct > span:nth-of-type(2) { flex: 1; font-weight: 600; }
+.rw-acct small { color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .rw-bar i { animation: none; } .runway-card:hover { transform: none; } }
+
+/* Mint */
+[data-skin="aurora"] .runway-card { border-radius: 26px; }
+[data-skin="aurora"] .rw-big { font-family: 'Space Grotesk', var(--font-display); }
+[data-skin="aurora"] .layer-badge, [data-skin="aurora"] .layer-line, [data-skin="aurora"] .layer-opt { border-radius: 16px; }
+[data-skin="aurora"] .layer-badge { border-radius: 999px; }
+
+/* ── the welcome ──
+   Every moving part here uses only transform and opacity, which the graphics chip animates on its own,
+   so the greeting stays smooth even while the app is busy loading behind it. */
 html.welcoming #app { visibility: hidden; }
 html.welcoming .ask-fab, html.welcoming #askWrap { visibility: hidden; }
 html.wl-landing .home-hello .home-title, html.wl-landing .home-hello .home-date { opacity: 0; transition: opacity .25s; }
@@ -1970,20 +2055,23 @@ html.wl-landing .home-hello .home-title, html.wl-landing .home-hello .home-date 
 .wl-stack { position: relative; display: flex; flex-direction: column; align-items: flex-start; transform: translateY(-4vh); }
 .wl-tbox { position: relative; transform-origin: 0 0; }
 .wl-title.home-title { margin: 0; font-size: clamp(44px, 9.5vw, 96px); line-height: 1.05; white-space: nowrap; background: none; -webkit-text-fill-color: currentColor; color: var(--ink); animation: none; }
-.wl-ch { display: inline-block; animation: wlCh .9s cubic-bezier(.16,1,.3,1) both, wlWave .9s ease-in-out both; animation-delay: calc(var(--i) * 48ms + 120ms), calc(var(--i) * 45ms + 1000ms); }
-.wl-date { margin-top: 12px; font-size: clamp(16px, 2.6vw, 22px); transform-origin: 0 0; animation: wlUp .8s .75s cubic-bezier(.16,1,.3,1) both; }
+/* each letter rises in; then a glowing mint copy of it fades in and out, one letter after another */
+.wl-ch { position: relative; display: inline-block; will-change: transform, opacity; animation: wlCh .95s cubic-bezier(.16,1,.3,1) both; animation-delay: calc(var(--i) * 48ms + 120ms); }
+.wl-ch::after { content: attr(data-ch); position: absolute; left: 0; top: 0; color: var(--accent); -webkit-text-fill-color: var(--accent); text-shadow: 0 0 26px var(--accent-glow), 0 0 3px var(--accent-glow);
+  opacity: 0; will-change: opacity; animation: wlGleam .9s ease-in-out both; animation-delay: calc(var(--i) * 45ms + 1000ms); pointer-events: none; }
+.wl-date { margin-top: 12px; font-size: clamp(16px, 2.6vw, 22px); transform-origin: 0 0; will-change: transform, opacity; animation: wlUp .8s .75s cubic-bezier(.16,1,.3,1) both; }
+/* nothing moves until the greeting's font is ready, so letters never jump when it arrives */
+.welcome.wl-wait .wl-ch, .welcome.wl-wait .wl-ch::after, .welcome.wl-wait .wl-date { animation-play-state: paused; }
 .welcome.wl-hold .wl-tbox { animation: wlBreathe 2.2s ease-in-out infinite; }
-@keyframes wlCh { from { opacity: 0; transform: translateY(.45em) rotate(6deg); filter: blur(12px); } }
-@keyframes wlChLite { from { opacity: 0; transform: translateY(.45em) rotate(6deg) scale(.92); } }
-@keyframes wlWaveLite { 45% { color: var(--accent); transform: translateY(-.04em); } }
-.lite .wl-ch { animation-name: wlChLite, wlWaveLite; }
-html.wl-landing body::before, html.wl-landing body::after, html.wl-landing .month-card::after, html.wl-landing .dock-add::after,
-html.wl-landing .ask-fab::before, html.wl-landing .cell *, html.wl-landing :is(.page-title, .home-title) { animation-play-state: paused !important; }
-html.wl-landing *, html.wl-landing *::before, html.wl-landing *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-@keyframes wlUp { from { opacity: 0; transform: translateY(12px); filter: blur(6px); } }
-@keyframes wlWave { 45% { color: var(--accent); text-shadow: 0 0 28px var(--accent-glow), 0 0 2px var(--accent-glow); transform: translateY(-.04em); } }
+@keyframes wlCh { from { opacity: 0; transform: translateY(.5em) rotate(7deg) scale(.86); } 60% { opacity: 1; } }
+@keyframes wlGleam { 45% { opacity: 1; } }
+@keyframes wlUp { from { opacity: 0; transform: translateY(14px); } }
 @keyframes wlGlow { from { opacity: 0; transform: scale(.6); } }
 @keyframes wlBreathe { 50% { transform: scale(1.025); opacity: .85; } }
+/* while it lands, the ambient extras rest and glass skips its blur, so the flight gets the full power */
+html.wl-landing body::before, html.wl-landing body::after, html.wl-landing .month-card::after, html.wl-landing .dock-add::after,
+html.wl-landing .ask-fab::before, html.wl-landing .cell *, html.wl-landing :is(.page-title, .home-title) { animation-play-state: paused !important; }
+html.wl-landing :is(.rail, .dock, .topbar, .ask-fab, .round-btn, .btn-ghost) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 @media (max-width: 600px) { .wl-stack { transform: translateY(-6vh); } }
 </style>
 </head>
@@ -2066,7 +2154,7 @@ const VIEWS = {
   analysis: { emoji: '📊', title: 'Analysis', icon: 'chart', group: 1 },
   trips:    { emoji: '🧳', title: 'Trips', icon: 'case', group: 1 },
   invest:   { emoji: '📈', title: 'Investments', icon: 'trend', group: 2 },
-  gold:     { emoji: '💍', title: 'Gold', icon: 'gem', group: 2 },
+  gold:     { emoji: '🪙', title: 'Gold', icon: 'bars', group: 2 },
   networth: { emoji: '🏦', title: 'Net worth', icon: 'bank', group: 2 },
   missions: { emoji: '🎯', title: 'Missions', icon: 'target', group: 3 },
 };
@@ -2078,6 +2166,8 @@ const ICONS = {
   case: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5"/><path d="M3.5 12.5h17"/>',
   trend: '<path d="m4 16.5 5.5-5.5 4 4L20 8.5"/><path d="M14.5 8.5H20V14"/>',
   gem: '<path d="M7 4h10l3.5 5L12 20.5 3.5 9z"/><path d="M3.5 9h17"/><path d="m9.5 4-1.5 5 4 11.5L16 9l-1.5-5"/>',
+  runway: '<path d="M3 20.5h18"/><path d="m3.8 14.6 2.9 1.5 3.6-1.6-3.4-4.9 1.8-.8 6.5 3.7 4.1-1.9a1.6 1.6 0 0 1 1.3 2.9L8.3 18.6 3.8 16.4z"/>',
+  bars: '<path d="M2.6 20.5h8.6l-1.5-4.6H4.1z"/><path d="M12.8 20.5h8.6l-1.5-4.6h-5.6z"/><path d="M7.7 13.9h8.6l-1.5-4.6H9.2z"/><path d="M12 3.2v2.3M8.9 4.6l1.1 1.4M15.1 4.6 14 6"/>',
   bank: '<path d="M3.5 9.5 12 4l8.5 5.5"/><path d="M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5"/><path d="M3.5 20h17"/>',
   target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2"/>',
   more: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
@@ -2097,18 +2187,18 @@ function ico(name) {
 }
 /* the main action of each page, used by the raised + on a phone and the Add button on a computer */
 const PRIMARY = {};
-const EXPENSE_CATS = ['Restaurant','Food Order','Market','Meat','Cigarettes','Transport','Trip','Shopping','Health','Entertainment','Monthly Payments','Date & Romantic','Laundry','Barber','Other'];
+const EXPENSE_CATS = ['Restaurant','Food Order','Market','Meat','Cigarettes','Transport','Trip','Shopping','Health','Entertainment','Housing','Monthly Payments','Date & Romantic','Laundry','Barber','Other'];
 const INCOME_CATS  = ['Scholarship','Mama','Manat','Salary','Freelance','Cashback','VAT','Other'];
-const SUBCATS = { 'Transport': ['Taxi','Bus','Subway','Train','Airplane','Car Rental'], 'Monthly Payments': ['Subscriptions','Credit','Lebara','iCloud','Spotify'], 'Date & Romantic': ['Flowers','Gifts','Date','Other'] };
+const SUBCATS = { 'Transport': ['Taxi','Bus','Subway','Train','Airplane','Car Rental'], 'Housing': ['Dorm','Rent','Bills','Deposit'], 'Monthly Payments': ['Subscriptions','Credit','Lebara','iCloud','Spotify'], 'Date & Romantic': ['Flowers','Gifts','Date','Other'] };
 const CAT_EMOJI = {
   'Restaurant':'🍽️','Food Order':'🛵','Market':'🛒','Meat':'🥩','Cigarettes':'🚬','Transport':'🚕','Shopping':'🛍️','Health':'💊',
-  'Entertainment':'🎬','Monthly Payments':'🧾','Date & Romantic':'💕','Laundry':'🧺','Barber':'💈','Other':'📦',
+  'Entertainment':'🎬','Housing':'🏠','Monthly Payments':'🧾','Date & Romantic':'💕','Laundry':'🧺','Barber':'💈','Other':'📦',
   'Scholarship':'🎓','Mama':'👩','Manat':'💵','Salary':'💼','Freelance':'💻',
   'Food & Drink':'🍔','Housing':'🏠','Utilities':'💡',
   'Cashback':'🪙','VAT':'🏛️',
   'Trip':'🧳','Hotel / Hostel':'🏨','Coffee & Snacks':'☕','Gifts & Souvenirs':'🎁','Tickets & Tours':'🎟️','SIM & Internet':'📶','Visa & Insurance':'🛂'
 };
-const SUB_EMOJI = { 'Taxi':'🚕','Bus':'🚌','Subway':'🚇','Train':'🚆','Airplane':'✈️','Ferry':'⛴️','Car Rental':'🚗', 'Subscriptions':'🔁','Credit':'💳','Lebara':'📱','iCloud':'☁️','Spotify':'🎧','Flowers':'💐','Gifts':'🎁','Date':'🥂' };
+const SUB_EMOJI = { 'Taxi':'🚕','Bus':'🚌','Subway':'🚇','Train':'🚆','Airplane':'✈️','Ferry':'⛴️','Car Rental':'🚗', 'Subscriptions':'🔁','Credit':'💳','Lebara':'📱','iCloud':'☁️','Spotify':'🎧','Flowers':'💐','Gifts':'🎁','Date':'🥂','Dorm':'🏢','Rent':'🔑','Bills':'💡','Deposit':'🔐' };
 const KARATS = [[24,'99.9%'],[22,'91.6%'],[21,'87.5%'],[18,'75%'],[14,'58.5%'],[9,'37.5%']];
 const KARAT_FINENESS = { 24: 0.999, 22: 0.916, 21: 0.875, 18: 0.750, 14: 0.585, 9: 0.375 };
 const SYM = { GBP: '£', AZN: '₼', USD: '$', TRY: '₺', EUR: '€' };
@@ -2288,6 +2378,8 @@ const isSettingRow = t => String(t).startsWith('@');
 const LIMIT_CURS = ['GBP', 'AZN', 'USD'];
 let dLimit = Object.assign({ amount: null, cur: 'GBP', planAmt: null, planEnd: null }, load('ledger.dailyLimit', {}));
 const limitOn = () => Number(dLimit.amount) > 0;
+let lens = load('ledger.lens', 'everyday') === 'all' ? 'all' : 'everyday';   // what the numbers show: everyday only, or everything
+let runwayCfg = Object.assign({ skip: [], pace: 'recent' }, load('ledger.runway', {}));
 /* a date travels as a day number (days since 1 Jan 1970), small enough for any number column */
 const ymdNum = d => d ? Math.round(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86400000) : 0;
 const numYmd = n => n > 0 ? new Date(Math.round(n) * 86400000).toISOString().slice(0, 10) : null;
@@ -2311,6 +2403,11 @@ function applySettings(rows, readError) {
     dLimit = { amount: Math.max(0, m['@LIMIT']), cur: LIMIT_CURS[m['@LIMITCUR']] || 'GBP', planAmt: m['@PLANAMT'] > 0 ? m['@PLANAMT'] : null, planEnd: m['@PLANEND'] > 0 ? numYmd(m['@PLANEND']) : null };
     save('ledger.dailyLimit', dLimit);
   } else if (typeof dLimit.amount === 'number') pushSettings(false);   // set on this device before syncing existed: copy it up
+  if ('@RWPACE' in m) {
+    runwayCfg = { ...runwayCfg, touched: true, pace: m['@RWPACE'] === 1 ? 'limit' : 'recent',
+      skip: Object.keys(m).filter(k => k.startsWith('@RWX') && m[k] === 1).map(k => k.slice(4)) };
+    save('ledger.runway', runwayCfg);
+  }
   const trAt = m['@TRAT'] > 0 ? new Date(m['@TRAT'] * 1000).toISOString() : null;
   if (trAt && (!trGold?.at || trAt > trGold.at)) {
     const items = {};
@@ -2333,6 +2430,11 @@ function pushSettings(byUser = true) {
     if (typeof dLimit.amount === 'number') {
       rows.push({ ticker: '@LIMIT', price: Math.max(0, Number(dLimit.amount) || 0) }, { ticker: '@LIMITCUR', price: Math.max(0, LIMIT_CURS.indexOf(dLimit.cur)) });
       rows.push({ ticker: '@PLANAMT', price: Number(dLimit.planAmt) > 0 ? Number(dLimit.planAmt) : 0 }, { ticker: '@PLANEND', price: ymdNum(dLimit.planEnd) });
+    }
+    if (runwayCfg.touched) {   /* Runway: pace and which accounts count */
+      const skip = new Set(runwayCfg.skip.map(String));
+      rows.push({ ticker: '@RWPACE', price: runwayCfg.pace === 'limit' ? 1 : 0 });
+      cache.accounts.forEach(a => rows.push({ ticker: '@RWX' + a.id, price: skip.has(String(a.id)) ? 1 : 0 }));
     }
     if (trGold?.items?.gram && trGold.at) {
       rows.push({ ticker: '@TRAT', price: Math.round(new Date(trGold.at).getTime() / 1000) });
@@ -2649,7 +2751,7 @@ const aurora = (() => {
   /* a small burst of confetti when an expense still keeps you under today's limit */
   function celebrate(date) {
     if (!on() || !limitOn() || date !== todayStr() || !ratesReady()) return;
-    const b = base(), L = limitPerDay(b), spent = sumBase(spendRows(date, date), b);
+    const b = base(), L = limitPerDay(b), spent = sumBase(everydaySpend(date, date), b);
     if (!Number.isFinite(L) || spent > L) return;
     toast('Still under today\'s limit, ' + money(L - spent, b) + ' left 🎉');
     if (calm()) return;
@@ -3276,6 +3378,7 @@ function showView(name, { intro = true } = {}) {
   const changed = ui.view !== name;
   const swap = () => {
     ui.view = name; save('ledger.view', name);
+    if (stalePages.has(name)) renderView(name);
     document.querySelectorAll('[data-nav]').forEach(b => {
       const on = b.dataset.nav === name;
       b.classList.toggle('active', on);
@@ -3323,6 +3426,7 @@ function blockAnchor(root) {
 /* set while a view is being built: true only the first time you open that page */
 let fxOn = true;
 function beginView(name) {
+  stalePages.delete(name);
   const root = $('view-' + name);
   /* the page you are looking at keeps its height while it is rebuilt, and the part you
      were using stays at the same spot on screen, so nothing jumps */
@@ -3376,7 +3480,18 @@ async function refreshAll(first = false) {
   renderAll();
   if (first) welcome.afterLoad(() => playIntro(ui.view));
 }
-function renderAll() { renderHome(); renderExpenses(); renderInvest(); renderGold(); renderNetWorth(); renderAnalysis(); renderMissions(); renderTrips(); paintNavBadge(); paintPrimary(); }
+/* Only the page you are looking at is rebuilt. The others are marked out of date and rebuilt
+   when you open them, so saving or refreshing never waits for pages you cannot see. */
+const PAGE_RENDER = { home: () => renderHome(), expenses: () => renderExpenses(), invest: () => renderInvest(), gold: () => renderGold(),
+  networth: () => renderNetWorth(), analysis: () => renderAnalysis(), missions: () => renderMissions(), trips: () => renderTrips() };
+const stalePages = new Set();
+function renderView(name) { PAGE_RENDER[name]?.(); }
+function renderAll() {
+  resetLayers();
+  Object.keys(PAGE_RENDER).forEach(k => stalePages.add(k));
+  if (!welcome.holding()) renderView(ui.view);      // while the greeting is on screen, wait: it builds the page in its pause
+  paintNavBadge(); paintPrimary();
+}
 
 /* ══════════════════════════ calculations ══════════════════════════ */
 function sumByCur(rows, type) {
@@ -3561,15 +3676,16 @@ function renderExpenses() {
 function stepDay(n) { ui.day = shiftDays(ui.day, n); ui.month = ui.day.slice(0, 7); renderExpenses(); }
 /* a soft colour for each category, used by the Mint style behind the emoji */
 const CAT_TINT = { 'Restaurant': '#FF7A66', 'Food Order': '#FF9F43', 'Market': '#2EE6B0', 'Meat': '#FF5C7A', 'Cigarettes': '#9AA5B8', 'Transport': '#5AB8FF', 'Trip': '#4FD1FF',
-  'Shopping': '#FF9BC2', 'Health': '#4BE38C', 'Entertainment': '#B89CFF', 'Monthly Payments': '#FFC94A', 'Date & Romantic': '#FF6FA8', 'Laundry': '#7BE0FF', 'Barber': '#D7A97A', 'Other': '#8C96A8' };
+  'Shopping': '#FF9BC2', 'Health': '#4BE38C', 'Entertainment': '#B89CFF', 'Housing': '#8FB4FF', 'Monthly Payments': '#FFC94A', 'Date & Romantic': '#FF6FA8', 'Laundry': '#7BE0FF', 'Barber': '#D7A97A', 'Other': '#8C96A8' };
 function catTint(e) { return e?.type === 'income' ? '#4BE38C' : CAT_TINT[e?.category] || '#8C96A8'; }
 function entryRow(e) {
   const cur = e.currency || 'GBP', isIn = e.type === 'income';
   const key = e.date + '|' + e.description + '|' + num(e.amount);
   const x = shown(e.amount, cur), sign = isIn ? '+' : '−';
   return h('div', { class: 'row' + (ui.flashKey === key ? ' row-new' : '') },
-    h('div', { class: 'bubble emo' + (isIn ? ' in' : ''), 'aria-hidden': 'true', style: { '--tint': catTint(e) } }, emojiFor(e)),
-    h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, e.description), h('div', { class: 'row-sub' }, catLabel(e), (() => { const l = entryLink(e), a = l && acctById(l.a); return a ? h('span', { class: 'acct-tag' }, (isIn ? 'into ' : 'from ') + a.name) : null; })())),
+    h('div', { class: 'bubble emo tap' + (isIn ? ' in' : ''), role: 'button', tabindex: e.id != null ? 0 : null, title: 'What does this count as?', 'aria-label': 'Change what ' + e.description + ' counts as', style: { '--tint': catTint(e) },
+      onclick: e.id != null ? () => openLayerSheet(e) : null, onkeydown: ev => { if ((ev.key === 'Enter' || ev.key === ' ') && e.id != null) { ev.preventDefault(); openLayerSheet(e); } } }, emojiFor(e)),
+    h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, e.description), h('div', { class: 'row-sub' }, catLabel(e), (() => { const l = entryLink(e), a = l && acctById(l.a); return a ? h('span', { class: 'acct-tag' }, (isIn ? 'into ' : 'from ') + a.name) : null; })(), layerBadge(e))),
     h('div', null,
       h('div', { class: 'amt' + (isIn ? ' in' : '') }, sign + money(x.v, x.cur)),
       x.cur !== cur ? h('div', { class: 'amt-sub', title: 'What you entered' }, sign + money(e.amount, cur)) : null),
@@ -4150,13 +4266,16 @@ function renderHome() {
   const gap = spent - sameDay;
   const proj = dayN ? spent / dayN * dim : 0;
   const lastMonth = before[before.length - 1] || 0;
+  const asideMonth = ready ? sumBase(allSpend(mb.first, t).filter(e => !isEveryday(e)), b) : 0;
   const card = h('section', { class: 'month-card', 'aria-label': 'This month' },
     h('div', { class: 'mc-top' },
-      h('div', { class: 'mc-label' }, 'Spent in ' + dateOf(t).toLocaleDateString('en-GB', { month: 'long' })),
+      h('div', { class: 'mc-label' }, (lens === 'all' ? 'Everything spent in ' : 'Spent in ') + dateOf(t).toLocaleDateString('en-GB', { month: 'long' })),
       h('button', { class: 'mc-link', onclick: () => { range.kind = 'month'; range.anchor = null; save('ledger.range', range); showView('analysis'); renderAnalysis(); } }, 'Analysis', ico('arrow'))),
     h('div', { class: 'mc-num-row' }, countEl(spent, v => money(v, b), 'mc-num')),
     h('div', { class: 'mc-chips' },
       h('span', { class: 'mc-chip' }, money(today, b) + ' today'),
+      asideMonth > 0 ? h('button', { type: 'button', class: 'mc-chip mc-lens', title: lens === 'all' ? 'Show everyday spending only' : 'Include rent, monthly payments and big moves', onclick: () => setLens(lens === 'all' ? 'everyday' : 'all') },
+        lens === 'all' ? '☕ Everyday only' : '+ ' + money(asideMonth, b) + ' fixed and big') : null,
       sameDay > 0 ? h('span', { class: 'mc-chip ' + (gap <= 0 ? 'up' : 'down') }, (gap <= 0 ? '▼ ' : '▲ ') + money(Math.abs(gap), b) + (gap <= 0 ? ' less' : ' more') + ' than this point in ' + monthShort(pym)) : null),
     now.length > 1 || before.length ? monthSpark({ now, before, days: dim, from: mb.first, prevFrom: pmb.first, b }) : null,
     h('div', { class: 'mc-foot' },
@@ -4181,7 +4300,7 @@ function renderHome() {
   const tiles = h('div', { class: 'tiles' },
     tile('networth', 'Net worth', 'bank', ready ? money(p.total, b) : 'Set rates', nwDiff !== null ? (nwDiff >= 0 ? '▲ ' : '▼ ') + money(Math.abs(nwDiff), b) + ' since ' + shortDate(latest.snap_date) : 'everything you own', nwDiff === null ? '' : nwDiff >= 0 ? 'pos' : 'neg'),
     tile('invest', 'Investments', 'trend', hold.length ? money(conv(invV, 'USD', b), b) : '—', hold.length ? (invGain >= 0 ? '▲ ' : '▼ ') + money(Math.abs(conv(invGain, 'USD', b)), b) + ' (' + (invCost ? Math.abs(invGain / invCost * 100).toFixed(1) : '0') + '%) all time' : 'refresh prices to see it', hold.length ? (invGain >= 0 ? 'pos' : 'neg') : ''),
-    tile('gold', 'Gold', 'gem', goldB !== null && Number.isFinite(goldB) ? money(goldB, b) : cache.gold.length ? 'No price yet' : '—', cache.gold.length ? pure.toFixed(2) + ' g of pure gold' : 'nothing added yet'),
+    tile('gold', 'Gold', 'bars', goldB !== null && Number.isFinite(goldB) ? money(goldB, b) : cache.gold.length ? 'No price yet' : '—', cache.gold.length ? pure.toFixed(2) + ' g of pure gold' : 'nothing added yet'),
     tile('expenses', 'This week', 'wallet', money(wk, b), pwk > 0 ? (wk <= pwk ? '▼ ' : '▲ ') + money(Math.abs(wk - pwk), b) + ' against last week' : 'since Monday', pwk > 0 ? (wk <= pwk ? 'pos' : 'neg') : ''));
 
   /* worth knowing */
@@ -4207,7 +4326,7 @@ function renderHome() {
     h('div', { class: 'list' }, recent.length ? recent.map(e => entryRow(e)) : empty('🧾', 'Nothing logged yet.', { label: 'Add your first expense', onclick: () => openEntrySheet() })));
 
   root.appendChild(h('div', { class: 'home-grid' },
-    h('div', { class: 'home-main' }, card, insights, latestList),
+    h('div', { class: 'home-main' }, card, runwayCard('home'), insights, latestList),
     h('div', { class: 'home-side' }, tiles, upcoming)));
 }
 function homeInsights(b, monthRows, spent, sameDay, pym) {
@@ -4220,7 +4339,7 @@ function homeInsights(b, monthRows, spent, sameDay, pym) {
     const gap = spent - sameDay;
     out.push({ emoji: gap <= 0 ? '🌱' : '⚠️', title: gap <= 0 ? 'Calmer than last month' : 'Faster than last month', sub: 'You have spent ' + money(Math.abs(gap), b) + (gap <= 0 ? ' less' : ' more') + ' than by this day in ' + monthLabel(pym) + '.', onclick: toCat(null) });
   }
-  const mp = monthRows.filter(e => e.category === 'Monthly Payments');
+  const mp = allSpend(t.slice(0, 8) + '01', t).filter(e => e.category === 'Monthly Payments');
   if (mp.length) {
     const parts = SUBCATS['Monthly Payments'].map(k => [k, sumBase(mp.filter(e => e.subcategory === k), b)]).filter(([, v]) => v > 0).sort((x, y) => y[1] - x[1]);
     const list = parts.map(([k, v], i) => (i ? k === 'Credit' ? 'credit' : k : k) + ' ' + money(v, b)).join(', ');
@@ -4311,8 +4430,189 @@ function previousRange(r, full = false) {
   const n = daysBetween(r.from, end) + 1;
   return { from: shiftDays(r.from, -n), to: shiftDays(r.from, -1), label: n === 1 ? 'the day before' : 'the ' + n + ' days before', short: 'before' };
 }
-function spendRows(from, to) { return cache.entries.filter(e => e.type === 'expense' && e.date >= from && e.date <= to); }
-function incomeRows(from, to) { return cache.entries.filter(e => e.type === 'income' && e.date >= from && e.date <= to); }
+/* ══════════════════════════ three layers ══════════════════════════
+   Every payment is one of three kinds:
+     ☕ everyday   what you spend day to day (food, transport, nights out). The daily limit is about these.
+     🏠 fixed      costs you just have to pay: Housing (dorm, rent) and Monthly Payments
+     ⚡ big        rare, large money moves: the scholarship arriving, a laptop, a flight
+   The app sorts them by itself: Housing and Monthly Payments are fixed, and anything ten times your
+   daily limit (at least £250) is a big move. Income has to be twenty times that. You can change any one by hand; that is saved in the
+   entries.layer column when it exists. Balances and net worth always count everything. */
+const FIXED_CATS = new Set(['Housing', 'Monthly Payments']);
+const LAYERS = { everyday: { emo: '☕', name: 'Everyday', note: 'day to day spending' }, fixed: { emo: '🏠', name: 'Fixed cost', note: 'rent, dorm, subscriptions' }, big: { emo: '⚡', name: 'Big move', note: 'rare and large' } };
+function setLens(v) { lens = v === 'all' ? 'all' : 'everyday'; save('ledger.lens', lens); renderAll(); }
+/* the size that makes a payment a big move, in the currency b */
+let layerMemo = new WeakMap(), bigMemo = null;
+function resetLayers() { layerMemo = new WeakMap(); bigMemo = null; }   // after data, rates or the limit change
+function bigLine(b) {
+  if (bigMemo && bigMemo.b === b) return bigMemo.v;
+  const L = limitOn() ? limitPerDay(b) : NaN, floor = conv(250, 'GBP', b);
+  const v = Math.max(Number.isFinite(L) ? L * 10 : 0, Number.isFinite(floor) ? floor : 250);
+  if (ratesReady()) bigMemo = { b, v };
+  return v;
+}
+function autoLayer(e, b = base()) {
+  if (e.type === 'expense' && FIXED_CATS.has(e.category)) return 'fixed';
+  const v = ratesReady() ? inBase(e, b) : NaN;
+  /* income needs to be far bigger: a monthly stipend or salary is normal income, a whole year of it at once is a big move */
+  return Number.isFinite(v) && v >= bigLine(b) * (e.type === 'income' ? 20 : 1) ? 'big' : 'everyday';
+}
+function layerOf(e) {
+  if (LAYERS[e.layer]) return e.layer;
+  let v = layerMemo.get(e);
+  if (!v) { v = autoLayer(e); if (ratesReady()) layerMemo.set(e, v); }
+  return v;
+}
+const isEveryday = e => layerOf(e) === 'everyday';
+const lensKeep = e => lens === 'all' || isEveryday(e);
+/* does the expenses table have the layer column? null when there is nothing to tell by */
+const layerCol = () => cache.entries.length ? ('layer' in cache.entries[0]) : null;
+
+/* spending and income in a period. These follow the Everyday / Everything switch */
+function spendRows(from, to) { return cache.entries.filter(e => e.type === 'expense' && e.date >= from && e.date <= to && lensKeep(e)); }
+function incomeRows(from, to) { return cache.entries.filter(e => e.type === 'income' && e.date >= from && e.date <= to && lensKeep(e)); }
+/* everyday spending only, whatever the switch says: the daily limit and Runway's pace use this */
+function everydaySpend(from, to) { return cache.entries.filter(e => e.type === 'expense' && e.date >= from && e.date <= to && isEveryday(e)); }
+/* everything, whatever the switch says */
+function allSpend(from, to) { return cache.entries.filter(e => e.type === 'expense' && e.date >= from && e.date <= to); }
+function outsideRows(from, to) { return cache.entries.filter(e => e.date >= from && e.date <= to && !isEveryday(e)); }
+
+/* the switch itself */
+function lensSwitch(extra = '') {
+  return h('div', { class: 'lens-switch ' + extra, role: 'group', 'aria-label': 'What the numbers count' },
+    seg([['everyday', '☕ Everyday'], ['all', '🌐 Everything']], lens, setLens));
+}
+/* a small badge on rows that are not everyday; tap it to change what the payment counts as */
+function layerBadge(e) {
+  const l = layerOf(e);
+  if (l === 'everyday' && !e.layer) return null;
+  return h('button', { type: 'button', class: 'layer-badge lb-' + l, title: 'Counts as ' + LAYERS[l].name.toLowerCase() + (e.layer ? ' (set by you)' : ' (sorted by the app)') + '. Tap to change.',
+    onclick: ev => { ev.stopPropagation(); openLayerSheet(e); } }, LAYERS[l].emo + ' ' + LAYERS[l].name);
+}
+function openLayerSheet(e) {
+  const auto = autoLayer(e), cur = layerOf(e), has = layerCol() !== false;
+  const pick = async v => {
+    const val = v === auto ? null : v;              // choosing what the app would pick anyway clears your choice
+    if (!has) return;
+    const { error } = await db.from('entries').update({ layer: val }).eq('id', e.id);
+    if (error) return toast(/layer/.test(error.message) ? 'Run the layers SQL in Supabase first' : 'Could not change it: ' + error.message, 'error');
+    e.layer = val; closeSheet(); toast(e.description + ' now counts as ' + LAYERS[v].name.toLowerCase()); renderAll();
+  };
+  openSheet('What does this count as?', h('div', null,
+    h('div', { class: 'hint box', style: { marginBottom: '14px' } }, h('b', null, e.description), ', ' + fmtShown(e.amount, e.currency || 'GBP') + ' on ' + fmtDate(e.date) + '. The app sorted it as ' + LAYERS[auto].emo + ' ' + LAYERS[auto].name.toLowerCase() + '.'),
+    h('div', { class: 'layer-pick' }, Object.entries(LAYERS).map(([k, L]) => h('button', { type: 'button', class: 'layer-opt' + (k === cur ? ' on' : ''), disabled: !has || null, onclick: () => pick(k) },
+      h('span', { class: 'emo', 'aria-hidden': 'true' }, L.emo), h('span', null, h('b', null, L.name), h('small', null, L.note)), k === auto ? h('span', { class: 'chip neutral' }, 'auto') : null))),
+    has ? null : h('div', { class: 'hint box', style: { marginTop: '14px' } }, 'To change it by hand, run supabase/layers.sql once in Supabase (SQL Editor, New query, Paste, Run). Until then the app keeps sorting by itself.'),
+    h('div', { class: 'hint', style: { marginTop: '12px' } }, 'Whatever you pick, your balances and net worth still count it. This only changes the everyday numbers.')));
+}
+
+/* the period's fixed costs and big moves, so nothing kept out of the everyday numbers is hidden */
+function outsideSection(r, end, b) {
+  const rows = outsideRows(r.from, end).filter(e => anMode === 'income' ? e.type === 'income' : e.type === 'expense' || layerOf(e) === 'big');
+  if (!rows.length) return null;
+  const out = rows.filter(e => e.type === 'expense'), inn = rows.filter(e => e.type === 'income');
+  const totOut = sumBase(out, b), totIn = sumBase(inn, b);
+  const span = Math.max(1, daysBetween(r.from, end));
+  const pos = d => Math.min(100, Math.max(0, daysBetween(r.from, d) / span * 100));
+  /* a thin timeline with a marker for each one */
+  const line = h('div', { class: 'mv-line', 'aria-hidden': 'true' },
+    h('i', { class: 'mv-rail' }),
+    ...rows.slice(0, 24).map(e => h('span', { class: 'mv-dot ' + (e.type === 'income' ? 'in' : 'lb-' + layerOf(e)), style: { left: pos(e.date) + '%' }, title: e.description + ', ' + fmtShown(e.amount, e.currency || 'GBP') }, LAYERS[layerOf(e)].emo)),
+    h('span', { class: 'mv-end l' }, shortDate(r.from)), h('span', { class: 'mv-end r' }, shortDate(end)));
+  const list = h('div', { class: 'list flat' }, [...rows].sort((x, y) => y.date.localeCompare(x.date)).map(e => entryRow(e)));
+  const note = lens === 'all'
+    ? 'Counted in the numbers above, because Everything is on.'
+    : 'Kept out of the everyday numbers above. Your balances still count them. Switch to 🌐 Everything to include them.';
+  const sums = [totOut ? money(totOut, b) + ' out' : null, totIn ? money(totIn, b) + ' in' : null].filter(Boolean).join(', ');
+  return section('Fixed costs and big moves', sums + '. ' + note, h('div', { class: 'panel mv-panel' }, line, list));
+}
+
+/* ══════════════════════════ Runway: how long your money lasts ══════════════════════════
+   money in the accounts you choose
+   + money still coming in (future dated income not linked to an account)
+   − money still going out (future dated expenses not yet taken from an account)
+   ÷ your pace: everyday spending a day over the last 30 days, plus monthly payments spread per day
+   (or your daily limit, if you choose that) */
+function runwayData(b = base()) {
+  if (!ratesReady() || !cache.accounts.length) return null;
+  const t = todayStr(), skip = new Set(runwayCfg.skip.map(String));
+  const accts = cache.accounts.filter(a => !skip.has(String(a.id)));
+  const have = accts.reduce((s, a) => { const v = conv(num(a.balance), a.currency, b); return s + (Number.isFinite(v) ? v : 0); }, 0);
+  const future = cache.entries.filter(e => e.date > t && !entryLink(e));
+  const comingIn = sumBase(future.filter(e => e.type === 'income'), b), comingOut = sumBase(future.filter(e => e.type === 'expense'), b);
+  /* pace */
+  const from30 = shiftDays(t, -29), firstDay = cache.entries.map(e => e.date).sort()[0] || t;
+  const days30 = Math.max(1, Math.min(30, daysBetween(firstDay, t) + 1));
+  const everyday = sumBase(everydaySpend(from30, t), b) / days30;
+  const last90 = cache.entries.filter(e => e.type === 'expense' && e.date > shiftDays(t, -90) && e.date <= t);
+  /* monthly payments always repeat. Housing counts only when it repeats too (monthly rent), not a one off yearly dorm payment */
+  const housing90 = last90.filter(e => e.category === 'Housing' && !e.layer);
+  const mp90 = last90.filter(e => e.category === 'Monthly Payments' && layerOf(e) === 'fixed').concat(housing90.length >= 2 ? housing90 : []);
+  const monthly = sumBase(mp90, b) / Math.max(1, Math.min(90, daysBetween(firstDay, t) + 1));
+  const recent = everyday + monthly;
+  const L = limitOn() ? limitPerDay(b) : NaN;
+  const useLimit = runwayCfg.pace === 'limit' && Number.isFinite(L);
+  const pace = useLimit ? L + monthly : recent;
+  const free = have + comingIn - comingOut;
+  const days = pace > 0 ? Math.floor(free / pace) : Infinity;
+  return { b, have, comingIn, comingOut, free, everyday, monthly, recent, L, pace, useLimit, days, until: Number.isFinite(days) && days >= 0 ? shiftDays(t, days) : null,
+    accts, skipped: cache.accounts.length - accts.length, enoughData: daysBetween(firstDay, t) >= 7 };
+}
+function runwayWords(R) {
+  if (R.free <= 0) return 'The money in your chosen accounts is used up once the payments still to come go out.';
+  if (!Number.isFinite(R.days)) return 'No spending yet, so your money lasts as long as you like.';
+  return 'At ' + money(R.pace, R.b) + ' a day' + (R.useLimit ? ' (your daily limit)' : '') + ', your money lasts until ' + fmtDate(R.until) + '.';
+}
+/* the card on Home and in Analysis */
+function runwayCard(where = 'home') {
+  const R = runwayData();
+  if (!R) return null;
+  const yrs = Number.isFinite(R.days) ? R.days : null;
+  const big = R.free <= 0 ? 'Used up' : yrs === null ? 'No end' : fmtDate(R.until);
+  const sub = R.free <= 0 ? '' : yrs === null ? '' : yrs + (yrs === 1 ? ' day' : ' days') + ' from today';
+  /* how far the bar fills: the next 12 months */
+  const fill = yrs === null ? 100 : Math.max(2, Math.min(100, yrs / 365 * 100));
+  const tone = R.free <= 0 || (yrs !== null && yrs < 30) ? 'bad' : yrs !== null && yrs < 90 ? 'warn' : 'good';
+  return h('button', { type: 'button', class: 'runway-card ' + tone + ' ' + where, onclick: openRunwaySheet, 'aria-label': 'Runway: ' + runwayWords(R) + ' Tap for details.' },
+    h('div', { class: 'rw-top' }, h('span', { class: 'rw-label' }, ico('runway'), 'Runway'), h('span', { class: 'rw-pace' }, money(R.pace, R.b) + ' a day')),
+    h('div', { class: 'rw-big' }, big),
+    sub ? h('div', { class: 'rw-sub' }, sub) : null,
+    h('div', { class: 'rw-bar', 'aria-hidden': 'true' }, h('i', { style: { width: fill + '%' } }), ...[3, 6, 9].map(m => h('b', { style: { left: m / 12 * 100 + '%' } }))),
+    h('div', { class: 'rw-foot' }, h('span', null, 'Today'), h('span', null, '+6 months'), h('span', null, '+1 year')),
+    R.enoughData ? null : h('div', { class: 'rw-sub' }, 'Based on only a few days of spending so far.'));
+}
+function openRunwaySheet() {
+  const R = runwayData(); if (!R) return;
+  const b = R.b, skip = new Set(runwayCfg.skip.map(String));
+  const line = (label, v, cls = '') => h('div', { class: 'rw-line ' + cls }, h('span', null, label), h('b', null, v));
+  const accts = h('div', { class: 'rw-accts' }, cache.accounts.map(a => {
+    const on = !skip.has(String(a.id));
+    return h('label', { class: 'rw-acct' + (on ? ' on' : '') },
+      h('input', { type: 'checkbox', checked: on || null, onchange: ev => {
+        const set = new Set(runwayCfg.skip.map(String));
+        if (ev.target.checked) set.delete(String(a.id)); else set.add(String(a.id));
+        runwayCfg.skip = [...set]; runwayCfg.touched = true; save('ledger.runway', runwayCfg); pushSettings(); closeSheet(); renderAll(); setTimeout(openRunwaySheet, 120);
+      } }),
+      h('span', { class: 'emo', 'aria-hidden': 'true' }, (ACCOUNT_KINDS[a.kind] || ACCOUNT_KINDS.other)[0]), h('span', null, a.name), h('small', null, money(num(a.balance), a.currency)));
+  }));
+  const paceSeg = seg([['recent', 'My recent pace'], ['limit', 'My daily limit']], R.useLimit ? 'limit' : 'recent', v => {
+    if (v === 'limit' && !limitOn()) { toast('Set a daily limit in Analysis first', 'error'); return; }
+    runwayCfg.pace = v; runwayCfg.touched = true; save('ledger.runway', runwayCfg); pushSettings(); closeSheet(); renderAll(); setTimeout(openRunwaySheet, 120);
+  }, { full: true });
+  openSheet('Runway', h('div', null,
+    h('div', { class: 'rw-hero' }, h('div', { class: 'rw-big' }, R.free <= 0 ? 'Used up' : Number.isFinite(R.days) ? fmtDate(R.until) : 'No end'), h('div', { class: 'hint' }, R.free > 0 && Number.isFinite(R.days) ? R.days + (R.days === 1 ? ' day' : ' days') + ' from today, at ' + money(R.pace, R.b) + ' a day' + (R.useLimit ? ' (your daily limit)' : '') + '.' : runwayWords(R))),
+    h('div', { class: 'rw-sum' },
+      line('Money in your chosen accounts', money(R.have, b)),
+      R.comingIn ? line('+ Still coming in', money(R.comingIn, b), 'in') : null,
+      R.comingOut ? line('− Still going out', money(R.comingOut, b), 'out') : null,
+      line('= Money to live on', money(R.free, b), 'tot'),
+      line('÷ ' + (R.useLimit ? 'Your daily limit' : 'Your everyday pace (last 30 days)'), money(R.useLimit ? R.L : R.everyday, b) + ' a day'),
+      R.monthly ? line('+ Repeating bills, spread per day', money(R.monthly, b) + ' a day') : null,
+      line('= Days it lasts', Number.isFinite(R.days) ? String(Math.max(0, R.days)) : '∞', 'tot')),
+    h('div', { class: 'field', style: { marginTop: '18px' } }, h('span', { class: 'field-label' }, 'Pace'), paceSeg),
+    h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Accounts that count'), accts),
+    h('div', { class: 'hint box' }, 'Payments you add with a future date count as still to come, unless they already came out of an account. Add your next scholarship or dorm payment with its date, and Runway moves to match.')));
+}
 function inBase(e, b) { return conv(e.amount, e.currency || 'GBP', b); }
 function sumBase(rows, b) { return rows.reduce((a, e) => { const v = inBase(e, b); return a + (Number.isFinite(v) ? v : 0); }, 0); }
 
@@ -4397,8 +4697,13 @@ function renderAnalysis() {
 
   root.appendChild(timePicker(r));
   root.appendChild(h('div', { class: 'an-tools' }, filterBar(type), currencyBar()));
+  const aside = outsideRows(r.from, r.to).filter(e => e.type === type).length;
+  root.appendChild(h('div', { class: 'lens-row' }, lensSwitch(),
+    h('span', { class: 'lens-note' }, lens === 'all'
+      ? 'Showing every payment, rent and big moves included.'
+      : aside ? aside + (aside === 1 ? ' fixed cost or big move is' : ' fixed costs and big moves are') + ' kept aside, see below.' : 'Day to day ' + (isInc ? 'income' : 'spending') + '. Nothing big to keep aside here.')));
 
-  const all = cache.entries.filter(e => e.type === type && e.date >= r.from && e.date <= r.to);
+  const all = cache.entries.filter(e => e.type === type && e.date >= r.from && e.date <= r.to && lensKeep(e));
   const rows = all.filter(matchAll);
   root.appendChild(h('div', { class: 'caption an-caption' },
     fmtDate(r.from) + ' to ' + fmtDate(r.to) + ', ' + rows.length + (rows.length === 1 ? (isInc ? ' payment' : ' expense') : (isInc ? ' payments' : ' expenses')) +
@@ -4411,6 +4716,10 @@ function renderAnalysis() {
   }
   if (isInc) incomeDashboard(root, { r, end, b, rows, all });
   else spendDashboard(root, { r, end, b, rows, all });
+  const ow = outsideSection(r, end, b);
+  if (ow) root.appendChild(ow);
+  const rw = runwayCard('analysis');
+  if (rw) root.appendChild(section('Runway', 'How long the money in your accounts lasts at your everyday pace, after the payments still to come.', rw));
 
   root.appendChild(separateSection(cache.entries.filter(e => e.date >= r.from && e.date <= r.to && matchAll(e))));
   root.appendChild(portfolioChecks(b));
@@ -4711,10 +5020,10 @@ function limitPerDay(b) { return limitOn() ? conv(Number(dLimit.amount), dLimit.
 function limitWords(amount, cur) {
   return money(amount, cur) + ' a day. That is ' + money(amount * 7, cur) + ' a week, or about ' + money(amount * DAYS_PER_MONTH, cur, 0) + ' a month.';
 }
-/* spending per day from all expenses, whatever the filters say: the limit is for everything */
+/* everyday spending per day, whatever the filters or the switch say: rent and big moves never count against the limit */
 function dailyTotals(from, to, b) {
   const m = new Map();
-  spendRows(from, to).forEach(e => { const v = inBase(e, b); if (Number.isFinite(v)) m.set(e.date, (m.get(e.date) || 0) + v); });
+  everydaySpend(from, to).forEach(e => { const v = inBase(e, b); if (Number.isFinite(v)) m.set(e.date, (m.get(e.date) || 0) + v); });
   return m;
 }
 function limitSection({ r, end, b }) {
@@ -4800,7 +5109,7 @@ function limitMonthsSection({ end, b }) {
     const ahead = cache.entries.reduce((m, e) => e.type === 'expense' && e.date > m && e.date <= mb.last ? e.date : m, t);
     const stop = mb.last <= t ? mb.last : ahead;
     if (stop < start) continue;
-    const k = daysBetween(start, stop) + 1, total = sumBase(spendRows(start, stop), b);
+    const k = daysBetween(start, stop) + 1, total = sumBase(everydaySpend(start, stop), b);
     items.push({ label: monthShort(ym), title: monthLabel(ym) + (stop < mb.last ? ', so far' : ''), value: total / k, total, limit: L, days: k, allowed: L * k, date: ym + '-15', highlight: i === 0 });
   }
   if (!items.length || !items.some(x => x.total > 0)) return null;
@@ -5665,7 +5974,7 @@ function aiContext() {
 
   /* daily limit */
   if (limitOn() && ok) {
-    const lim = limitPerDay(b), ym = t.slice(0, 7), mb = monthBounds(ym), n = daysBetween(mb.first, t) + 1, spent = sumBase(spendRows(mb.first, t), b);
+    const lim = limitPerDay(b), ym = t.slice(0, 7), mb = monthBounds(ym), n = daysBetween(mb.first, t) + 1, spent = sumBase(everydaySpend(mb.first, t), b);
     L.push('', '# Daily limit', 'Limit: ' + r2(lim) + ' ' + b + ' a day (set as ' + dLimit.amount + ' ' + dLimit.cur + ').',
       'This month so far: ' + n + ' days, allowed ' + r2(lim * n) + ', spent ' + r2(spent) + ', ' + (lim * n - spent >= 0 ? 'under by ' + r2(lim * n - spent) : 'over by ' + r2(spent - lim * n)) + '.');
     if (dLimit.planAmt && dLimit.planEnd) L.push('Plan: ' + dLimit.planAmt + ' ' + dLimit.cur + ' has to last until ' + dLimit.planEnd + '.');
@@ -5691,9 +6000,15 @@ function aiContext() {
     const acct = id => cache.accounts.find(a => String(a.id) === String(id))?.name || '';
     const trip = id => cache.trips.find(x => x.id === id)?.name || '';
     L.push('', '# Entries in the last 120 days (newest first). amount is in the entry\'s own currency; in_' + b + ' is converted.',
-      csv(['date', 'type', 'amount', 'currency', 'in_' + b, 'category', 'sub', 'note', 'account', 'trip'],
-        recent.map(e => [e.date, e.type, r2(num(e.amount)), e.currency || 'GBP', ok ? inB(num(e.amount), e.currency || 'GBP') : '', e.category || '', e.subcategory || '', (e.description || '').slice(0, 80), e.account_id ? acct(e.account_id) : '', e.trip_id ? trip(e.trip_id) : ''])));
+      csv(['date', 'type', 'amount', 'currency', 'in_' + b, 'category', 'sub', 'note', 'account', 'trip', 'layer'],
+        recent.map(e => [e.date, e.type, r2(num(e.amount)), e.currency || 'GBP', ok ? inB(num(e.amount), e.currency || 'GBP') : '', e.category || '', e.subcategory || '', (e.description || '').slice(0, 80), e.account_id ? acct(e.account_id) : '', e.trip_id ? trip(e.trip_id) : '', layerOf(e)])));
   }
+  L.push('', '# Three layers', 'Every entry has a layer: everyday (day to day spending), fixed (Housing and Monthly Payments) or big (a rare large move, ' + (ok ? 'at least ' + r2(bigLine(b)) + ' ' + b : 'ten times the daily limit') + '). The daily limit and everyday numbers only count everyday entries. Balances and net worth count everything.',
+    'The Analysis and Home switch is set to: ' + (lens === 'all' ? 'Everything' : 'Everyday only') + '.');
+  const R = runwayData(b);
+  if (R) L.push('', '# Runway', 'Money in the counted accounts: ' + r2(R.have) + ' ' + b + (R.skipped ? ' (' + R.skipped + ' account(s) left out by the owner)' : '') + '. Future dated income still to come: ' + r2(R.comingIn) + '. Future dated expenses still to go out: ' + r2(R.comingOut) + '.',
+    'Pace used: ' + r2(R.pace) + ' ' + b + ' a day (' + (R.useLimit ? 'daily limit' : 'everyday average of the last 30 days, ' + r2(R.everyday)) + ', plus monthly payments spread per day, ' + r2(R.monthly) + ').',
+    runwayWords(R));
 
   /* accounts and net worth */
   if (cache.accounts.length) L.push('', '# Accounts (cash and bank)', csv(['name', 'kind', 'balance', 'currency', 'in_' + b], cache.accounts.map(a => [a.name, a.kind, r2(num(a.balance)), a.currency, ok ? inB(num(a.balance), a.currency) : ''])));
@@ -6037,12 +6352,15 @@ const welcome = (() => {
     document.documentElement.classList.add('welcoming');
     const text = greeting();
     titleEl = h('h1', { class: 'home-title wl-title', 'aria-label': text },
-      ...[...text].map((ch, i) => h('span', { class: 'wl-ch' + (ch === ' ' ? ' sp' : ''), style: { '--i': i }, 'aria-hidden': 'true' }, ch === ' ' ? '\u00a0' : ch)));
+      ...[...text].map((ch, i) => h('span', { class: 'wl-ch' + (ch === ' ' ? ' sp' : ''), style: { '--i': i }, 'data-ch': ch === ' ' ? '' : ch, 'aria-hidden': 'true' }, ch === ' ' ? '\u00a0' : ch)));
     dateEl = h('div', { class: 'home-date wl-date' }, dateOf(todayStr()).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }));
-    wrap = h('div', { class: 'welcome', role: 'presentation' },
+    wrap = h('div', { class: 'welcome wl-wait', role: 'presentation' },
       h('div', { class: 'wl-glow', 'aria-hidden': 'true' }),
       h('div', { class: 'wl-stack' }, h('div', { class: 'wl-tbox' }, titleEl), dateEl));
     document.body.appendChild(wrap);
+    /* start the letters once the greeting's font is in (or after half a second at most) */
+    const goLetters = () => wrap?.classList.remove('wl-wait');
+    Promise.race([document.fonts?.ready ?? Promise.resolve(), new Promise(r => setTimeout(r, 500))]).then(() => requestAnimationFrame(goLetters));
     const skip = () => finish(true);
     wrap.addEventListener('pointerdown', skip, { once: true });
     window.addEventListener('keydown', skip, { once: true });
@@ -6065,7 +6383,7 @@ const welcome = (() => {
     clearTimeout(holdTimer); clearTimeout(capTimer);
     wrap.classList.remove('wl-hold');
     document.documentElement.classList.add('wl-landing');   // ambient motion and glass blur rest while it lands
-    if (ui.view === 'home') renderHome();                    // fresh, so its own small intros play as it lands
+    renderView(ui.view);                                    // built now, in the pause, fresh so its own small intros play as it lands
     /* the rebuild is the only heavy moment: let it finish and paint before anything starts moving */
     requestAnimationFrame(() => requestAnimationFrame(fly));
   }
@@ -6127,7 +6445,7 @@ const welcome = (() => {
     if (wasIntro && !dataReady) { /* skipped while loading: the page shows as soon as data is in */ }
     const fns = afterFns; afterFns = []; fns.forEach(fn => fn());
   }
-  return { start, afterLoad, active: () => state === 'intro' || state === 'fly' };
+  return { start, afterLoad, active: () => state === 'intro' || state === 'fly', holding: () => state === 'intro' };
 })();
 
 /* ══════════════════════════ MISSIONS ══════════════════════════ */
@@ -7690,10 +8008,29 @@ function openEntrySheet(preset = {}) {
   const acctWrap = h('div', { class: 'field acct-pick' });
   st.acct = preset.acct !== undefined ? preset.acct : (acctById(load('ledger.lastAcct', null)) ? load('ledger.lastAcct', null) : null);
   const saveBtn = h('button', { class: 'btn btn-primary' }, 'Save expense');
+  /* what this payment counts as: everyday, a fixed cost or a big move. The app guesses; you can change it */
+  st.layer = null; let layerOpen = false;
+  const layerLine = h('div', { class: 'layer-line' });
+  const paintLayer = () => {
+    const a = parseAmount(amount.value);
+    const guess = a > 0 && st.cat ? autoLayer({ type: st.type, category: st.cat, amount: a, currency: st.cur }) : null;
+    if (st.layer && st.layer === guess) st.layer = null;
+    const now = st.layer || guess;
+    clear(layerLine);
+    if (!now) { layerLine.hidden = true; return; }
+    layerLine.hidden = false;
+    layerLine.className = 'layer-line lb-' + now;
+    layerLine.appendChild(h('span', { class: 'layer-now' }, h('span', { class: 'emo', 'aria-hidden': 'true' }, LAYERS[now].emo),
+      h('span', null, 'Counts as ', h('b', null, LAYERS[now].name.toLowerCase()), now === 'everyday' ? '' : ', kept out of everyday numbers')));
+    if (layerCol() !== false) layerLine.appendChild(h('button', { type: 'button', class: 'btn btn-ghost sm', 'aria-expanded': layerOpen, onclick: () => { layerOpen = !layerOpen; paintLayer(); } }, layerOpen ? 'Done' : 'Change'));
+    if (layerOpen) layerLine.appendChild(h('div', { class: 'layer-pills' }, Object.entries(LAYERS).map(([k, L]) =>
+      h('button', { type: 'button', class: 'pill' + (k === now ? ' on' : ''), onclick: () => { st.layer = k === guess ? null : k; layerOpen = false; paintLayer(); } }, L.emo + ' ' + L.name + (k === guess ? ' (auto)' : '')))));
+  };
   const label = () => {
     const a = parseAmount(amount.value);
     const kind = st.type === 'expense' ? (st.cat === 'Trip' ? 'trip expense' : 'expense') : 'income';
     saveBtn.textContent = a > 0 ? 'Save ' + money(a, st.cur) + ' ' + kind : 'Save ' + kind;
+    paintLayer();
   };
   /* which account the money leaves or lands in, with a live preview of the new balance */
   const acctNote = h('div', { class: 'acct-note' });
@@ -7800,6 +8137,7 @@ function openEntrySheet(preset = {}) {
     const d = desc.value.trim() || st.sub || st.cat;
     const row = { date: st.date, type: st.type, amount: a, currency: st.cur, description: d, category: st.cat, subcategory: st.sub, user_id: user.id };
     if (isTrip && tripStore === 'db' && st.trip) row.trip_id = st.trip;
+    if (st.layer && layerCol() !== false) row.layer = st.layer;
     const acct = acctById(st.acct);
     const delta = acct ? acctDelta(st.type, a, st.cur, acct.currency) : null;
     if (acct && delta === null) return toast('Set your exchange rates first, or pick an account in ' + SYM[st.cur], 'error');
@@ -7810,6 +8148,11 @@ function openEntrySheet(preset = {}) {
     if (error && /account_(id|amount)/.test(error.message || '')) {
       /* the balance still moves; deleting it later puts the money back once the column exists */
       delete row.account_id; delete row.account_amount; ({ data: made, error } = await ins(row));
+    }
+    if (error && row.layer && /layer/.test(error.message || '')) {
+      /* the layer column is not there yet: save it anyway, and the app sorts it by itself */
+      delete row.layer; ({ data: made, error } = await ins(row));
+      if (!error) toast('Saved. Run supabase/layers.sql to keep your own "counts as" choice', 'error');
     }
     if (error && row.trip_id && /trip_id/.test(error.message || '')) {
       /* the trips table is there but the expenses column is not: save it anyway, linked by date */
@@ -7842,7 +8185,7 @@ function openEntrySheet(preset = {}) {
     h('div', { class: 'amount-wrap' }, amount, curBox),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Category'), catGrid),
     subWrap, tripWrap, acctWrap,
-    field('Note', desc)),
+    field('Note', desc), layerLine),
     { onOpen: () => amount.focus(), footer: h('div', { class: 'foot-row' }, dateChip, saveBtn) });
 }
 
