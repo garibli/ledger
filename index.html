@@ -285,6 +285,12 @@ main { max-width: 1120px; margin: 0 auto; min-width: 0; overflow-x: clip; paddin
 @keyframes vtOut { to { opacity: 0; } }
 @keyframes vtIn { from { opacity: 0; transform: translateY(8px); } }
 ::view-transition-group(dock), ::view-transition-group(rail) { animation: none; }
+/* the menu never cross fades: show the live menu at once, never a squeezed picture of the old one */
+::view-transition-old(rail), ::view-transition-old(dock) { display: none; }
+::view-transition-new(rail), ::view-transition-new(dock) { animation: none; }
+/* while a page changes the mouse is "under" the animation, so the menu would think it lost the hover. Hold it open */
+:root[data-skin="aurora"].rail-hold .rail { width: 260px; }
+:root[data-skin="aurora"].rail-hold .rail :is(.rail-user, #btnSignOutRail) { opacity: 1; }
 
 /* ───────────────────────── views ───────────────────────── */
 .view-enter { animation: fadeIn .22s ease both; }
@@ -3403,7 +3409,14 @@ function showView(name, { intro = true } = {}) {
   };
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (changed && document.startViewTransition && !calm && !document.hidden) {
-    try { document.startViewTransition(swap); return; } catch { /* fall back */ }
+    const root = document.documentElement, rail = document.querySelector('.rail');
+    const hold = !!rail && rail.matches(':hover');
+    if (hold) root.classList.add('rail-hold');
+    try {
+      const vt = document.startViewTransition(swap);
+      if (hold) vt.finished.finally(() => root.classList.remove('rail-hold'));
+      return;
+    } catch { root.classList.remove('rail-hold'); /* fall back */ }
   }
   swap();
 }
@@ -4437,14 +4450,16 @@ function previousRange(r, full = false) {
 }
 /* ══════════════════════════ three layers ══════════════════════════
    Every payment is one of three kinds:
-     ☕ everyday   what you spend day to day (food, transport, nights out). The daily limit is about these.
-     🏠 fixed      costs you just have to pay: Housing (dorm, rent) and Monthly Payments
+     ☕ everyday   what you spend day to day, monthly payments included. The daily limit is about these.
+     🏠 fixed      costs you just have to pay: Housing (dorm, rent)
      ⚡ big        rare, large money moves: the scholarship arriving, a laptop, a flight
-   The app sorts them by itself: Housing and Monthly Payments are fixed, and anything ten times your
+   The app sorts them by itself: Housing is fixed (monthly payments are normal spending, only left out of Runway's pace), and anything ten times your
    daily limit (at least £250) is a big move. Income has to be twenty times that. You can change any one by hand; that is saved in the
    entries.layer column when it exists. Balances and net worth always count everything. */
-const FIXED_CATS = new Set(['Housing', 'Monthly Payments']);
-const LAYERS = { everyday: { emo: '☕', name: 'Everyday', note: 'day to day spending' }, fixed: { emo: '🏠', name: 'Fixed cost', note: 'rent, dorm, subscriptions' }, big: { emo: '⚡', name: 'Big move', note: 'rare and large' } };
+const FIXED_CATS = new Set(['Housing']);
+/* monthly payments are normal spending in every total, but Runway's pace leaves them out */
+const NOT_IN_PACE = new Set(['Monthly Payments']);
+const LAYERS = { everyday: { emo: '☕', name: 'Everyday', note: 'day to day spending' }, fixed: { emo: '🏠', name: 'Fixed cost', note: 'rent, dorm' }, big: { emo: '⚡', name: 'Big move', note: 'rare and large' } };
 function setLens(v) { lens = v === 'all' ? 'all' : 'everyday'; save('ledger.lens', lens); renderAll(); }
 /* the size that makes a payment a big move, in the currency b */
 let layerMemo = new WeakMap(), bigMemo = null;
@@ -4458,6 +4473,7 @@ function bigLine(b) {
 }
 function autoLayer(e, b = base()) {
   if (e.type === 'expense' && FIXED_CATS.has(e.category)) return 'fixed';
+  if (e.type === 'expense' && NOT_IN_PACE.has(e.category)) return 'everyday';   // monthly payments are never a big move, however large
   const v = ratesReady() ? inBase(e, b) : NaN;
   /* income needs to be far bigger: a monthly stipend or salary is normal income, a whole year of it at once is a big move */
   return Number.isFinite(v) && v >= bigLine(b) * (e.type === 'income' ? 20 : 1) ? 'big' : 'everyday';
@@ -4548,7 +4564,7 @@ function runwayData(b = base()) {
   /* pace */
   const from30 = shiftDays(t, -29), firstDay = cache.entries.map(e => e.date).sort()[0] || t;
   const days30 = Math.max(1, Math.min(30, daysBetween(firstDay, t) + 1));
-  const everyday = sumBase(everydaySpend(from30, t), b) / days30;
+  const everyday = sumBase(everydaySpend(from30, t).filter(e => !NOT_IN_PACE.has(e.category)), b) / days30;
   const monthly = 0;   // the pace is everyday spending only: monthly payments, rent and big moves stay out
   const recent = everyday + monthly;
   const L = limitOn() ? limitPerDay(b) : NaN;
@@ -6003,11 +6019,11 @@ function aiContext() {
       csv(['date', 'type', 'amount', 'currency', 'in_' + b, 'category', 'sub', 'note', 'account', 'trip', 'layer'],
         recent.map(e => [e.date, e.type, r2(num(e.amount)), e.currency || 'GBP', ok ? inB(num(e.amount), e.currency || 'GBP') : '', e.category || '', e.subcategory || '', (e.description || '').slice(0, 80), e.account_id ? acct(e.account_id) : '', e.trip_id ? trip(e.trip_id) : '', layerOf(e)])));
   }
-  L.push('', '# Three layers', 'Every entry has a layer: everyday (day to day spending), fixed (Housing and Monthly Payments) or big (a rare large move, ' + (ok ? 'at least ' + r2(bigLine(b)) + ' ' + b : 'ten times the daily limit') + '). The daily limit and everyday numbers only count everyday entries. Balances and net worth count everything.',
+  L.push('', '# Three layers', 'Every entry has a layer: everyday (day to day spending), fixed (Housing) or big (a rare large move, ' + (ok ? 'at least ' + r2(bigLine(b)) + ' ' + b : 'ten times the daily limit') + '). The daily limit and everyday numbers only count everyday entries. Balances and net worth count everything.',
     'The Analysis and Home switch is set to: ' + (lens === 'all' ? 'Everything' : 'Everyday only') + '.');
   const R = runwayData(b);
   if (R) L.push('', '# Runway', 'Money in the counted accounts: ' + r2(R.have) + ' ' + b + (R.skipped ? ' (' + R.skipped + ' account(s) left out by the owner)' : '') + '. Future dated income still to come: ' + r2(R.comingIn) + '. Future dated expenses still to go out: ' + r2(R.comingOut) + '.',
-    'Pace used: ' + r2(R.pace) + ' ' + b + ' a day (' + (R.useLimit ? 'daily limit' : 'everyday average of the last 30 days') + '). Monthly payments, housing and big moves are not in the pace.',
+    'Pace used: ' + r2(R.pace) + ' ' + b + ' a day (' + (R.useLimit ? 'daily limit' : 'everyday average of the last 30 days') + '). Monthly payments, housing and big moves are not in the pace. Monthly payments still count as normal spending everywhere else.',
     runwayWords(R));
 
   /* accounts and net worth */
@@ -8026,6 +8042,12 @@ function openEntrySheet(preset = {}) {
       if (now === 'everyday' && st.type === 'income') { layerLine.hidden = true; return; }
       layerLine.appendChild(h('span', { class: 'layer-now' }, h('span', { class: 'emo', 'aria-hidden': 'true' }, LAYERS[now].emo),
         h('span', null, 'Counts as ', h('b', null, LAYERS[now].name.toLowerCase()), now === 'everyday' ? ', so it is in your Runway pace' : ', so it stays out of your Runway pace')));
+      return;
+    }
+    if (st.type === 'expense' && NOT_IN_PACE.has(st.cat) && !st.layer) {
+      layerLine.className = 'layer-line lb-everyday';
+      layerLine.appendChild(h('span', { class: 'layer-now' }, h('span', { class: 'emo', 'aria-hidden': 'true' }, '🧾'),
+        h('span', null, 'Monthly payments count in your spending, but ', h('b', null, 'not in your Runway pace'), '.')));
       return;
     }
     const aside = FIXED_CATS.has(st.cat) ? 'fixed' : 'big';
