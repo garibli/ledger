@@ -2054,6 +2054,70 @@ body.ask-open .ask-fab { transform: scale(.6) translateY(20px); opacity: 0; poin
 [data-skin="aurora"] .layer-badge, [data-skin="aurora"] .layer-line, [data-skin="aurora"] .layer-opt { border-radius: 16px; }
 [data-skin="aurora"] .layer-badge { border-radius: 999px; }
 
+/* ── calendar ── */
+.cal-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; align-items: start; }
+@media (min-width: 1080px) { .cal-layout { grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); } .cal-side { position: sticky; top: 18px; } }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.cal-day { position: relative; aspect-ratio: 1; min-width: 0; border-radius: 11px; border: 1.5px solid transparent; background: var(--surface-2); color: var(--ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; padding: 6px 3px; font: inherit; cursor: pointer;
+  transition: border-color .15s, background-color .15s, transform .15s var(--ease); }
+.cal-day:hover { border-color: var(--line-2); }
+.cal-day:active { transform: scale(.97); }
+.cal-day:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cal-day.out { opacity: .38; }
+.cal-day.trip:not(.sel) { background: color-mix(in srgb, #6AA6FF 14%, var(--surface-2)); }
+.cal-day.today { border-color: var(--accent); }
+.cal-day.today .cal-dnum { color: var(--accent-ink); }
+.cal-day.sel { background: var(--accent); border-color: var(--accent); }
+.cal-day.sel .cal-dnum, .cal-day.sel .cal-spent, .cal-day.sel .cal-more { color: var(--on-accent); }
+.cal-day.late:not(.sel) { background: var(--red-soft); }
+.cal-dnum { font-weight: 800; font-size: 13px; line-height: 1; }
+.cal-dots { display: flex; gap: 3px; flex-wrap: wrap; justify-content: center; }
+.cal-dots i { width: 6px; height: 6px; border-radius: 50%; display: block; }
+.cal-dots i.done { opacity: .35; }
+.cal-day.sel .cal-dots i { box-shadow: 0 0 0 1.5px var(--on-accent); }
+.cal-titles, .cal-spent { display: none; }
+@media (min-width: 1180px) {
+  .cal-day { aspect-ratio: auto; min-height: 104px; align-items: stretch; padding: 7px 6px 18px; }
+  .cal-dnum { padding-left: 2px; }
+  .cal-dots { display: none; }
+  .cal-titles { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .cal-t { display: block; font-size: 11.5px; font-weight: 700; color: var(--ink); background: var(--surface); border-left: 3px solid var(--c); border-radius: 5px; padding: 2px 5px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cal-t.done { opacity: .5; text-decoration: line-through; }
+  .cal-more { font-size: 11px; font-weight: 700; color: var(--muted); text-align: left; padding-left: 2px; }
+  .cal-spent { display: block; position: absolute; right: 7px; bottom: 4px; font-size: 10.5px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+}
+.cal-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; font-size: 12px; color: var(--muted); }
+.cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cal-legend i { width: 8px; height: 8px; border-radius: 50%; }
+.cal-qa { margin-bottom: 14px; }
+.cal-adds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.cal-adds .pill { font-size: 13px; }
+.cal-spent-line { display: flex; justify-content: space-between; align-items: center; width: 100%; margin-top: 12px; padding: 11px 14px; border: 1px dashed var(--line-2); border-radius: var(--r-md);
+  background: transparent; color: var(--ink-2); font: inherit; font-size: 13.5px; cursor: pointer; }
+.cal-spent-line:hover { background: var(--surface-2); }
+.cal-spent-line span:last-child { color: var(--accent-ink); font-weight: 600; }
+.cal-soon { display: grid; gap: 10px; }
+.cal-soon-day { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: start; }
+.cal-soon-date { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 8px 0; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.cal-soon-date b { font: 700 20px/1 var(--font-display); }
+.cal-soon-date span { font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--muted); }
+.cal-soon-date small { font-size: 11px; color: var(--accent-ink); font-weight: 600; }
+.cal-soon-date:hover { border-color: var(--line-2); }
+.cal-soon-day .list { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--surface); }
+.ev-dt { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ev-dt .field[hidden] { display: none; }
+.rw-late { margin-top: 8px; padding: 7px 10px; border-radius: 10px; background: var(--gold-soft); color: var(--ink); font-size: 12.5px; line-height: 1.35; }
+.rw-moves { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.rw-move { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 10px; padding: 9px 14px; font-size: 13.5px; align-items: center; }
+.rw-move + .rw-move { border-top: 1px solid var(--line); }
+.rw-md { color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.rw-mt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rw-move b { font-variant-numeric: tabular-nums; } .rw-move b.in { color: var(--green); } .rw-move b.out { color: var(--red); }
+.rw-move.more { display: block; color: var(--muted); font-size: 12.5px; }
+[data-skin="aurora"] .cal-day { border-radius: 14px; }
+[data-skin="aurora"] .cal-panel { border-radius: 26px; }
+
 /* ── the welcome ──
    Every moving part here uses only transform and opacity, which the graphics chip animates on its own,
    so the greeting stays smooth even while the app is busy loading behind it. */
@@ -2143,6 +2207,7 @@ html.wl-landing :is(.rail, .dock, .topbar, .ask-fab, .round-btn, .btn-ghost) { -
     <section class="view" id="view-gold" hidden></section>
     <section class="view" id="view-networth" hidden></section>
     <section class="view" id="view-analysis" hidden></section>
+    <section class="view" id="view-calendar" hidden></section>
     <section class="view" id="view-missions" hidden></section>
     <section class="view" id="view-trips" hidden></section>
   </main>
@@ -2169,6 +2234,7 @@ const VIEWS = {
   invest:   { emoji: '📈', title: 'Investments', icon: 'trend', group: 2 },
   gold:     { emoji: '🪙', title: 'Gold', icon: 'bars', group: 2 },
   networth: { emoji: '🏦', title: 'Net worth', icon: 'bank', group: 2 },
+  calendar: { emoji: '🗓️', title: 'Calendar', icon: 'calendar', group: 3 },
   missions: { emoji: '🎯', title: 'Missions', icon: 'target', group: 3 },
 };
 /* line icons for navigation, drawn on a 24 by 24 grid */
@@ -2179,6 +2245,7 @@ const ICONS = {
   case: '<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5"/><path d="M3.5 12.5h17"/>',
   trend: '<path d="m4 16.5 5.5-5.5 4 4L20 8.5"/><path d="M14.5 8.5H20V14"/>',
   gem: '<path d="M7 4h10l3.5 5L12 20.5 3.5 9z"/><path d="M3.5 9h17"/><path d="m9.5 4-1.5 5 4 11.5L16 9l-1.5-5"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17"/><path d="M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.2h.01M12 17.2h.01"/>',
   runway: '<path d="M3 20.5h18"/><path d="m3.8 14.6 2.9 1.5 3.6-1.6-3.4-4.9 1.8-.8 6.5 3.7 4.1-1.9a1.6 1.6 0 0 1 1.3 2.9L8.3 18.6 3.8 16.4z"/>',
   bars: '<path d="M2.6 20.5h8.6l-1.5-4.6H4.1z"/><path d="M12.8 20.5h8.6l-1.5-4.6h-5.6z"/><path d="M7.7 13.9h8.6l-1.5-4.6H9.2z"/><path d="M12 3.2v2.3M8.9 4.6l1.1 1.4M15.1 4.6 14 6"/>',
   bank: '<path d="M3.5 9.5 12 4l8.5 5.5"/><path d="M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5"/><path d="M3.5 20h17"/>',
@@ -2238,7 +2305,7 @@ const ui = {
 };
 const animateNext = new Set(Object.keys(VIEWS));
 
-function emptyCache() { return { entries: [], trades: [], gold: [], thesis: [], prices: {}, priceStamp: null, accounts: [], snapshots: [], missions: [], trips: [] }; }
+function emptyCache() { return { entries: [], trades: [], gold: [], thesis: [], prices: {}, priceStamp: null, accounts: [], snapshots: [], missions: [], trips: [], events: [] }; }
 function initialView() {
   const fromHash = (location.hash || '').slice(1);
   if (VIEWS[fromHash]) return fromHash;
@@ -3473,7 +3540,7 @@ function beginView(name) {
 /* ══════════════════════════ data ══════════════════════════ */
 async function refreshAll(first = false) {
   if (!user) return;
-  const missionsLoad = loadMissions(), tripsLoad = loadTrips();
+  const missionsLoad = loadMissions(), tripsLoad = loadTrips(), eventsLoad = loadEvents();
   const [e, t, g, th, p, ac, sn] = await Promise.all([
     db.from('entries').select('*').order('date', { ascending: false }).order('created_at', { ascending: false }),
     db.from('trades').select('*').order('trade_date', { ascending: false }).order('created_at', { ascending: false }),
@@ -3496,14 +3563,14 @@ async function refreshAll(first = false) {
   cache.priceStamp = stamps.length ? stamps[stamps.length - 1] : null;
   cache.accounts  = ac.data || [];
   cache.snapshots = sn.data || [];
-  await missionsLoad; await tripsLoad;
+  await missionsLoad; await tripsLoad; await eventsLoad;
   renderAll();
   if (first) welcome.afterLoad(() => playIntro(ui.view));
 }
 /* Only the page you are looking at is rebuilt. The others are marked out of date and rebuilt
    when you open them, so saving or refreshing never waits for pages you cannot see. */
 const PAGE_RENDER = { home: () => renderHome(), expenses: () => renderExpenses(), invest: () => renderInvest(), gold: () => renderGold(),
-  networth: () => renderNetWorth(), analysis: () => renderAnalysis(), missions: () => renderMissions(), trips: () => renderTrips() };
+  networth: () => renderNetWorth(), analysis: () => renderAnalysis(), missions: () => renderMissions(), calendar: () => renderCalendar(), trips: () => renderTrips() };
 const stalePages = new Set();
 function renderView(name) { PAGE_RENDER[name]?.(); }
 function renderAll() {
@@ -4337,9 +4404,12 @@ function renderHome() {
   /* coming up */
   const tb = tripBanner();
   const open = cache.missions.filter(m => m.status !== 'done' && m.due_date && m.due_date <= shiftDays(t, 2)).sort(mSort).slice(0, 4);
+  const evSoon = calItems(t, shiftDays(t, 7));
+  const evRows = [...evSoon.keys()].sort().flatMap(d => evSoon.get(d).filter(i => i.k === 'event').map(i => ({ d, i }))).slice(0, 4)
+    .map(({ d, i }) => { const r = calRow(i); const sub = r.querySelector('.row-sub'); if (sub) sub.textContent = (d === t ? 'Today' : mDayTitle(d)) + ' · ' + sub.textContent; return r; });
   const upcoming = h('section', { class: 'panel home-panel' },
-    h('div', { class: 'home-h-row' }, h('h2', { class: 'home-h' }, 'Coming up'), h('button', { class: 'btn btn-ghost sm', onclick: () => go('missions') }, 'Missions')),
-    tb, open.length ? h('div', { class: 'list flat' }, open.map(missionRow)) : h('div', { class: 'hint' }, 'Nothing due in the next two days.'));
+    h('div', { class: 'home-h-row' }, h('h2', { class: 'home-h' }, 'Coming up'), h('button', { class: 'btn btn-ghost sm', onclick: () => go('calendar') }, 'Calendar')),
+    tb, open.length || evRows.length ? h('div', { class: 'list flat' }, open.map(missionRow), evRows) : h('div', { class: 'hint' }, 'Nothing in the next few days.'));
 
   /* latest entries */
   const recent = [...cache.entries].sort((x, y) => (y.date + (y.created_at || '')).localeCompare(x.date + (x.created_at || ''))).filter(e => e.date <= t).slice(0, 6);
@@ -4553,51 +4623,83 @@ function outsideSection(r, end, b) {
 }
 
 /* ══════════════════════════ Runway: how long your money lasts ══════════════════════════
-   money in the accounts you choose
-   + money still coming in (future dated income not linked to an account)
-   − money still going out (future dated expenses not yet taken from an account)
-   ÷ your pace: everyday spending a day over the last 30 days
-   (or your daily limit, if you choose that) */
+   It walks forward one day at a time from the money in the accounts you choose:
+   each day your pace comes off (everyday spending a day over the last 30 days, or your daily limit),
+   and on their dates the money still to come lands: future dated income and expenses not yet taken
+   from an account, and the money dates on your calendar, repeats included.
+   The first day the money would go below zero is where your runway ends.
+   So if the scholarship arrives after you would run out, Runway tells you. */
+const RW_DAYS = 3 * 365;
 function runwayData(b = base()) {
   if (!ratesReady() || !cache.accounts.length) return null;
-  const t = todayStr(), skip = new Set(runwayCfg.skip.map(String));
+  const t = todayStr(), skip = new Set(runwayCfg.skip.map(String)), end3 = shiftDays(t, RW_DAYS);
   const accts = cache.accounts.filter(a => !skip.has(String(a.id)));
   const have = accts.reduce((s, a) => { const v = conv(num(a.balance), a.currency, b); return s + (Number.isFinite(v) ? v : 0); }, 0);
-  const future = cache.entries.filter(e => e.date > t && !entryLink(e));
-  const comingIn = sumBase(future.filter(e => e.type === 'income'), b), comingOut = sumBase(future.filter(e => e.type === 'expense'), b);
+  /* everything still to come, by day */
+  const moves = [];
+  cache.entries.forEach(e => {
+    if (e.date <= t || entryLink(e)) return;
+    const v = inBase(e, b); if (!Number.isFinite(v)) return;
+    moves.push({ date: e.date, v: e.type === 'income' ? v : -v, title: e.description, from: 'entry' });
+  });
+  const planned = moves.slice();
+  (cache.events || []).forEach(ev => {
+    const v = evMoney(ev, b); if (v === null) return;
+    evOccurs(ev, shiftDays(t, 1), end3).forEach(d => {
+      /* already added as a dated expense or income? count it once */
+      if (planned.some(m => Math.sign(m.v) === Math.sign(v) && Math.abs(daysBetween(m.date, d)) <= 3 && Math.abs(Math.abs(m.v) - Math.abs(v)) <= Math.abs(v) * .02)) return;
+      moves.push({ date: d, v, title: ev.title, from: 'event', repeat: !!ev.repeat });
+    });
+  });
+  moves.sort((x, y) => x.date.localeCompare(y.date));
+  const byDay = new Map(); moves.forEach(m => { if (!byDay.has(m.date)) byDay.set(m.date, []); byDay.get(m.date).push(m); });
   /* pace */
   const from30 = shiftDays(t, -29), firstDay = cache.entries.map(e => e.date).sort()[0] || t;
   const days30 = Math.max(1, Math.min(30, daysBetween(firstDay, t) + 1));
   const everyday = sumBase(everydaySpend(from30, t).filter(e => !NOT_IN_PACE.has(e.category)), b) / days30;
-  const monthly = 0;   // the pace is everyday spending only: monthly payments, rent and big moves stay out
-  const recent = everyday + monthly;
   const L = limitOn() ? limitPerDay(b) : NaN;
   const useLimit = runwayCfg.pace === 'limit' && Number.isFinite(L);
-  const pace = useLimit ? L : recent;
-  const free = have + comingIn - comingOut;
-  const days = pace > 0 ? Math.floor(free / pace) : Infinity;
-  return { b, have, comingIn, comingOut, free, everyday, monthly, recent, L, pace, useLimit, days, until: Number.isFinite(days) && days >= 0 ? shiftDays(t, days) : null,
+  const pace = useLimit ? L : everyday;
+  /* the walk */
+  let bal = have, endAt = null;
+  const used = [];
+  if (have <= 0) endAt = 0;
+  else for (let i = 1; i <= RW_DAYS; i++) {
+    const d = shiftDays(t, i);
+    bal -= pace;
+    (byDay.get(d) || []).forEach(m => { bal += m.v; used.push(m); });
+    if (bal < 0) { endAt = i; break; }
+  }
+  const days = endAt === null ? Infinity : Math.max(0, endAt - 1);
+  const until = Number.isFinite(days) ? shiftDays(t, days) : null;
+  const shown = Number.isFinite(days) ? used : moves.filter(m => m.date <= shiftDays(t, 365));
+  const comingIn = shown.filter(m => m.v > 0).reduce((s, m) => s + m.v, 0), comingOut = shown.filter(m => m.v < 0).reduce((s, m) => s - m.v, 0);
+  /* money that lands too late: the first income after the end */
+  const late = until ? moves.find(m => m.v > 0 && m.date > until) || null : null;
+  return { b, have, comingIn, comingOut, free: have + comingIn - comingOut, everyday, L, pace, useLimit, days, until, late, moves: shown,
     accts, skipped: cache.accounts.length - accts.length, enoughData: daysBetween(firstDay, t) >= 7 };
 }
 function runwayWords(R) {
-  if (R.free <= 0) return 'The money in your chosen accounts is used up once the payments still to come go out.';
-  if (!Number.isFinite(R.days)) return 'No spending yet, so your money lasts as long as you like.';
-  return 'At ' + money(R.pace, R.b) + ' a day' + (R.useLimit ? ' (your daily limit)' : '') + ', your money lasts until ' + fmtDate(R.until) + '.';
+  if (R.days === 0) return R.have <= 0 ? 'The money in your chosen accounts is already used up.' : 'At this pace your money runs out today.';
+  if (!Number.isFinite(R.days)) return R.pace > 0 ? 'At ' + money(R.pace, R.b) + ' a day, your money lasts more than 3 years.' : 'No spending yet, so your money lasts as long as you like.';
+  return 'At ' + money(R.pace, R.b) + ' a day' + (R.useLimit ? ' (your daily limit)' : '') + ', your money lasts until ' + fmtDate(R.until) + '.' +
+    (R.late ? ' ' + R.late.title + ' arrives on ' + fmtDate(R.late.date) + ', ' + daysBetween(R.until, R.late.date) + ' days after that.' : '');
 }
+const rwBig = R => R.days === 0 ? 'Used up' : Number.isFinite(R.days) ? fmtDate(R.until) : R.pace > 0 ? 'Over 3 years' : 'No end';
 /* the card on Home and in Analysis */
 function runwayCard(where = 'home') {
   const R = runwayData();
   if (!R) return null;
   const yrs = Number.isFinite(R.days) ? R.days : null;
-  const big = R.free <= 0 ? 'Used up' : yrs === null ? 'No end' : fmtDate(R.until);
-  const sub = R.free <= 0 ? '' : yrs === null ? '' : yrs + (yrs === 1 ? ' day' : ' days') + ' from today';
+  const sub = yrs === null || yrs === 0 ? '' : yrs + (yrs === 1 ? ' day' : ' days') + ' from today';
   /* how far the bar fills: the next 12 months */
   const fill = yrs === null ? 100 : Math.max(2, Math.min(100, yrs / 365 * 100));
-  const tone = R.free <= 0 || (yrs !== null && yrs < 30) ? 'bad' : yrs !== null && yrs < 90 ? 'warn' : 'good';
+  const tone = yrs !== null && yrs < 30 ? 'bad' : yrs !== null && yrs < 90 ? 'warn' : 'good';
   return h('button', { type: 'button', class: 'runway-card ' + tone + ' ' + where, onclick: openRunwaySheet, 'aria-label': 'Runway: ' + runwayWords(R) + ' Tap for details.' },
     h('div', { class: 'rw-top' }, h('span', { class: 'rw-label' }, ico('runway'), 'Runway'), h('span', { class: 'rw-pace' }, money(R.pace, R.b) + ' a day')),
-    h('div', { class: 'rw-big' }, big),
+    h('div', { class: 'rw-big' }, rwBig(R)),
     sub ? h('div', { class: 'rw-sub' }, sub) : null,
+    R.late ? h('div', { class: 'rw-late' }, '⚠️ ' + R.late.title + ' lands ' + daysBetween(R.until, R.late.date) + ' days later, on ' + fmtDate(R.late.date)) : null,
     h('div', { class: 'rw-bar', 'aria-hidden': 'true' }, h('i', { style: { width: fill + '%' } }), ...[3, 6, 9].map(m => h('b', { style: { left: m / 12 * 100 + '%' } }))),
     h('div', { class: 'rw-foot' }, h('span', null, 'Today'), h('span', null, '+6 months'), h('span', null, '+1 year')),
     R.enoughData ? null : h('div', { class: 'rw-sub' }, 'Based on only a few days of spending so far.'));
@@ -4620,18 +4722,25 @@ function openRunwaySheet() {
     if (v === 'limit' && !limitOn()) { toast('Set a daily limit in Analysis first', 'error'); return; }
     runwayCfg.pace = v; runwayCfg.touched = true; save('ledger.runway', runwayCfg); pushSettings(); closeSheet(); renderAll(); setTimeout(openRunwaySheet, 120);
   }, { full: true });
+  const upto = Number.isFinite(R.days) ? 'before then' : 'in the next 12 months';
+  const moveList = R.moves.length ? h('div', { class: 'rw-moves' }, R.moves.slice(0, 8).map(m => h('div', { class: 'rw-move' },
+    h('span', { class: 'rw-md' }, dateOf(m.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })),
+    h('span', { class: 'rw-mt' }, (m.from === 'event' ? '📅 ' : '') + m.title),
+    h('b', { class: m.v > 0 ? 'in' : 'out' }, (m.v > 0 ? '+' : '−') + money(Math.abs(m.v), b)))),
+    R.moves.length > 8 ? h('div', { class: 'rw-move more' }, '+ ' + (R.moves.length - 8) + ' more') : null) : null;
   openSheet('Runway', h('div', null,
-    h('div', { class: 'rw-hero' }, h('div', { class: 'rw-big' }, R.free <= 0 ? 'Used up' : Number.isFinite(R.days) ? fmtDate(R.until) : 'No end'), h('div', { class: 'hint' }, R.free > 0 && Number.isFinite(R.days) ? R.days + (R.days === 1 ? ' day' : ' days') + ' from today, at ' + money(R.pace, R.b) + ' a day' + (R.useLimit ? ' (your daily limit)' : '') + '.' : runwayWords(R))),
+    h('div', { class: 'rw-hero' }, h('div', { class: 'rw-big' }, rwBig(R)), h('div', { class: 'hint' }, runwayWords(R))),
     h('div', { class: 'rw-sum' },
       line('Money in your chosen accounts', money(R.have, b)),
-      R.comingIn ? line('+ Still coming in', money(R.comingIn, b), 'in') : null,
-      R.comingOut ? line('− Still going out', money(R.comingOut, b), 'out') : null,
-      line('= Money to live on', money(R.free, b), 'tot'),
-      line('÷ ' + (R.useLimit ? 'Your daily limit' : 'Your everyday pace (last 30 days)'), money(R.useLimit ? R.L : R.everyday, b) + ' a day'),
-      line('= Days it lasts', Number.isFinite(R.days) ? String(Math.max(0, R.days)) : '∞', 'tot')),
+      R.comingIn ? line('+ Coming in ' + upto, money(R.comingIn, b), 'in') : null,
+      R.comingOut ? line('− Going out ' + upto, money(R.comingOut, b), 'out') : null,
+      line('− ' + (R.useLimit ? 'Your daily limit' : 'Your everyday pace (last 30 days)'), money(R.pace, b) + ' a day'),
+      line('= Days it lasts', Number.isFinite(R.days) ? String(R.days) : R.pace > 0 ? 'Over 1,000' : '∞', 'tot')),
+    moveList ? h('div', { class: 'field', style: { marginTop: '18px' } }, h('span', { class: 'field-label' }, 'Money dates counted'), moveList) : null,
     h('div', { class: 'field', style: { marginTop: '18px' } }, h('span', { class: 'field-label' }, 'Pace'), paceSeg),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Accounts that count'), accts),
-    h('div', { class: 'hint box' }, 'Payments you add with a future date count as still to come, unless they already came out of an account. Add your next scholarship or dorm payment with its date, and Runway moves to match.')));
+    h('div', { class: 'hint box' }, 'Runway counts money dates on your calendar, repeats included, and expenses or income you add with a future date. Add the scholarship and rent as money dates and Runway moves to match.',
+      h('button', { type: 'button', class: 'btn btn-soft sm', style: { marginTop: '10px', display: 'flex' }, onclick: () => { closeSheet(); openEventSheet(null, { kind: 'money', date: shiftDays(todayStr(), 1) }); } }, '💷 Add a money date'))));
 }
 function inBase(e, b) { return conv(e.amount, e.currency || 'GBP', b); }
 function sumBase(rows, b) { return rows.reduce((a, e) => { const v = inBase(e, b); return a + (Number.isFinite(v) ? v : 0); }, 0); }
@@ -6026,9 +6135,16 @@ function aiContext() {
   L.push('', '# Three layers', 'Every entry has a layer: everyday (day to day spending), fixed (Housing) or big (a rare large move, ' + (ok ? 'at least ' + r2(bigLine(b)) + ' ' + b : 'ten times the daily limit') + '). The daily limit and everyday numbers only count everyday entries. Balances and net worth count everything.',
     'The Analysis and Home switch is set to: ' + (lens === 'all' ? 'Everything' : 'Everyday only') + '.');
   const R = runwayData(b);
-  if (R) L.push('', '# Runway', 'Money in the counted accounts: ' + r2(R.have) + ' ' + b + (R.skipped ? ' (' + R.skipped + ' account(s) left out by the owner)' : '') + '. Future dated income still to come: ' + r2(R.comingIn) + '. Future dated expenses still to go out: ' + r2(R.comingOut) + '.',
+  if (R) L.push('', '# Runway', 'Money in the counted accounts: ' + r2(R.have) + ' ' + b + (R.skipped ? ' (' + R.skipped + ' account(s) left out by the owner)' : '') + '. Runway walks forward day by day: the pace comes off each day and dated money lands on its day (future dated entries and calendar money dates, repeats included). Money coming in ' + (Number.isFinite(R.days) ? 'before it ends' : 'in the next year') + ': ' + r2(R.comingIn) + '. Going out: ' + r2(R.comingOut) + '.',
     'Pace used: ' + r2(R.pace) + ' ' + b + ' a day (' + (R.useLimit ? 'daily limit' : 'everyday average of the last 30 days') + '). Monthly payments, housing and big moves are not in the pace. Monthly payments still count as normal spending everywhere else.',
     runwayWords(R));
+  /* the calendar: what is coming up */
+  const soonCal = calItems(todayStr(), shiftDays(todayStr(), 60));
+  const calLines = [...soonCal.keys()].sort().flatMap(d => soonCal.get(d).filter(i => i.k !== 'entry').map(i => {
+    const ev = i.k === 'event' ? i.ref : null;
+    return [d, i.time || '', i.k === 'mission' ? 'mission' + (i.done ? ' (done)' : '') : i.k === 'trip' ? 'trip' : ev.kind, i.title.slice(0, 80), ev && ev.kind === 'money' ? (ev.flow === 'in' ? '+' : '-') + r2(num(ev.amount)) + ' ' + (ev.currency || 'GBP') : '', ev && ev.repeat ? ev.repeat : ''];
+  })).slice(0, 80);
+  if (calLines.length) L.push('', '# Calendar, next 60 days (today is ' + todayStr() + ')', csv(['date', 'time', 'kind', 'title', 'money', 'repeats'], calLines));
 
   /* accounts and net worth */
   if (cache.accounts.length) L.push('', '# Accounts (cash and bank)', csv(['name', 'kind', 'balance', 'currency', 'in_' + b], cache.accounts.map(a => [a.name, a.kind, r2(num(a.balance)), a.currency, ok ? inB(num(a.balance), a.currency) : ''])));
@@ -6089,6 +6205,7 @@ function askIdeas() {
     gold: ['How much has my gold gained since I bought it?', 'What is the gold price today?', 'Is my gold under 20% of my investments?', 'Which piece was the best buy?'],
     networth: ['How has my net worth changed?', 'What is my net worth made of?', 'How much cash am I holding?', 'What would help my net worth grow fastest?'],
     trips: ['How much did my trips cost per day?', 'Which trip was the most expensive?', 'Help me plan a budget for my next trip', 'What did I spend most on while travelling?'],
+    calendar: ['What is coming up this week?', 'Will my money last until the scholarship arrives?', 'Plan my week around my deadlines', 'Which birthdays are coming up?'],
     missions: ['Where did most of my money go this month?', 'Am I on track for my daily limit?', 'How much do I spend on subscriptions?', 'What should I watch this week?'],
   };
   return by[v] || ['Where did most of my money go this month?', 'Am I on track for my daily limit?', 'Where can I cut £100 a month?', 'Compare this month with last month'];
@@ -6492,6 +6609,315 @@ const M_STATUS = [['todo', '📋 To do'], ['doing', '⚡ In progress'], ['done',
 const M_BUCKETS = [['overdue', '⚠️ Overdue'], ['today', 'Today'], ['tomorrow', 'Tomorrow'], ['week', 'Later this week'], ['next', 'Next week'], ['later', 'Later'], ['none', 'No date']];
 const DAY_NAMES = { sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2, wed: 3, weds: 3, wednesday: 3, thu: 4, thur: 4, thurs: 4, thursday: 4, fri: 5, friday: 5, sat: 6, saturday: 6 };
 const MONTH_NAMES = { jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7, sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11 };
+/* ══════════════════════════ calendar ══════════════════════════
+   One place for everything with a date: your missions, events, birthdays, deadlines,
+   money dates (rent due, scholarship arriving), trips and planned payments.
+   Money dates feed Runway. Click a day and type to add a mission for that day. */
+const EV_KINDS = {
+  event:    { emo: '📅', name: 'Event',      color: 'var(--accent)', hint: 'Dinner with friends' },
+  birthday: { emo: '🎂', name: 'Birthday',   color: '#F27BA8',       hint: 'A friend’s birthday' },
+  deadline: { emo: '⏰', name: 'Deadline',   color: '#F5A524',       hint: 'Paper deadline' },
+  money:    { emo: '💷', name: 'Money date', color: '#22C08A',       hint: 'Scholarship arrives' },
+};
+const EV_REPEAT = { weekly: 'Every week', monthly: 'Every month', yearly: 'Every year' };
+const EVENTS_SQL = `-- FD Finance: calendar events. Run this once in Supabase, SQL Editor, New query.
+create table if not exists public.events (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  title text not null,
+  kind text not null default 'event' check (kind in ('event', 'birthday', 'deadline', 'money')),
+  date date not null,
+  time time,
+  repeat text check (repeat is null or repeat in ('weekly', 'monthly', 'yearly')),
+  amount numeric,
+  currency text,
+  flow text check (flow is null or flow in ('in', 'out')),
+  notes text,
+  created_at timestamptz not null default now()
+);
+create index if not exists events_user_date on public.events (user_id, date);
+alter table public.events enable row level security;
+drop policy if exists "events are yours" on public.events;
+create policy "events are yours" on public.events
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);`;
+
+let evStore = 'db', evLoadErr = null;
+const calUi = { month: todayStr().slice(0, 7), day: todayStr(), focus: false };
+const localEvents = () => load('ledger.events', []);
+const isMissingEvTable = e => ['PGRST205', '42P01', 'PGRST106'].includes(e?.code) || /events/i.test(e?.message || '') && /(could not find|does not exist|schema cache)/i.test(e?.message || '');
+const normEvent = ev => ({ ...ev, time: ev.time ? String(ev.time).slice(0, 5) : null, repeat: EV_REPEAT[ev.repeat] ? ev.repeat : null, kind: EV_KINDS[ev.kind] ? ev.kind : 'event',
+  amount: ev.amount == null || ev.amount === '' ? null : num(ev.amount) });
+async function loadEvents() {
+  let res;
+  try { res = await db.from('events').select('*').order('date'); }
+  catch (e) { res = { error: { message: e?.message || 'network error' } }; }
+  if (res.error) {
+    if (isMissingEvTable(res.error)) { evStore = 'local'; evLoadErr = null; cache.events = localEvents().map(normEvent); }
+    else { evLoadErr = res.error.message; if (evStore === 'local') cache.events = localEvents().map(normEvent); }
+    return;
+  }
+  evStore = 'db'; evLoadErr = null;
+  cache.events = (res.data || []).map(normEvent);
+}
+function eventsChanged() { if (evStore === 'local') save('ledger.events', cache.events); resetLayers(); renderAll(); }
+const evDbRow = ev => { const r = { ...ev }; delete r._occ; if (!r.time) r.time = null; return r; };
+async function evSave(ev) {
+  const isNew = !ev.id || !cache.events.some(x => x.id === ev.id);
+  const row = normEvent({ ...ev, id: ev.id || uid() });
+  const before = cache.events.slice();
+  cache.events = isNew ? [...cache.events, row] : cache.events.map(x => x.id === row.id ? row : x);
+  eventsChanged();
+  if (evStore === 'local') return row;
+  const q = isNew ? db.from('events').insert([evDbRow({ ...row, user_id: user.id })]) : db.from('events').update(evDbRow(row)).eq('id', row.id);
+  const { error } = await q;
+  if (error) { cache.events = before; eventsChanged(); toast('Could not save: ' + error.message, 'error'); return null; }
+  return row;
+}
+async function evDelete(id) {
+  const before = cache.events.slice();
+  cache.events = cache.events.filter(x => x.id !== id); eventsChanged();
+  if (evStore === 'local') return true;
+  const { error } = await db.from('events').delete().eq('id', id);
+  if (error) { cache.events = before; eventsChanged(); toast('Could not delete: ' + error.message, 'error'); return false; }
+  return true;
+}
+async function moveLocalEventsUp(btn) {
+  const rows = localEvents(); if (!rows.length) return;
+  btn.disabled = true; btn.textContent = 'Moving…';
+  const { error } = await db.from('events').insert(rows.map(r => evDbRow({ ...normEvent(r), user_id: user.id })));
+  if (error) { btn.disabled = false; btn.textContent = 'Try again'; return toast('Could not move them: ' + error.message, 'error'); }
+  save('ledger.events', []); toast('Moved ' + rows.length + ' to your account');
+  await loadEvents(); renderAll();
+}
+
+/* the days an event happens on between two dates, repeats included */
+function lastDayOf(y, m) { return new Date(y, m + 1, 0).getDate(); }
+function evOccurs(ev, from, to) {
+  const start = ev.date, out = [];
+  if (!start || start > to) return out;
+  if (!ev.repeat) return start >= from ? [start] : out;
+  if (ev.repeat === 'weekly') {
+    let d = start;
+    if (d < from) d = shiftDays(start, Math.ceil(daysBetween(start, from) / 7) * 7);
+    for (; d <= to && out.length < 400; d = shiftDays(d, 7)) out.push(d);
+    return out;
+  }
+  const sd = dateOf(start), day = sd.getDate(), mon = sd.getMonth();
+  const f = dateOf(from), tt = dateOf(to);
+  if (ev.repeat === 'monthly') {
+    for (let y = f.getFullYear(), m = f.getMonth(); y < tt.getFullYear() || (y === tt.getFullYear() && m <= tt.getMonth()); m === 11 ? (y++, m = 0) : m++) {
+      const d = iso(new Date(y, m, Math.min(day, lastDayOf(y, m))));
+      if (d >= start && d >= from && d <= to) out.push(d);
+    }
+    return out;
+  }
+  for (let y = f.getFullYear(); y <= tt.getFullYear(); y++) {   /* yearly: 29 Feb falls on 28 Feb in other years */
+    const d = iso(new Date(y, mon, Math.min(day, lastDayOf(y, mon))));
+    if (d >= start && d >= from && d <= to) out.push(d);
+  }
+  return out;
+}
+/* a money date as signed money in currency b: + in, − out */
+function evMoney(ev, b = base()) {
+  if (ev.kind !== 'money' || !(num(ev.amount) > 0)) return null;
+  const v = conv(num(ev.amount), ev.currency || 'GBP', b);
+  return Number.isFinite(v) ? (ev.flow === 'in' ? v : -v) : null;
+}
+const evMoneyText = ev => ev.kind === 'money' && num(ev.amount) > 0 ? (ev.flow === 'in' ? '+' : '−') + money(num(ev.amount), ev.currency || 'GBP') : null;
+
+/* everything on the calendar between two dates, by day */
+function calItems(from, to) {
+  const t = todayStr(), byDay = new Map();
+  const add = (d, it) => { if (!byDay.has(d)) byDay.set(d, []); byDay.get(d).push(it); };
+  cache.missions.forEach(m => { if (m.due_date && m.due_date >= from && m.due_date <= to) add(m.due_date, { k: 'mission', ref: m, time: m.due_time, sort: 1,
+    title: m.title, emo: (M_AREAS[m.area] || M_AREAS.other)[0], color: (M_AREAS[m.area] || M_AREAS.other)[2], done: m.status === 'done' }); });
+  cache.events.forEach(ev => evOccurs(ev, from, to).forEach(d => add(d, { k: 'event', ref: ev, time: ev.time, sort: ev.kind === 'birthday' ? 0 : 2,
+    title: ev.title, emo: EV_KINDS[ev.kind].emo, color: ev.kind === 'money' ? (ev.flow === 'in' ? 'var(--green)' : 'var(--red)') : EV_KINDS[ev.kind].color })));
+  cache.entries.forEach(e => { if (e.date > t && e.date >= from && e.date <= to) add(e.date, { k: 'entry', ref: e, sort: 3,
+    title: e.description, emo: emojiFor(e), color: e.type === 'income' ? 'var(--green)' : 'var(--red)' }); });
+  cache.trips.forEach(tr => {
+    if (tr.start_date >= from && tr.start_date <= to) add(tr.start_date, { k: 'trip', ref: tr, sort: 0, title: tr.name + ' starts', emo: tr.emoji || '🧳', color: '#6AA6FF' });
+    if (tr.end_date !== tr.start_date && tr.end_date >= from && tr.end_date <= to) add(tr.end_date, { k: 'trip', ref: tr, sort: 0, title: tr.name + ' ends', emo: tr.emoji || '🧳', color: '#6AA6FF' });
+  });
+  byDay.forEach(v => v.sort((a, b2) => a.sort - b2.sort || (a.time || '99').localeCompare(b2.time || '99')));
+  return byDay;
+}
+const inTrip = d => cache.trips.some(tr => d >= tr.start_date && d <= tr.end_date);
+
+function calRow(it) {
+  if (it.k === 'mission') return missionRow(it.ref);
+  if (it.k === 'entry') return entryRow(it.ref);
+  if (it.k === 'trip') return h('div', { class: 'row row-edit', onclick: () => go('trips') },
+    h('div', { class: 'bubble emo', 'aria-hidden': 'true' }, it.emo), h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, it.title), h('div', { class: 'row-sub' }, 'Trip')), h('span'));
+  const ev = it.ref, K = EV_KINDS[ev.kind], amt = evMoneyText(ev);
+  const sub = [K.name, ev.time ? fmtTime(ev.time) : null, ev.repeat ? '↻ ' + EV_REPEAT[ev.repeat].toLowerCase() : null].filter(Boolean).join(' · ');
+  return h('div', { class: 'row row-edit cal-ev', role: 'button', tabindex: 0, onclick: () => openEventSheet(ev), onkeydown: e => { if (e.key === 'Enter') openEventSheet(ev); } },
+    h('div', { class: 'bubble emo', style: { '--tint': it.color }, 'aria-hidden': 'true' }, K.emo),
+    h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, ev.title), h('div', { class: 'row-sub' }, sub)),
+    amt ? h('div', { class: 'amt' + (ev.flow === 'in' ? ' in' : '') }, amt) : h('span'));
+}
+
+function renderCalendar() {
+  const root = beginView('calendar');
+  root.appendChild(pageHead('calendar', { label: 'Event', onclick: () => openEventSheet(null, { date: calUi.day }) }));
+  const t = todayStr(), ym = calUi.month, mb = monthBounds(ym), b = base(), ready = ratesReady();
+
+  if (evStore === 'local') root.appendChild(h('div', { class: 'callout' },
+    h('span', { class: 'emo', 'aria-hidden': 'true' }, '💾'),
+    h('div', null,
+      h('div', { class: 'callout-title' }, 'Events are saved on this device for now'),
+      h('p', null, 'Missions and money already show here. Run the calendar setup once in Supabase so your events sync to your phone and laptop too.'),
+      h('div', { class: 'filter-line', style: { marginTop: '10px' } },
+        h('button', { class: 'btn btn-primary sm', onclick: openEventSetupSheet }, 'Set up sync'),
+        h('button', { class: 'btn btn-ghost sm', onclick: () => copyText(EVENTS_SQL) }, 'Copy SQL')))));
+  else if (localEvents().length) root.appendChild(h('div', { class: 'callout' },
+    h('span', { class: 'emo', 'aria-hidden': 'true' }, '☁️'),
+    h('div', null, h('div', { class: 'callout-title' }, localEvents().length + ' events are still only on this device'),
+      h('button', { class: 'btn btn-primary sm', style: { marginTop: '10px' }, onclick: e => moveLocalEventsUp(e.currentTarget) }, 'Move them up'))));
+  if (evLoadErr) root.appendChild(h('div', { class: 'hint box', style: { marginBottom: '16px' } }, '⚠️ Could not load events: ' + evLoadErr));
+
+  /* the month */
+  const gFrom = startOfWeek(mb.first), gTo = shiftDays(startOfWeek(mb.last), 6);
+  const items = calItems(gFrom, gTo);
+  const spentBy = new Map();
+  if (ready) cache.entries.forEach(e => { if (e.type === 'expense' && e.date >= gFrom && e.date <= gTo && e.date <= t) { const v = inBase(e, b); if (Number.isFinite(v)) spentBy.set(e.date, (spentBy.get(e.date) || 0) + v); } });
+  const grid = h('div', { class: 'cal-grid' }, WEEKDAYS.map(d => h('div', { class: 'heat-dow' }, d)));
+  for (let d = gFrom; d <= gTo; d = shiftDays(d, 1)) {
+    const day = d, its = items.get(day) || [], sp = spentBy.get(day);
+    const late = day < t && its.some(i => i.k === 'mission' && !i.done);
+    grid.appendChild(h('button', { type: 'button',
+      class: 'cal-day' + (day.slice(0, 7) !== ym ? ' out' : '') + (day === t ? ' today' : '') + (day === calUi.day ? ' sel' : '') + (late ? ' late' : '') + (inTrip(day) ? ' trip' : '') + (day < t ? ' past' : ''),
+      'aria-label': fmtDay(day) + (its.length ? ', ' + its.length + (its.length === 1 ? ' thing' : ' things') : '') + '. Add a mission for this day', 'aria-pressed': day === calUi.day,
+      onclick: () => { calUi.day = day; calUi.focus = true; if (day.slice(0, 7) !== calUi.month) calUi.month = day.slice(0, 7); renderCalendar(); } },
+      h('span', { class: 'cal-dnum' }, String(Number(day.slice(8)))),
+      its.length ? h('span', { class: 'cal-dots', 'aria-hidden': 'true' }, its.slice(0, 4).map(i => h('i', { class: i.done ? 'done' : '', style: { background: i.color } }))) : null,
+      its.length ? h('span', { class: 'cal-titles', 'aria-hidden': 'true' }, its.slice(0, 3).map(i => h('span', { class: 'cal-t' + (i.done ? ' done' : ''), style: { '--c': i.color } }, i.emo + ' ' + i.title)),
+        its.length > 3 ? h('span', { class: 'cal-more' }, '+' + (its.length - 3) + ' more') : null) : null,
+      sp ? h('span', { class: 'cal-spent', 'aria-hidden': 'true' }, money(sp, b, 0)) : null));
+  }
+  const monthPanel = h('div', { class: 'panel cal-panel' },
+    h('div', { class: 'month-nav' },
+      h('div', { class: 't' }, monthLabel(ym)),
+      h('div', { class: 'btns' },
+        ym !== t.slice(0, 7) || calUi.day !== t ? h('button', { class: 'btn btn-soft sm', onclick: () => { calUi.month = t.slice(0, 7); calUi.day = t; renderCalendar(); } }, 'Today') : null,
+        h('button', { class: 'nav-btn', 'aria-label': 'Previous month', onclick: () => { calUi.month = addMonths(calUi.month, -1); renderCalendar(); } }, '‹'),
+        h('button', { class: 'nav-btn', 'aria-label': 'Next month', onclick: () => { calUi.month = addMonths(calUi.month, 1); renderCalendar(); } }, '›'))),
+    grid,
+    h('div', { class: 'cal-legend' }, [['var(--accent)', 'Missions and events'], ['#F27BA8', 'Birthdays'], ['#F5A524', 'Deadlines'], ['var(--green)', 'Money in'], ['var(--red)', 'Money out'], ['#6AA6FF', 'Trips']]
+      .map(([c, l]) => h('span', null, h('i', { style: { background: c } }), l))));
+
+  /* the chosen day */
+  const sel = calUi.day, selItems = calItems(sel, sel).get(sel) || [];
+  const quick = h('input', { class: 'm-qa-input', id: 'calQuick', type: 'text', maxlength: 200, autocomplete: 'off', enterkeyhint: 'done',
+    placeholder: 'Add a mission for ' + (sel === t ? 'today' : mDayTitle(sel)) + ', like “Email supervisor 3pm #uni”', 'aria-label': 'Add a mission for this day' });
+  const addMission = async () => {
+    const p = parseQuick(quick.value);
+    if (!p.title) return shake(quick);
+    const row = { area: 'personal', ...Object.fromEntries(Object.entries(p).filter(([, v]) => v !== null && v !== '')), due_date: sel, id: uid() };
+    quick.value = ''; calUi.focus = true;
+    const made = await mInsert([row]);
+    if (made) { toast('Mission added for ' + dayPhrase(sel), 'ok', { label: 'Undo', onclick: () => mDelete(row.id) }); if (ui.view === 'calendar') renderCalendar(); }
+  };
+  quick.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addMission(); } if (e.key === 'Escape') { quick.value = ''; quick.blur(); } });
+  const spentSel = spentBy.get(sel);
+  const dayPanel = h('div', { class: 'cal-side', id: 'calDay' },
+    h('div', { class: 'section-head' }, h('div', null, h('h2', { class: 'section-title' }, mDayTitle(sel)), h('div', { class: 'section-note' }, fmtDate(sel)))),
+    h('div', { class: 'm-qa cal-qa' },
+      h('div', { class: 'm-qa-row' }, h('span', { class: 'emo m-qa-emo', 'aria-hidden': 'true' }, '🎯'), quick,
+        h('div', { class: 'm-qa-btns' }, h('button', { class: 'btn btn-primary sm', type: 'button', onclick: addMission }, 'Add'))),
+      h('div', { class: 'cal-adds' },
+        Object.entries(EV_KINDS).map(([k, K]) => h('button', { type: 'button', class: 'pill', onclick: () => openEventSheet(null, { date: sel, kind: k }) }, h('span', { class: 'emo', 'aria-hidden': 'true' }, K.emo), K.name)),
+        h('button', { type: 'button', class: 'pill', onclick: () => openMissionSheet(null, { due_date: sel }) }, h('span', { class: 'emo', 'aria-hidden': 'true' }, '🎯'), 'Mission with details'))),
+    h('div', { class: 'list' }, selItems.length ? selItems.map(calRow) : empty('🗓️', sel < t ? 'Nothing was planned for this day.' : 'Nothing planned yet. Type above to add a mission.')),
+    spentSel ? h('button', { type: 'button', class: 'cal-spent-line', onclick: () => { ui.day = sel; ui.month = sel.slice(0, 7); go('expenses'); } },
+      h('span', null, 'Spent ', h('b', null, money(spentSel, b)), ' on this day'), h('span', null, 'See expenses ›')) : null);
+
+  root.appendChild(h('div', { class: 'cal-layout' }, monthPanel, dayPanel));
+
+  /* coming up: the next 45 days */
+  const soon = calItems(shiftDays(t, 1), shiftDays(t, 45));
+  const days = [...soon.keys()].sort().slice(0, 10);
+  if (days.length) root.appendChild(section('Coming up', 'The next 45 days, from your missions, events and money dates.',
+    h('div', { class: 'cal-soon' }, days.map(d => h('div', { class: 'cal-soon-day' },
+      h('button', { type: 'button', class: 'cal-soon-date', onclick: () => { calUi.day = d; calUi.month = d.slice(0, 7); renderCalendar(); scrollTo({ top: 0, behavior: 'smooth' }); } },
+        h('b', null, String(Number(d.slice(8)))), h('span', null, dateOf(d).toLocaleDateString('en-GB', { month: 'short' })), h('small', null, 'in ' + daysBetween(t, d) + 'd')),
+      h('div', { class: 'list flat' }, soon.get(d).map(calRow)))))));
+
+  if (calUi.focus) {
+    calUi.focus = false;
+    requestAnimationFrame(() => {
+      if (matchMedia('(pointer: fine)').matches) $('calQuick')?.focus({ preventScroll: true });
+      else { const el = $('calDay'); if (el && el.getBoundingClientRect().top > innerHeight * .6) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    });
+  }
+}
+
+/* ── add or edit an event ── */
+function openEventSheet(existing, preset = {}) {
+  const ev = existing ? { ...existing } : { kind: 'event', title: '', date: todayStr(), time: null, repeat: null, amount: null, currency: load('ledger.lastCur', 'GBP'), flow: 'out', notes: '', ...preset };
+  if (!existing && ev.kind === 'birthday') ev.repeat = 'yearly';
+  const title = h('input', { class: 'input m-title-input', type: 'text', maxlength: 200, value: ev.title || '', placeholder: EV_KINDS[ev.kind].hint, enterkeyhint: 'done' });
+  const date = input({ type: 'date', value: ev.date });
+  const time = input({ type: 'time', value: ev.time || '' });
+  const amount = h('input', { class: 'amount-input', type: 'text', inputmode: 'decimal', placeholder: '0.00', 'aria-label': 'Amount', autocomplete: 'off', value: ev.amount ? String(ev.amount) : '' });
+  const notes = h('textarea', { class: 'textarea', maxlength: 2000, placeholder: 'Optional', value: ev.notes || '' });
+  const kindBox = h('div', { class: 'pill-grid' }), repBox = h('div', { class: 'pill-grid' }), moneyBox = h('div'), timeWrap = field('Time (optional)', time);
+  const paintKind = () => {
+    clear(kindBox);
+    Object.entries(EV_KINDS).forEach(([k, K]) => kindBox.appendChild(h('button', { type: 'button', class: 'pill' + (ev.kind === k ? ' on' : ''),
+      onclick: () => { const was = ev.kind; ev.kind = k; if (k === 'birthday' && !ev.repeat) ev.repeat = 'yearly'; if (was === 'birthday' && k !== 'birthday' && ev.repeat === 'yearly' && !existing) ev.repeat = null; title.placeholder = K.hint; paintKind(); paintRep(); paintMoney(); } },
+      h('span', { class: 'emo', 'aria-hidden': 'true' }, K.emo), K.name)));
+    timeWrap.hidden = ev.kind === 'birthday';
+  };
+  const paintRep = () => { clear(repBox); [['', 'Once'], ...Object.entries(EV_REPEAT)].forEach(([v, l]) => repBox.appendChild(h('button', { type: 'button', class: 'pill' + ((ev.repeat || '') === v ? ' on' : ''), onclick: () => { ev.repeat = v || null; paintRep(); } }, l))); };
+  const paintMoney = () => {
+    clear(moneyBox);
+    if (ev.kind !== 'money') return;
+    const curs = EXP_CURS;
+    if (!curs.includes(ev.currency)) ev.currency = 'GBP';
+    append(moneyBox, [
+      h('div', { class: 'field' }, seg([['out', 'Money out', 'out'], ['in', 'Money in', 'in']], ev.flow || 'out', v => { ev.flow = v; }, { full: true })),
+      h('div', { class: 'amount-wrap' }, amount, seg(curs.map(c => [c, SYM[c]]), ev.currency, v => { ev.currency = v; })),
+      h('div', { class: 'hint box', style: { marginTop: '10px' } }, '✈️ Runway counts this on its date' + (ev.repeat ? ', every time it repeats' : '') + '. If you also add it as an expense or income on the same day, it is only counted once.')]);
+  };
+  paintKind(); paintRep(); paintMoney();
+  const saveBtn = h('button', { class: 'btn btn-primary' }, existing ? 'Save changes' : 'Add to calendar');
+  saveBtn.addEventListener('click', async () => {
+    const tt = title.value.trim();
+    if (!tt) return shake(title);
+    if (!date.value) return shake(date);
+    const a = parseAmount(amount.value);
+    if (ev.kind === 'money' && !(a > 0)) return shake(amount);
+    const row = { ...(existing ? { id: existing.id, created_at: existing.created_at } : {}), title: tt, kind: ev.kind, date: date.value, time: ev.kind === 'birthday' ? null : (time.value || null),
+      repeat: ev.repeat || null, amount: ev.kind === 'money' ? a : null, currency: ev.kind === 'money' ? ev.currency : null, flow: ev.kind === 'money' ? (ev.flow || 'out') : null, notes: notes.value.trim() || null };
+    saveBtn.disabled = true;
+    const ok = await evSave(row);
+    saveBtn.disabled = false;
+    if (!ok) return;
+    closeSheet();
+    calUi.day = row.date; calUi.month = row.date.slice(0, 7);
+    toast((existing ? 'Saved' : 'Added') + ', ' + dayPhrase(row.date) + (row.repeat ? ', ' + EV_REPEAT[row.repeat].toLowerCase() : ''));
+  });
+  const del = existing ? h('button', { type: 'button', class: 'btn btn-ghost danger', onclick: async () => { if (!confirm('Delete ' + existing.title + '?')) return; closeSheet(); if (await evDelete(existing.id)) toast('Deleted'); } }, 'Delete') : null;
+  openSheet(existing ? 'Edit ' + EV_KINDS[ev.kind].name.toLowerCase() : 'Add to calendar', h('div', null,
+    h('div', { class: 'field' }, kindBox),
+    field('What is it?', title),
+    h('div', { class: 'ev-dt' }, field('Date', date), timeWrap),
+    h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Repeats'), repBox),
+    moneyBox,
+    field('Notes', notes)),
+    { onOpen: () => { if (!existing) title.focus(); }, footer: h('div', { class: 'foot-row' }, del, saveBtn) });
+}
+function openEventSetupSheet() {
+  openSheet('Sync your calendar', h('div', null,
+    h('ol', { class: 'm-steps-howto' }, h('li', null, 'Open your project on supabase.com.'), h('li', null, 'Go to SQL Editor and click New query.'), h('li', null, 'Paste the text below and press Run.')),
+    h('pre', { class: 'm-sql' }, EVENTS_SQL),
+    h('div', { class: 'hint box', style: { marginTop: '12px' } }, 'This adds one new table for your events. Nothing you saved is changed. Only you can see your events.')),
+    { footer: h('div', { class: 'foot-row' },
+      h('button', { class: 'btn btn-ghost', onclick: () => copyText(EVENTS_SQL) }, 'Copy SQL'),
+      h('button', { class: 'btn btn-primary', onclick: async () => { closeSheet(); await loadEvents(); renderAll(); toast(evStore === 'db' ? 'Synced. Your calendar is on your account now' : 'Not there yet. Run the SQL, then try again', evStore === 'db' ? 'ok' : 'error'); } }, 'I ran it')) });
+}
+
 const MISSIONS_SQL = `-- FD Finance: missions table. Run this once in Supabase, SQL Editor, New query.
 create table if not exists public.missions (
   id uuid primary key default gen_random_uuid(),
@@ -6579,7 +7005,11 @@ async function mDelete(ids) {
   if (error) { cache.missions.push(...gone); missionsChanged(); toast('Could not delete: ' + error.message, 'error'); return null; }
   return gone;
 }
-function missionsChanged() { renderMissions({ quiet: true }); paintNavBadge(); if (ui.view === 'home') renderHome(); }
+function missionsChanged() {
+  renderMissions({ quiet: true }); paintNavBadge();
+  if (ui.view === 'home') renderHome(); else stalePages.add('home');
+  if (ui.view === 'calendar') renderCalendar(); else stalePages.add('calendar');
+}
 
 async function moveLocalMissionsUp(btn) {
   const rows = localMissions();
