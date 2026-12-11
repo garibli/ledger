@@ -397,6 +397,8 @@ main { max-width: 1120px; margin: 0 auto; min-width: 0; overflow-x: clip; paddin
   background-image: linear-gradient(var(--line), var(--line)); background-size: calc(100% - 68px) 1px; background-position: right bottom; background-repeat: no-repeat;
 }
 .row:hover { background-color: var(--surface-2); }
+.row.row-edit { cursor: pointer; }
+.btn.danger { color: var(--red); }
 .row:last-child { background-image: none; }
 .row.no-del { grid-template-columns: 44px minmax(0, 1fr) auto; padding-right: 14px; }
 .row-new { animation: rowNew 1.6s var(--ease); }
@@ -3700,9 +3702,11 @@ function entryRow(e) {
   const cur = e.currency || 'GBP', isIn = e.type === 'income';
   const key = e.date + '|' + e.description + '|' + num(e.amount);
   const x = shown(e.amount, cur), sign = isIn ? '+' : '−';
-  return h('div', { class: 'row' + (ui.flashKey === key ? ' row-new' : '') },
-    h('div', { class: 'bubble emo tap' + (isIn ? ' in' : ''), role: 'button', tabindex: e.id != null ? 0 : null, title: 'What does this count as?', 'aria-label': 'Change what ' + e.description + ' counts as', style: { '--tint': catTint(e) },
-      onclick: e.id != null ? () => openLayerSheet(e) : null, onkeydown: ev => { if ((ev.key === 'Enter' || ev.key === ' ') && e.id != null) { ev.preventDefault(); openLayerSheet(e); } } }, emojiFor(e)),
+  const canEdit = e.id != null;
+  return h('div', { class: 'row' + (ui.flashKey === key ? ' row-new' : '') + (canEdit ? ' row-edit' : ''),
+      onclick: canEdit ? ev => { if (!ev.target.closest('button')) editEntry(e); } : null },
+    h('div', { class: 'bubble emo' + (canEdit ? ' tap' : '') + (isIn ? ' in' : ''), role: canEdit ? 'button' : null, tabindex: canEdit ? 0 : null, title: canEdit ? 'Edit' : null, 'aria-label': canEdit ? 'Edit ' + e.description : null, style: { '--tint': catTint(e) },
+      onkeydown: ev => { if ((ev.key === 'Enter' || ev.key === ' ') && canEdit) { ev.preventDefault(); editEntry(e); } } }, emojiFor(e)),
     h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, e.description), h('div', { class: 'row-sub' }, catLabel(e), (() => { const l = entryLink(e), a = l && acctById(l.a); return a ? h('span', { class: 'acct-tag' }, (isIn ? 'into ' : 'from ') + a.name) : null; })(), layerBadge(e))),
     h('div', null,
       h('div', { class: 'amt' + (isIn ? ' in' : '') }, sign + money(x.v, x.cur)),
@@ -8002,10 +8006,19 @@ function buildReport(jsPDF, fonts, opt) {
 
 /* ══════════════════════════ SHEETS ══════════════════════════ */
 /* preset: { cat, trip, amount, desc, date, cur, sub } fills the sheet in, for example from a trip page */
+/* open a saved entry in the same sheet, filled in, to change anything about it */
+function editEntry(e) {
+  const link = entryLink(e);
+  const plain = [e.subcategory, e.category].filter(Boolean);
+  openEntrySheet({ edit: e, type: e.type, amount: String(num(e.amount)), cur: e.currency || 'GBP', cat: e.category || null, sub: e.subcategory || null,
+    date: e.date, desc: plain.includes(e.description) ? '' : (e.description || ''), acct: link ? (acctById(link.a) ? link.a : null) : null,
+    trip: e.trip_id || null, tripPicked: !!e.trip_id, layer: LAYERS[e.layer] ? e.layer : null });
+}
 function openEntrySheet(preset = {}) {
   const live = activeTrip();
+  const editing = preset.edit || null;
   /* on a trip, a new expense starts as a trip expense */
-  if (!preset.cat && live && (ui.day === todayStr() || (ui.day >= live.start_date && ui.day <= live.end_date))) preset = { cat: 'Trip', trip: live.id, ...preset };
+  if (!editing && !preset.cat && live && (ui.day === todayStr() || (ui.day >= live.start_date && ui.day <= live.end_date))) preset = { cat: 'Trip', trip: live.id, ...preset };
   const isTripStart = preset.cat === 'Trip';
   const st = { type: 'expense', cur: isTripStart ? load('ledger.lastTripCur', load('ledger.lastCur', 'GBP')) : load('ledger.lastCur', 'GBP'), cat: null, sub: null, date: ui.day, trip: null, tripPicked: false, ...preset };
   if (preset.trip) st.tripPicked = true;
@@ -8023,10 +8036,10 @@ function openEntrySheet(preset = {}) {
   const tripWrap = h('div', { class: 'trip-pick', hidden: true });
   const acctWrap = h('div', { class: 'field acct-pick' });
   st.acct = preset.acct !== undefined ? preset.acct : (acctById(load('ledger.lastAcct', null)) ? load('ledger.lastAcct', null) : null);
-  const saveBtn = h('button', { class: 'btn btn-primary' }, 'Save expense');
+  const saveBtn = h('button', { class: 'btn btn-primary' }, editing ? 'Save changes' : 'Save expense');
   /* every expense asks: is this everyday spending? Yes counts it in your Runway pace and daily limit.
      The answer starts on the app's guess, so most of the time you just press Save. */
-  st.layer = null;
+  st.layer = editing ? preset.layer : null;
   const layerLine = h('div', { class: 'layer-line' });
   const paintLayer = () => {
     clear(layerLine);
@@ -8064,7 +8077,7 @@ function openEntrySheet(preset = {}) {
   const label = () => {
     const a = parseAmount(amount.value);
     const kind = st.type === 'expense' ? (st.cat === 'Trip' ? 'trip expense' : 'expense') : 'income';
-    saveBtn.textContent = a > 0 ? 'Save ' + money(a, st.cur) + ' ' + kind : 'Save ' + kind;
+    saveBtn.textContent = editing ? 'Save changes' : a > 0 ? 'Save ' + money(a, st.cur) + ' ' + kind : 'Save ' + kind;
     paintLayer();
   };
   /* which account the money leaves or lands in, with a live preview of the new balance */
@@ -8165,6 +8178,7 @@ function openEntrySheet(preset = {}) {
   paintCats(); paintSubs(); paintTrip(); paintCur(); paintAcct();
 
   saveBtn.addEventListener('click', async () => {
+    if (editing) return saveEdit();
     const a = parseAmount(amount.value);
     if (!(a > 0)) return shake(amount);
     if (!st.cat) { catGrid.animate?.([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 300); return toast('Pick a category', 'error'); }
@@ -8215,13 +8229,51 @@ function openEntrySheet(preset = {}) {
     refreshAll().then(() => { if (kind === 'expense') aurora.celebrate(when); });
   });
 
-  openSheet('Add to your ledger', h('div', null,
+  /* save an edit: change the row, and move money between accounts so balances stay right */
+  const saveEdit = async () => {
+    const e = editing, a = parseAmount(amount.value);
+    if (!(a > 0)) return shake(amount);
+    if (!st.cat) return toast('Pick a category', 'error');
+    const isTrip = st.cat === 'Trip';
+    const d = desc.value.trim() || st.sub || st.cat;
+    const row = { date: st.date, type: st.type, amount: a, currency: st.cur, description: d, category: st.cat, subcategory: st.sub };
+    if (tripStore === 'db' && 'trip_id' in e) row.trip_id = isTrip ? (st.trip || null) : null;
+    if (layerCol()) row.layer = st.layer || null;
+    const old = entryLink(e), oldAcct = old ? acctById(old.a) : null, oldV = oldAcct ? num(old.v) : 0;
+    const acct = acctById(st.acct);
+    const delta = acct ? acctDelta(st.type, a, st.cur, acct.currency) : null;
+    if (acct && delta === null) return toast('Set your exchange rates first, or pick an account in ' + SYM[st.cur], 'error');
+    const hasCol = acctCol();
+    if (hasCol) { row.account_id = acct ? String(acct.id) : null; row.account_amount = acct ? delta : null; }
+    saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
+    const { error } = await db.from('entries').update(row).eq('id', e.id);
+    saveBtn.disabled = false; saveBtn.textContent = 'Save changes';
+    if (error) return toast('Could not save: ' + error.message, 'error');
+    /* balances: put the old amount back, take the new one. One step when it is the same account */
+    const notes = [];
+    if (oldAcct && acct && String(oldAcct.id) === String(acct.id)) {
+      const diff = Math.round((delta - oldV) * 100) / 100;
+      if (diff) { const nb = await moveBalance(acct.id, diff); if (nb !== null) notes.push(acct.name + ' is now ' + money(nb, acct.currency)); }
+    } else {
+      if (oldAcct && oldV) { const nb = await moveBalance(oldAcct.id, -oldV); if (nb !== null) notes.push(oldAcct.name + ' is back to ' + money(nb, oldAcct.currency)); }
+      if (acct) { const nb = await moveBalance(acct.id, delta); if (nb !== null) notes.push(acct.name + ' is now ' + money(nb, acct.currency)); }
+    }
+    if (!hasCol) { const m = load('ledger.entryAcct', {}); if (acct) m[e.id] = { a: String(acct.id), v: delta }; else delete m[e.id]; save('ledger.entryAcct', m); }
+    ui.day = st.date; ui.month = ui.day.slice(0, 7);
+    ui.flashKey = st.date + '|' + d + '|' + a;
+    closeSheet();
+    toast('Changes saved' + (notes.length ? '. ' + notes.join('. ') : ''));
+    refreshAll();
+  };
+  const delEdit = editing ? h('button', { type: 'button', class: 'btn btn-ghost danger', onclick: async () => { closeSheet(); await removeEntry(editing); } }, 'Delete') : null;
+
+  openSheet(editing ? 'Edit entry' : 'Add to your ledger', h('div', null,
     h('div', { class: 'field' }, typeSeg),
     h('div', { class: 'amount-wrap' }, amount, curBox),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Category'), catGrid),
     subWrap, tripWrap, acctWrap,
     field('Note', desc), layerLine),
-    { onOpen: () => amount.focus(), footer: h('div', { class: 'foot-row' }, dateChip, saveBtn) });
+    { onOpen: () => { if (!editing) amount.focus(); }, footer: h('div', { class: 'foot-row' }, dateChip, delEdit, saveBtn) });
 }
 
 function openTradeSheet() {
