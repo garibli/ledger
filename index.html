@@ -2046,6 +2046,30 @@ body.ask-open .ask-fab { transform: scale(.6) translateY(20px); opacity: 0; poin
 .rw-acct input { width: 18px; height: 18px; accent-color: var(--accent); }
 .rw-acct > span:nth-of-type(2) { flex: 1; font-weight: 600; }
 .rw-acct small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.rw-big small { font-size: .5em; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.rw-big.sm { font-size: 20px; }
+.rw-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.rw-chip { font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rw-chip.good { background: var(--green-soft); color: var(--green); }
+.rw-chip.bad { background: var(--red-soft); color: var(--red); }
+.rw-bar.two b.time { width: 3px; top: -3px; bottom: -3px; margin-left: -1.5px; background: var(--ink); opacity: .85; border-radius: 2px; }
+.rw-bar.two { overflow: visible; }
+.rw-line.big b { font-size: 17px; color: var(--accent-ink); }
+.rw-line .rw-x { margin-left: 8px; width: 24px; height: 24px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); cursor: pointer; flex: none; }
+.rw-line .rw-x:hover { background: var(--red-soft); color: var(--red); }
+.rw-line { align-items: center; }
+.rw-line > span { flex: 1; }
+.rw-plan { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md); display: grid; gap: 10px; }
+.rw-plan-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.rw-plan-row > div { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); }
+.rw-plan-row small { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+.rw-plan-row b { font-size: 15px; font-variant-numeric: tabular-nums; }
+.rw-plan-row em { font-style: normal; font-size: 11px; color: var(--muted); }
+.rw-plan-row .good { background: var(--green-soft); } .rw-plan-row .good b { color: var(--green); }
+.rw-plan-row .bad { background: var(--red-soft); } .rw-plan-row .bad b { color: var(--red); }
+.rw-plan .btn { justify-self: start; }
+.rw-adj-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 8px; margin: 8px 0; }
+@media (max-width: 520px) { .rw-plan-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .rw-bar i { animation: none; } .runway-card:hover { transform: none; } }
 
 /* Mint */
@@ -2527,7 +2551,7 @@ const LIMIT_CURS = ['GBP', 'AZN', 'USD'];
 let dLimit = Object.assign({ amount: null, cur: 'GBP', planAmt: null, planEnd: null }, load('ledger.dailyLimit', {}));
 const limitOn = () => Number(dLimit.amount) > 0;
 let lens = load('ledger.lens', 'everyday') === 'all' ? 'all' : 'everyday';   // what the numbers show: everyday only, or everything
-let runwayCfg = Object.assign({ skip: [], pace: 'recent' }, load('ledger.runway', {}));
+let runwayCfg = Object.assign({ skip: [], end: null, start: null, startAzn: null, adj: [] }, load('ledger.runway', {}));
 /* a date travels as a day number (days since 1 Jan 1970), small enough for any number column */
 const ymdNum = d => d ? Math.round(Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86400000) : 0;
 const numYmd = n => n > 0 ? new Date(Math.round(n) * 86400000).toISOString().slice(0, 10) : null;
@@ -2551,9 +2575,13 @@ function applySettings(rows, readError) {
     dLimit = { amount: Math.max(0, m['@LIMIT']), cur: LIMIT_CURS[m['@LIMITCUR']] || 'GBP', planAmt: m['@PLANAMT'] > 0 ? m['@PLANAMT'] : null, planEnd: m['@PLANEND'] > 0 ? numYmd(m['@PLANEND']) : null };
     save('ledger.dailyLimit', dLimit);
   } else if (typeof dLimit.amount === 'number') pushSettings(false);   // set on this device before syncing existed: copy it up
-  if ('@RWPACE' in m) {
-    runwayCfg = { ...runwayCfg, touched: true, pace: m['@RWPACE'] === 1 ? 'limit' : 'recent',
-      skip: Object.keys(m).filter(k => k.startsWith('@RWX') && m[k] === 1).map(k => k.slice(4)) };
+  if (Object.keys(m).some(k => k.startsWith('@RW'))) {
+    runwayCfg = { ...runwayCfg, touched: true,
+      skip: Object.keys(m).filter(k => k.startsWith('@RWX') && m[k] === 1).map(k => k.slice(4)),
+      end: m['@RWEND'] > 0 ? numYmd(m['@RWEND']) : null,
+      start: m['@RWSTART'] > 0 ? numYmd(m['@RWSTART']) : null,
+      startAzn: Number.isFinite(m['@RWBASE']) && m['@RWSTART'] > 0 ? m['@RWBASE'] : null,
+      adj: Object.keys(m).filter(k => k.startsWith('@RWA|') && m[k] !== 0).map(k => { const [, cur, name] = k.split('|'); let n = name; try { n = decodeURIComponent(name); } catch { /* keep */ } return { name: n, cur, amt: m[k] }; }) };
     save('ledger.runway', runwayCfg);
   }
   const trAt = m['@TRAT'] > 0 ? new Date(m['@TRAT'] * 1000).toISOString() : null;
@@ -2579,10 +2607,12 @@ function pushSettings(byUser = true) {
       rows.push({ ticker: '@LIMIT', price: Math.max(0, Number(dLimit.amount) || 0) }, { ticker: '@LIMITCUR', price: Math.max(0, LIMIT_CURS.indexOf(dLimit.cur)) });
       rows.push({ ticker: '@PLANAMT', price: Number(dLimit.planAmt) > 0 ? Number(dLimit.planAmt) : 0 }, { ticker: '@PLANEND', price: ymdNum(dLimit.planEnd) });
     }
-    if (runwayCfg.touched) {   /* Runway: pace and which accounts count */
+    if (runwayCfg.touched) {   /* Runway: accounts, end date, plan start and the amounts you added by hand */
       const skip = new Set(runwayCfg.skip.map(String));
-      rows.push({ ticker: '@RWPACE', price: runwayCfg.pace === 'limit' ? 1 : 0 });
       cache.accounts.forEach(a => rows.push({ ticker: '@RWX' + a.id, price: skip.has(String(a.id)) ? 1 : 0 }));
+      rows.push({ ticker: '@RWEND', price: ymdNum(runwayCfg.end) }, { ticker: '@RWSTART', price: ymdNum(runwayCfg.start) },
+        { ticker: '@RWBASE', price: Number.isFinite(runwayCfg.startAzn) ? runwayCfg.startAzn : 0 });
+      (runwayCfg.adj || []).forEach(x => rows.push({ ticker: rwAdjTicker(x), price: num(x.amt) }));
     }
     if (trGold?.items?.gram && trGold.at) {
       rows.push({ ticker: '@TRAT', price: Math.round(new Date(trGold.at).getTime() / 1000) });
@@ -4596,11 +4626,11 @@ function previousRange(r, full = false) {
      ☕ everyday   what you spend day to day, monthly payments included. The daily limit is about these.
      🏠 fixed      costs you just have to pay: Housing (dorm, rent)
      ⚡ big        rare, large money moves: the scholarship arriving, a laptop, a flight
-   The app sorts them by itself: Housing is fixed (monthly payments are normal spending, only left out of Runway's pace), and anything ten times your
+   The app sorts them by itself: Housing is fixed (monthly payments are normal spending), and anything ten times your
    daily limit (at least £250) is a big move. Income has to be twenty times that. You can change any one by hand; that is saved in the
    entries.layer column when it exists. Balances and net worth always count everything. */
 const FIXED_CATS = new Set(['Housing']);
-/* monthly payments are normal spending in every total, but Runway's pace leaves them out */
+/* monthly payments are normal spending, never a big move however large */
 const NOT_IN_PACE = new Set(['Monthly Payments']);
 const LAYERS = { everyday: { emo: '☕', name: 'Everyday', note: 'day to day spending' }, fixed: { emo: '🏠', name: 'Fixed cost', note: 'rent, dorm' }, big: { emo: '⚡', name: 'Big move', note: 'rare and large' } };
 function setLens(v) { lens = v === 'all' ? 'all' : 'everyday'; save('ledger.lens', lens); renderAll(); }
@@ -4635,7 +4665,7 @@ const layerCol = () => cache.entries.length ? ('layer' in cache.entries[0]) : nu
 /* spending and income in a period. These follow the Everyday / Everything switch */
 function spendRows(from, to) { return cache.entries.filter(e => e.type === 'expense' && e.date >= from && e.date <= to && lensKeep(e)); }
 function incomeRows(from, to) { return cache.entries.filter(e => e.type === 'income' && e.date >= from && e.date <= to && lensKeep(e)); }
-/* everyday spending only, whatever the switch says: the daily limit and Runway's pace use this */
+/* everyday spending only, whatever the switch says: the daily limit uses this */
 function everydaySpend(from, to) { return cache.entries.filter(e => e.type === 'expense' && e.date >= from && e.date <= to && isEveryday(e)); }
 /* everything, whatever the switch says */
 function allSpend(from, to) { return cache.entries.filter(e => e.type === 'expense' && e.date >= from && e.date <= to); }
@@ -4691,126 +4721,163 @@ function outsideSection(r, end, b) {
   return section('Fixed costs and big moves', sums + '. ' + note, h('div', { class: 'panel mv-panel' }, line, list));
 }
 
-/* ══════════════════════════ Runway: how long your money lasts ══════════════════════════
-   It walks forward one day at a time from the money in the accounts you choose:
-   each day your pace comes off (everyday spending a day over the last 30 days, or your daily limit),
-   and on their dates the money still to come lands: future dated income and expenses not yet taken
-   from an account, and the money dates on your calendar, repeats included.
-   The first day the money would go below zero is where your runway ends.
-   So if the scholarship arrives after you would run out, Runway tells you. */
-const RW_DAYS = 3 * 365;
+/* ══════════════════════════ Runway: a budget to a date ══════════════════════════
+   Simple on purpose. It never counts expenses or calendar items by itself.
+     money for the plan = the accounts you tick + the amounts you add by hand (money still coming, money still to pay)
+     per day            = money for the plan ÷ days left until your end date (today and the end date both count)
+   When you start a plan it remembers the money and the date, so it can tell you
+   how much you were allowed to spend by today, how much you really spent, and the difference.
+   Spent = how much the money for the plan went down since the start. */
+const rwAccts = () => { const skip = new Set(runwayCfg.skip.map(String)); return cache.accounts.filter(a => !skip.has(String(a.id))); };
+function rwTotal(b) {
+  let t = 0;
+  rwAccts().forEach(a => { const v = conv(num(a.balance), a.currency, b); if (Number.isFinite(v)) t += v; });
+  (runwayCfg.adj || []).forEach(x => { const v = conv(num(x.amt), x.cur || 'GBP', b); if (Number.isFinite(v)) t += v; });
+  return t;
+}
+/* (re)start the plan from today with the money there is now */
+function rwRebase() {
+  if (!ratesReady()) return;
+  runwayCfg.start = todayStr();
+  runwayCfg.startAzn = Math.round(rwTotal('AZN') * 100) / 100;
+}
+function rwSave({ rebase = false } = {}) {
+  if (rebase || (runwayCfg.end && runwayCfg.start === todayStr())) rwRebase();   // changes on the first day are still setting up
+  runwayCfg.touched = true;
+  save('ledger.runway', runwayCfg); pushSettings(); renderAll();
+}
 function runwayData(b = base()) {
   if (!ratesReady() || !cache.accounts.length) return null;
-  const t = todayStr(), skip = new Set(runwayCfg.skip.map(String)), end3 = shiftDays(t, RW_DAYS);
-  const accts = cache.accounts.filter(a => !skip.has(String(a.id)));
-  const have = accts.reduce((s, a) => { const v = conv(num(a.balance), a.currency, b); return s + (Number.isFinite(v) ? v : 0); }, 0);
-  /* everything still to come, by day */
-  const moves = [];
-  cache.entries.forEach(e => {
-    if (e.date <= t || entryLink(e)) return;
-    const v = inBase(e, b); if (!Number.isFinite(v)) return;
-    moves.push({ date: e.date, v: e.type === 'income' ? v : -v, title: e.description, from: 'entry' });
-  });
-  const planned = moves.slice();
-  (cache.events || []).forEach(ev => {
-    const v = evMoney(ev, b); if (v === null) return;
-    evOccurs(ev, shiftDays(t, 1), end3).forEach(d => {
-      /* already added as a dated expense or income? count it once */
-      if (planned.some(m => Math.sign(m.v) === Math.sign(v) && Math.abs(daysBetween(m.date, d)) <= 3 && Math.abs(Math.abs(m.v) - Math.abs(v)) <= Math.abs(v) * .02)) return;
-      moves.push({ date: d, v, title: ev.title, from: 'event', repeat: !!ev.repeat });
-    });
-  });
-  moves.sort((x, y) => x.date.localeCompare(y.date));
-  const byDay = new Map(); moves.forEach(m => { if (!byDay.has(m.date)) byDay.set(m.date, []); byDay.get(m.date).push(m); });
-  /* pace */
-  const from30 = shiftDays(t, -29), firstDay = cache.entries.map(e => e.date).sort()[0] || t;
-  const days30 = Math.max(1, Math.min(30, daysBetween(firstDay, t) + 1));
-  const everyday = sumBase(everydaySpend(from30, t).filter(e => !NOT_IN_PACE.has(e.category)), b) / days30;
-  const L = limitOn() ? limitPerDay(b) : NaN;
-  const useLimit = runwayCfg.pace === 'limit' && Number.isFinite(L);
-  const pace = useLimit ? L : everyday;
-  /* the walk */
-  let bal = have, endAt = null;
-  const used = [];
-  if (have <= 0) endAt = 0;
-  else for (let i = 1; i <= RW_DAYS; i++) {
-    const d = shiftDays(t, i);
-    bal -= pace;
-    (byDay.get(d) || []).forEach(m => { bal += m.v; used.push(m); });
-    if (bal < 0) { endAt = i; break; }
+  const t = todayStr(), cfg = runwayCfg;
+  const accts = rwAccts();
+  const fromAccts = accts.reduce((s, a) => { const v = conv(num(a.balance), a.currency, b); return s + (Number.isFinite(v) ? v : 0); }, 0);
+  const adj = (cfg.adj || []).map(x => ({ ...x, v: conv(num(x.amt), x.cur || 'GBP', b) })).filter(x => Number.isFinite(x.v));
+  const total = fromAccts + adj.reduce((s, x) => s + x.v, 0);
+  const R = { b, accts, skipped: cache.accounts.length - accts.length, fromAccts, adj, total, end: cfg.end || null };
+  if (!R.end) return R;
+  R.done = R.end < t;
+  R.daysLeft = R.done ? 0 : daysBetween(t, R.end) + 1;
+  R.perDay = R.daysLeft ? Math.floor(total / R.daysLeft * 100) / 100 : 0;   // rounded down, so it never says a penny more than you have
+  if (cfg.start && cfg.start <= t && Number.isFinite(cfg.startAzn)) {
+    const startTotal = conv(cfg.startAzn, 'AZN', b);
+    const days = Math.max(1, daysBetween(cfg.start, R.end) + 1);
+    const daily = startTotal / days;
+    const gone = Math.min(days, daysBetween(cfg.start, t) + 1);
+    const spent = Math.abs(startTotal - total) < 0.005 ? 0 : startTotal - total;
+    const dailyR = Math.floor(daily * 100) / 100;
+    R.plan = { start: cfg.start, startTotal, days, daily: dailyR, gone, allowed: dailyR * gone, spent };
+    R.plan.diff = R.plan.allowed - R.plan.spent;       // + under the plan, − over it
   }
-  const days = endAt === null ? Infinity : Math.max(0, endAt - 1);
-  const until = Number.isFinite(days) ? shiftDays(t, days) : null;
-  const shown = Number.isFinite(days) ? used : moves.filter(m => m.date <= shiftDays(t, 365));
-  const comingIn = shown.filter(m => m.v > 0).reduce((s, m) => s + m.v, 0), comingOut = shown.filter(m => m.v < 0).reduce((s, m) => s - m.v, 0);
-  /* money that lands too late: the first income after the end */
-  const late = until ? moves.find(m => m.v > 0 && m.date > until) || null : null;
-  return { b, have, comingIn, comingOut, free: have + comingIn - comingOut, everyday, L, pace, useLimit, days, until, late, moves: shown,
-    accts, skipped: cache.accounts.length - accts.length, enoughData: daysBetween(firstDay, t) >= 7 };
+  return R;
 }
+const rwEndText = R => fmtDate(R.end) + ' · ' + R.daysLeft + (R.daysLeft === 1 ? ' day left' : ' days left');
 function runwayWords(R) {
-  if (R.days === 0) return R.have <= 0 ? 'The money in your chosen accounts is already used up.' : 'At this pace your money runs out today.';
-  if (!Number.isFinite(R.days)) return R.pace > 0 ? 'At ' + money(R.pace, R.b) + ' a day, your money lasts more than 3 years.' : 'No spending yet, so your money lasts as long as you like.';
-  return 'At ' + money(R.pace, R.b) + ' a day' + (R.useLimit ? ' (your daily limit)' : '') + ', your money lasts until ' + fmtDate(R.until) + '.' +
-    (R.late ? ' ' + R.late.title + ' arrives on ' + fmtDate(R.late.date) + ', ' + daysBetween(R.until, R.late.date) + ' days after that.' : '');
+  if (!R.end) return 'No end date set yet.';
+  if (R.done) return 'The plan ended on ' + fmtDate(R.end) + '.';
+  let s = 'You can spend ' + money(Math.max(0, R.perDay), R.b) + ' a day until ' + fmtDate(R.end) + ' (' + R.daysLeft + ' days, ' + money(R.total, R.b) + ' left).';
+  if (R.plan) s += ' The plan started on ' + fmtDate(R.plan.start) + ' at ' + money(R.plan.daily, R.b) + ' a day. So far you are ' + money(Math.abs(R.plan.diff), R.b) + (R.plan.diff >= 0 ? ' under' : ' over') + ' the plan.';
+  return s;
 }
-const rwBig = R => R.days === 0 ? 'Used up' : Number.isFinite(R.days) ? fmtDate(R.until) : R.pace > 0 ? 'Over 3 years' : 'No end';
 /* the card on Home and in Analysis */
 function runwayCard(where = 'home') {
   const R = runwayData();
   if (!R) return null;
-  const yrs = Number.isFinite(R.days) ? R.days : null;
-  const sub = yrs === null || yrs === 0 ? '' : yrs + (yrs === 1 ? ' day' : ' days') + ' from today';
-  /* how far the bar fills: the next 12 months */
-  const fill = yrs === null ? 100 : Math.max(2, Math.min(100, yrs / 365 * 100));
-  const tone = yrs !== null && yrs < 30 ? 'bad' : yrs !== null && yrs < 90 ? 'warn' : 'good';
+  if (!R.end) return h('button', { type: 'button', class: 'runway-card good ' + where, onclick: openRunwaySheet },
+    h('div', { class: 'rw-top' }, h('span', { class: 'rw-label' }, ico('runway'), 'Runway')),
+    h('div', { class: 'rw-big sm' }, 'How much can I spend a day?'),
+    h('div', { class: 'rw-sub' }, 'Pick your accounts and an end date, like the day you fly home. Tap to set it up.'));
+  if (R.done) return h('button', { type: 'button', class: 'runway-card good ' + where, onclick: openRunwaySheet },
+    h('div', { class: 'rw-top' }, h('span', { class: 'rw-label' }, ico('runway'), 'Runway')),
+    h('div', { class: 'rw-big sm' }, 'Your plan ended on ' + fmtDate(R.end)),
+    h('div', { class: 'rw-sub' }, 'Tap to set a new end date.'));
+  const P = R.plan, per = Math.max(0, R.perDay);
+  const tone = R.total <= 0 ? 'bad' : P && P.diff < -P.daily * 3 ? 'bad' : P && P.diff < 0 ? 'warn' : 'good';
+  const moneyLeft = P && P.startTotal > 0 ? Math.max(0, Math.min(100, R.total / P.startTotal * 100)) : 100;
+  const timeLeft = P ? Math.max(0, Math.min(100, R.daysLeft / P.days * 100)) : 100;
   return h('button', { type: 'button', class: 'runway-card ' + tone + ' ' + where, onclick: openRunwaySheet, 'aria-label': 'Runway: ' + runwayWords(R) + ' Tap for details.' },
-    h('div', { class: 'rw-top' }, h('span', { class: 'rw-label' }, ico('runway'), 'Runway'), h('span', { class: 'rw-pace' }, money(R.pace, R.b) + ' a day')),
-    h('div', { class: 'rw-big' }, rwBig(R)),
-    sub ? h('div', { class: 'rw-sub' }, sub) : null,
-    R.late ? h('div', { class: 'rw-late' }, '⚠️ ' + R.late.title + ' lands ' + daysBetween(R.until, R.late.date) + ' days later, on ' + fmtDate(R.late.date)) : null,
-    h('div', { class: 'rw-bar', 'aria-hidden': 'true' }, h('i', { style: { width: fill + '%' } }), ...[3, 6, 9].map(m => h('b', { style: { left: m / 12 * 100 + '%' } }))),
-    h('div', { class: 'rw-foot' }, h('span', null, 'Today'), h('span', null, '+6 months'), h('span', null, '+1 year')),
-    R.enoughData ? null : h('div', { class: 'rw-sub' }, 'Based on only a few days of spending so far.'));
+    h('div', { class: 'rw-top' }, h('span', { class: 'rw-label' }, ico('runway'), 'Runway'), h('span', { class: 'rw-pace' }, money(R.total, R.b) + ' left')),
+    h('div', { class: 'rw-big' }, money(per, R.b), h('small', null, ' a day')),
+    h('div', { class: 'rw-sub' }, 'until ' + rwEndText(R)),
+    P ? h('div', { class: 'rw-chips' },
+      h('span', { class: 'rw-chip ' + (P.diff >= 0 ? 'good' : 'bad') }, (P.diff >= 0 ? '▼ ' : '▲ ') + money(Math.abs(P.diff), R.b) + (P.diff >= 0 ? ' under plan' : ' over plan')),
+      h('span', { class: 'rw-chip' }, 'Plan ' + money(P.daily, R.b) + ' a day')) : null,
+    P ? h('div', { class: 'rw-bar two', 'aria-hidden': 'true', title: 'Money left compared with time left' },
+      h('i', { style: { width: moneyLeft + '%' } }), h('b', { class: 'time', style: { left: timeLeft + '%' } })) : null,
+    P ? h('div', { class: 'rw-foot' }, h('span', null, Math.round(moneyLeft) + '% of the money left'), h('span', null, Math.round(timeLeft) + '% of the time left')) : null);
 }
 function openRunwaySheet() {
   const R = runwayData(); if (!R) return;
   const b = R.b, skip = new Set(runwayCfg.skip.map(String));
-  const line = (label, v, cls = '') => h('div', { class: 'rw-line ' + cls }, h('span', null, label), h('b', null, v));
+  const reopen = () => { closeSheet(true); setTimeout(openRunwaySheet, 60); };
+  const line = (label, v, cls = '', extra = null) => h('div', { class: 'rw-line ' + cls }, h('span', null, label), h('b', null, v), extra);
+  /* the end date */
+  const end = input({ type: 'date', min: shiftDays(todayStr(), 1), value: runwayCfg.end || '' });
+  end.addEventListener('change', () => { if (!end.value) return; runwayCfg.end = end.value; rwSave({ rebase: true }); reopen(); });
+  /* amounts by hand */
+  const adjName = input({ type: 'text', placeholder: 'Scholarship, dorm fee…', maxlength: 40 });
+  const adjAmt = h('input', { class: 'input', type: 'text', inputmode: 'decimal', placeholder: '0.00', autocomplete: 'off' });
+  const st = { cur: 'GBP', flow: 'in' };
+  const adjAdd = () => {
+    const a = parseAmount(adjAmt.value), n = adjName.value.trim().replace(/\|/g, '/');
+    if (!n) return shake(adjName);
+    if (!(a > 0)) return shake(adjAmt);
+    runwayCfg.adj = [...(runwayCfg.adj || []).filter(x => !(x.name === n && x.cur === st.cur)), { name: n, cur: st.cur, amt: st.flow === 'in' ? a : -a }];
+    rwSave(); reopen();
+  };
+  const adjRemove = x => {
+    runwayCfg.adj = (runwayCfg.adj || []).filter(y => !(y.name === x.name && y.cur === x.cur));
+    db.from('prices').delete().eq('ticker', rwAdjTicker(x)).then(() => {});
+    rwSave(); reopen();
+  };
   const accts = h('div', { class: 'rw-accts' }, cache.accounts.map(a => {
     const on = !skip.has(String(a.id));
     return h('label', { class: 'rw-acct' + (on ? ' on' : '') },
       h('input', { type: 'checkbox', checked: on || null, onchange: ev => {
         const set = new Set(runwayCfg.skip.map(String));
         if (ev.target.checked) set.delete(String(a.id)); else set.add(String(a.id));
-        runwayCfg.skip = [...set]; runwayCfg.touched = true; save('ledger.runway', runwayCfg); pushSettings(); closeSheet(); renderAll(); setTimeout(openRunwaySheet, 120);
+        runwayCfg.skip = [...set]; rwSave({ rebase: !!runwayCfg.end }); reopen();
       } }),
       h('span', { class: 'emo', 'aria-hidden': 'true' }, (ACCOUNT_KINDS[a.kind] || ACCOUNT_KINDS.other)[0]), h('span', null, a.name), h('small', null, money(num(a.balance), a.currency)));
   }));
-  const paceSeg = seg([['recent', 'My recent pace'], ['limit', 'My daily limit']], R.useLimit ? 'limit' : 'recent', v => {
-    if (v === 'limit' && !limitOn()) { toast('Set a daily limit in Analysis first', 'error'); return; }
-    runwayCfg.pace = v; runwayCfg.touched = true; save('ledger.runway', runwayCfg); pushSettings(); closeSheet(); renderAll(); setTimeout(openRunwaySheet, 120);
-  }, { full: true });
-  const upto = Number.isFinite(R.days) ? 'before then' : 'in the next 12 months';
-  const moveList = R.moves.length ? h('div', { class: 'rw-moves' }, R.moves.slice(0, 8).map(m => h('div', { class: 'rw-move' },
-    h('span', { class: 'rw-md' }, dateOf(m.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })),
-    h('span', { class: 'rw-mt' }, (m.from === 'event' ? '📅 ' : '') + m.title),
-    h('b', { class: m.v > 0 ? 'in' : 'out' }, (m.v > 0 ? '+' : '−') + money(Math.abs(m.v), b)))),
-    R.moves.length > 8 ? h('div', { class: 'rw-move more' }, '+ ' + (R.moves.length - 8) + ' more') : null) : null;
+  const P = R.plan, per = R.end && !R.done ? Math.max(0, R.perDay) : null;
+  const sum = h('div', { class: 'rw-sum' },
+    line('Accounts you ticked', money(R.fromAccts, b)),
+    ...R.adj.map(x => line((x.v >= 0 ? '+ ' : '− ') + x.name, money(Math.abs(x.v), b), x.v >= 0 ? 'in' : 'out',
+      h('button', { type: 'button', class: 'rw-x', 'aria-label': 'Remove ' + x.name, title: 'Remove (when it has arrived or been paid)', onclick: () => adjRemove(x) }, '✕'))),
+    line('= Money for the plan', money(R.total, b), 'tot'),
+    R.end && !R.done ? line('÷ Days left (to ' + fmtDate(R.end) + ')', String(R.daysLeft)) : null,
+    per !== null ? line('= You can spend', money(per, b) + ' a day', 'tot big') : null);
+  const planBox = P && !R.done ? h('div', { class: 'rw-plan' },
+    h('div', { class: 'rw-plan-row' },
+      h('div', null, h('small', null, 'Plan per day'), h('b', null, money(P.daily, b))),
+      h('div', null, h('small', null, 'Budget so far'), h('b', null, money(P.allowed, b)), h('em', null, P.gone + ' of ' + P.days + ' days')),
+      h('div', null, h('small', null, 'Spent so far'), h('b', null, money(P.spent, b))),
+      h('div', { class: P.diff >= 0 ? 'good' : 'bad' }, h('small', null, P.diff >= 0 ? 'Under plan' : 'Over plan'), h('b', null, money(Math.abs(P.diff), b)))),
+    h('div', { class: 'hint' }, P.gone === 1 && P.spent === 0 ? 'Your plan starts today with ' + money(P.startTotal, b) + '. Spend less than ' + money(P.daily, b) + ' a day and the under plan number grows.' : 'Started ' + fmtDate(P.start) + ' with ' + money(P.startTotal, b) + '. ' + (P.diff >= 0
+      ? 'You are ahead, so from now on you can spend ' + money(per, b) + ' a day instead of ' + money(P.daily, b) + '.'
+      : 'You spent more than planned, so the rest has to stretch: ' + money(per, b) + ' a day instead of ' + money(P.daily, b) + '.')),
+    h('button', { type: 'button', class: 'btn btn-ghost sm', onclick: () => { if (confirm('Start the plan again from today with ' + money(R.total, b) + '?')) { rwSave({ rebase: true }); reopen(); } } }, '↺ Start over from today')) : null;
+  const flowSeg = seg([['in', '+ Still coming'], ['out', '− Still to pay']], st.flow, v => { st.flow = v; }, { full: true });
+  const curSeg = seg(EXP_CURS.map(c => [c, SYM[c]]), st.cur, v => { st.cur = v; });
   openSheet('Runway', h('div', null,
-    h('div', { class: 'rw-hero' }, h('div', { class: 'rw-big' }, rwBig(R)), h('div', { class: 'hint' }, runwayWords(R))),
-    h('div', { class: 'rw-sum' },
-      line('Money in your chosen accounts', money(R.have, b)),
-      R.comingIn ? line('+ Coming in ' + upto, money(R.comingIn, b), 'in') : null,
-      R.comingOut ? line('− Going out ' + upto, money(R.comingOut, b), 'out') : null,
-      line('− ' + (R.useLimit ? 'Your daily limit' : 'Your everyday pace (last 30 days)'), money(R.pace, b) + ' a day'),
-      line('= Days it lasts', Number.isFinite(R.days) ? String(R.days) : R.pace > 0 ? 'Over 1,000' : '∞', 'tot')),
-    moveList ? h('div', { class: 'field', style: { marginTop: '18px' } }, h('span', { class: 'field-label' }, 'Money dates counted'), moveList) : null,
-    h('div', { class: 'field', style: { marginTop: '18px' } }, h('span', { class: 'field-label' }, 'Pace'), paceSeg),
+    per !== null ? h('div', { class: 'rw-hero' }, h('div', { class: 'rw-big' }, money(per, b), h('small', null, ' a day')), h('div', { class: 'hint' }, 'You can spend this every day until ' + fmtDate(R.end) + '.')) : null,
+    field('Spend the money until', end),
+    sum,
+    planBox,
+    per !== null ? h('button', { type: 'button', class: 'btn btn-soft sm', style: { marginTop: '12px' }, onclick: () => {
+      dLimit = { ...dLimit, amount: per, cur: b, planAmt: Math.round(R.total * 100) / 100, planEnd: R.end };
+      save('ledger.dailyLimit', dLimit); pushSettings(); renderAll(); toast('Daily limit set to ' + money(per, b));
+    } }, 'Use ' + money(per, b) + ' as my daily limit') : null,
+    h('div', { class: 'field', style: { marginTop: '20px' } }, h('span', { class: 'field-label' }, 'Add money by hand'),
+      h('div', { class: 'hint', style: { marginBottom: '8px' } }, 'Money that is not in your accounts yet, or money you still have to pay. Remove it with ✕ once it has arrived or been paid.'),
+      flowSeg,
+      h('div', { class: 'rw-adj-row' }, adjName, adjAmt, h('button', { type: 'button', class: 'btn btn-primary sm', onclick: adjAdd }, 'Add')),
+      curSeg),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Accounts that count'), accts),
-    h('div', { class: 'hint box' }, 'Runway counts money dates on your calendar, repeats included, and expenses or income you add with a future date. Add the scholarship and rent as money dates and Runway moves to match.',
-      h('button', { type: 'button', class: 'btn btn-soft sm', style: { marginTop: '10px', display: 'flex' }, onclick: () => { closeSheet(); openEventSheet(null, { kind: 'money', date: shiftDays(todayStr(), 1) }); } }, '💷 Add a money date'))));
+    h('div', { class: 'hint box' }, 'Runway only uses the numbers here. It never takes expenses or calendar items off by itself. Spending shows up when your account balances go down.')),
+    { onOpen: () => { if (!runwayCfg.end) end.focus(); } });
 }
+const rwAdjTicker = x => '@RWA|' + (x.cur || 'GBP') + '|' + encodeURIComponent(x.name).slice(0, 120);
 function inBase(e, b) { return conv(e.amount, e.currency || 'GBP', b); }
 function sumBase(rows, b) { return rows.reduce((a, e) => { const v = inBase(e, b); return a + (Number.isFinite(v) ? v : 0); }, 0); }
 
@@ -4917,7 +4984,7 @@ function renderAnalysis() {
   const ow = outsideSection(r, end, b);
   if (ow) root.appendChild(ow);
   const rw = runwayCard('analysis');
-  if (rw) root.appendChild(section('Runway', 'How long the money in your accounts lasts at your everyday pace, after the payments still to come.', rw));
+  if (rw) root.appendChild(section('Runway', 'How much you can spend a day until your end date, from the accounts and amounts you chose.', rw));
 
   root.appendChild(separateSection(cache.entries.filter(e => e.date >= r.from && e.date <= r.to && matchAll(e))));
   root.appendChild(portfolioChecks(b));
@@ -6204,8 +6271,7 @@ function aiContext() {
   L.push('', '# Three layers', 'Every entry has a layer: everyday (day to day spending), fixed (Housing) or big (a rare large move, ' + (ok ? 'at least ' + r2(bigLine(b)) + ' ' + b : 'ten times the daily limit') + '). The daily limit and everyday numbers only count everyday entries. Balances and net worth count everything.',
     'The Analysis and Home switch is set to: ' + (lens === 'all' ? 'Everything' : 'Everyday only') + '.');
   const R = runwayData(b);
-  if (R) L.push('', '# Runway', 'Money in the counted accounts: ' + r2(R.have) + ' ' + b + (R.skipped ? ' (' + R.skipped + ' account(s) left out by the owner)' : '') + '. Runway walks forward day by day: the pace comes off each day and dated money lands on its day (future dated entries and calendar money dates, repeats included). Money coming in ' + (Number.isFinite(R.days) ? 'before it ends' : 'in the next year') + ': ' + r2(R.comingIn) + '. Going out: ' + r2(R.comingOut) + '.',
-    'Pace used: ' + r2(R.pace) + ' ' + b + ' a day (' + (R.useLimit ? 'daily limit' : 'everyday average of the last 30 days') + '). Monthly payments, housing and big moves are not in the pace. Monthly payments still count as normal spending everywhere else.',
+  if (R && R.end) L.push('', '# Runway (a budget to an end date, set by the owner)', 'Money for the plan: ' + r2(R.total) + ' ' + b + ' (ticked accounts ' + r2(R.fromAccts) + (R.adj.length ? '; added by hand: ' + R.adj.map(x => x.name + ' ' + r2(x.v)).join(', ') : '') + '). Runway never subtracts expenses or calendar items by itself.',
     runwayWords(R));
   /* the calendar: what is coming up */
   const soonCal = calItems(todayStr(), shiftDays(todayStr(), 60));
@@ -6681,7 +6747,7 @@ const MONTH_NAMES = { jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
 /* ══════════════════════════ calendar ══════════════════════════
    One place for everything with a date: your missions, events, birthdays, deadlines,
    money dates (rent due, scholarship arriving), trips and planned payments.
-   Money dates feed Runway. Click a day and type to add a mission for that day. */
+   Click a day and type to add a mission for that day. */
 const EV_KINDS = {
   event:    { emo: '📅', name: 'Event',      color: 'var(--accent)', hint: 'Dinner with friends' },
   birthday: { emo: '🎂', name: 'Birthday',   color: '#F27BA8',       hint: 'A friend’s birthday' },
@@ -6947,7 +7013,7 @@ function openEventSheet(existing, preset = {}) {
     append(moneyBox, [
       h('div', { class: 'field' }, seg([['out', 'Money out', 'out'], ['in', 'Money in', 'in']], ev.flow || 'out', v => { ev.flow = v; }, { full: true })),
       h('div', { class: 'amount-wrap' }, amount, seg(curs.map(c => [c, SYM[c]]), ev.currency, v => { ev.currency = v; })),
-      h('div', { class: 'hint box', style: { marginTop: '10px' } }, '✈️ Runway counts this on its date' + (ev.repeat ? ', every time it repeats' : '') + '. If you also add it as an expense or income on the same day, it is only counted once.')]);
+      h('div', { class: 'hint box', style: { marginTop: '10px' } }, 'A reminder on your calendar. It does not change your balances or Runway.')]);
   };
   paintKind(); paintRep(); paintMoney();
   const saveBtn = h('button', { class: 'btn btn-primary' }, existing ? 'Save changes' : 'Add to calendar');
@@ -9027,7 +9093,7 @@ function openEntrySheet(preset = {}) {
   const acctWrap = h('div', { class: 'field acct-pick' });
   st.acct = preset.acct !== undefined ? preset.acct : (acctById(load('ledger.lastAcct', null)) ? load('ledger.lastAcct', null) : null);
   const saveBtn = h('button', { class: 'btn btn-primary' }, editing ? 'Save changes' : 'Save expense');
-  /* every expense asks: is this everyday spending? Yes counts it in your Runway pace and daily limit.
+  /* every expense asks: is this everyday spending? Yes counts it against the daily limit and in the everyday numbers.
      The answer starts on the app's guess, so most of the time you just press Save. */
   st.layer = editing ? preset.layer : null;
   const layerLine = h('div', { class: 'layer-line' });
@@ -9044,25 +9110,19 @@ function openEntrySheet(preset = {}) {
       /* income, or the layer column is not in Supabase yet: just say what the app decided */
       if (now === 'everyday' && st.type === 'income') { layerLine.hidden = true; return; }
       layerLine.appendChild(h('span', { class: 'layer-now' }, h('span', { class: 'emo', 'aria-hidden': 'true' }, LAYERS[now].emo),
-        h('span', null, 'Counts as ', h('b', null, LAYERS[now].name.toLowerCase()), now === 'everyday' ? ', so it is in your Runway pace' : ', so it stays out of your Runway pace')));
-      return;
-    }
-    if (st.type === 'expense' && NOT_IN_PACE.has(st.cat) && !st.layer) {
-      layerLine.className = 'layer-line lb-everyday';
-      layerLine.appendChild(h('span', { class: 'layer-now' }, h('span', { class: 'emo', 'aria-hidden': 'true' }, '🧾'),
-        h('span', null, 'Monthly payments count in your spending, but ', h('b', null, 'not in your Runway pace'), '.')));
+        h('span', null, 'Counts as ', h('b', null, LAYERS[now].name.toLowerCase()), now === 'everyday' ? ', so it is in your everyday numbers' : ', so it stays out of your everyday numbers')));
       return;
     }
     const aside = FIXED_CATS.has(st.cat) ? 'fixed' : 'big';
     layerLine.appendChild(h('div', { class: 'layer-q' },
-      h('span', { class: 'layer-q-t' }, 'Count it in your Runway pace?'),
+      h('span', { class: 'layer-q-t' }, 'Count it as everyday spending?'),
       seg([['yes', '☕ Yes, everyday'], ['no', (aside === 'fixed' ? '🏠' : '⚡') + ' No, keep aside']], now === 'everyday' ? 'yes' : 'no', v => {
         const pick = v === 'yes' ? 'everyday' : (guess !== 'everyday' ? guess : aside);
         st.layer = pick === guess ? null : pick; paintLayer();
       }, { full: true, cls: 'layer-seg' })));
     layerLine.appendChild(h('div', { class: 'layer-q-h' }, now === 'everyday'
-      ? 'Yes means it is normal day to day spending. It sets your Runway pace and counts against your daily limit.'
-      : 'No means it is a one off or a fixed bill. It stays out of your pace and daily limit, but your balances still count it.'));
+      ? 'Yes means it is normal day to day spending. It counts against your daily limit and in your everyday numbers.'
+      : 'No means it is a one off or a fixed bill. It stays out of your daily limit and everyday numbers, but your balances still count it.'));
   };
   const label = () => {
     const a = parseAmount(amount.value);
