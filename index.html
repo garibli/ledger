@@ -2581,7 +2581,7 @@ function applySettings(rows, readError) {
       end: m['@RWEND'] > 0 ? numYmd(m['@RWEND']) : null,
       start: m['@RWSTART'] > 0 ? numYmd(m['@RWSTART']) : null,
       startAzn: Number.isFinite(m['@RWBASE']) && m['@RWSTART'] > 0 ? m['@RWBASE'] : null,
-      adj: Object.keys(m).filter(k => k.startsWith('@RWA|') && m[k] !== 0).map(k => { const [, cur, name] = k.split('|'); let n = name; try { n = decodeURIComponent(name); } catch { /* keep */ } return { name: n, cur, amt: m[k] }; }) };
+      adj: Object.keys(m).filter(k => /^@RW[AO]\|/.test(k) && m[k] > 0).map(k => { const [tag, cur, name] = k.split('|'); let n = name; try { n = decodeURIComponent(name); } catch { /* keep */ } return { name: n, cur, amt: tag === '@RWO' ? -m[k] : m[k] }; }) };
     save('ledger.runway', runwayCfg);
   }
   const trAt = m['@TRAT'] > 0 ? new Date(m['@TRAT'] * 1000).toISOString() : null;
@@ -2611,8 +2611,8 @@ function pushSettings(byUser = true) {
       const skip = new Set(runwayCfg.skip.map(String));
       cache.accounts.forEach(a => rows.push({ ticker: '@RWX' + a.id, price: skip.has(String(a.id)) ? 1 : 0 }));
       rows.push({ ticker: '@RWEND', price: ymdNum(runwayCfg.end) }, { ticker: '@RWSTART', price: ymdNum(runwayCfg.start) },
-        { ticker: '@RWBASE', price: Number.isFinite(runwayCfg.startAzn) ? runwayCfg.startAzn : 0 });
-      (runwayCfg.adj || []).forEach(x => rows.push({ ticker: rwAdjTicker(x), price: num(x.amt) }));
+        { ticker: '@RWBASE', price: Number.isFinite(runwayCfg.startAzn) ? Math.max(0, runwayCfg.startAzn) : 0 });
+      (runwayCfg.adj || []).forEach(x => rows.push({ ticker: rwAdjTicker(x), price: Math.abs(num(x.amt)) }));
     }
     if (trGold?.items?.gram && trGold.at) {
       rows.push({ ticker: '@TRAT', price: Math.round(new Date(trGold.at).getTime() / 1000) });
@@ -4877,7 +4877,7 @@ function openRunwaySheet() {
     h('div', { class: 'hint box' }, 'Runway only uses the numbers here. It never takes expenses or calendar items off by itself. Spending shows up when your account balances go down.')),
     { onOpen: () => { if (!runwayCfg.end) end.focus(); } });
 }
-const rwAdjTicker = x => '@RWA|' + (x.cur || 'GBP') + '|' + encodeURIComponent(x.name).slice(0, 120);
+const rwAdjTicker = x => (num(x.amt) < 0 ? '@RWO|' : '@RWA|') + (x.cur || 'GBP') + '|' + encodeURIComponent(x.name).slice(0, 120);
 function inBase(e, b) { return conv(e.amount, e.currency || 'GBP', b); }
 function sumBase(rows, b) { return rows.reduce((a, e) => { const v = inBase(e, b); return a + (Number.isFinite(v) ? v : 0); }, 0); }
 
