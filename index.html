@@ -2207,6 +2207,23 @@ a.pw-val:hover { text-decoration: underline; }
 [data-skin="aurora"] .pw-card, [data-skin="aurora"] .pw-lockbox { border-radius: 24px; }
 [data-skin="aurora"] .pw-lockbox h2 { font-family: 'Space Grotesk', var(--font-display); }
 
+/* ── cash in / out ── */
+.tr-arrow { text-align: center; font-size: 18px; color: var(--muted); margin: -6px 0 4px; }
+.tr-amt { display: flex; align-items: center; gap: 10px; }
+.tr-amt .input, .tr-amt .amount-input { flex: 1; min-width: 0; }
+.tr-amt.big .amount-input { font-size: 34px; }
+.tr-cur { font: 700 18px/1 var(--font-display); color: var(--muted); min-width: 18px; }
+.tr-amt.big .tr-cur { font-size: 26px; }
+.tr-sum { display: grid; gap: 0; margin-top: 14px; border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.tr-sum:empty { display: none; }
+.tr-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding: 10px 14px; align-items: center; }
+.tr-line + .tr-line { border-top: 1px solid var(--line); }
+.tr-line span { font-weight: 600; }
+.tr-line b { font-variant-numeric: tabular-nums; } .tr-line b.in { color: var(--green); } .tr-line b.out { color: var(--red); }
+.tr-line small { grid-column: 1 / -1; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.tr-line.fee span { font-weight: 500; color: var(--ink-2); font-size: 13px; }
+.pill small { font-size: 11px; color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
+.pill.on small { color: inherit; opacity: .75; }
 /* ── the welcome ──
    Every moving part here uses only transform and opacity, which the graphics chip animates on its own,
    so the greeting stays smooth even while the app is busy loading behind it. */
@@ -2359,18 +2376,18 @@ function ico(name) {
 }
 /* the main action of each page, used by the raised + on a phone and the Add button on a computer */
 const PRIMARY = {};
-const EXPENSE_CATS = ['Restaurant','Food Order','Market','Meat','Cigarettes','Transport','Trip','Shopping','Health','Entertainment','Housing','Monthly Payments','Date & Romantic','Laundry','Barber','Other'];
+const EXPENSE_CATS = ['Restaurant','Food Order','Market','Meat','Cigarettes','Transport','Trip','Shopping','Health','Entertainment','Housing','Monthly Payments','Date & Romantic','Laundry','Barber','Fees','Other'];
 const INCOME_CATS  = ['Scholarship','Mama','Manat','Salary','Freelance','Sales','Cashback','VAT','Other'];
-const SUBCATS = { 'Transport': ['Taxi','Bus','Subway','Train','Airplane','Car Rental'], 'Housing': ['Dorm','Rent','Bills','Deposit'], 'Monthly Payments': ['Subscriptions','Credit','Lebara','iCloud','Spotify'], 'Date & Romantic': ['Flowers','Gifts','Date','Other'], 'Sales': ['Vinted'] };
+const SUBCATS = { 'Transport': ['Taxi','Bus','Subway','Train','Airplane','Car Rental'], 'Housing': ['Dorm','Rent','Bills','Deposit'], 'Monthly Payments': ['Subscriptions','Credit','Lebara','iCloud','Spotify'], 'Date & Romantic': ['Flowers','Gifts','Date','Other'], 'Fees': ['ATM','Transfer','Exchange'], 'Sales': ['Vinted'] };
 const CAT_EMOJI = {
   'Restaurant':'🍽️','Food Order':'🛵','Market':'🛒','Meat':'🥩','Cigarettes':'🚬','Transport':'🚕','Shopping':'🛍️','Health':'💊',
-  'Entertainment':'🎬','Housing':'🏠','Monthly Payments':'🧾','Date & Romantic':'💕','Laundry':'🧺','Barber':'💈','Other':'📦',
+  'Entertainment':'🎬','Housing':'🏠','Monthly Payments':'🧾','Date & Romantic':'💕','Laundry':'🧺','Barber':'💈','Fees':'🏧','Other':'📦',
   'Scholarship':'🎓','Mama':'👩','Manat':'💵','Salary':'💼','Freelance':'💻',
   'Food & Drink':'🍔','Housing':'🏠','Utilities':'💡',
   'Cashback':'🪙','VAT':'🏛️','Sales':'🏷️',
   'Trip':'🧳','Hotel / Hostel':'🏨','Coffee & Snacks':'☕','Gifts & Souvenirs':'🎁','Tickets & Tours':'🎟️','SIM & Internet':'📶','Visa & Insurance':'🛂'
 };
-const SUB_EMOJI = { 'Taxi':'🚕','Bus':'🚌','Subway':'🚇','Train':'🚆','Airplane':'✈️','Ferry':'⛴️','Car Rental':'🚗', 'Subscriptions':'🔁','Credit':'💳','Lebara':'📱','iCloud':'☁️','Spotify':'🎧','Flowers':'💐','Gifts':'🎁','Date':'🥂','Dorm':'🏢','Rent':'🔑','Bills':'💡','Deposit':'🔐','Vinted':'👕' };
+const SUB_EMOJI = { 'Taxi':'🚕','Bus':'🚌','Subway':'🚇','Train':'🚆','Airplane':'✈️','Ferry':'⛴️','Car Rental':'🚗', 'Subscriptions':'🔁','Credit':'💳','Lebara':'📱','iCloud':'☁️','Spotify':'🎧','Flowers':'💐','Gifts':'🎁','Date':'🥂','Dorm':'🏢','Rent':'🔑','Bills':'💡','Deposit':'🔐','Vinted':'👕','ATM':'🏧','Transfer':'⇄','Exchange':'💱' };
 const KARATS = [[24,'99.9%'],[22,'91.6%'],[21,'87.5%'],[18,'75%'],[14,'58.5%'],[9,'37.5%']];
 const KARAT_FINENESS = { 24: 0.999, 22: 0.916, 21: 0.875, 18: 0.750, 14: 0.585, 9: 0.375 };
 const SYM = { GBP: '£', AZN: '₼', USD: '$', TRY: '₺', EUR: '€' };
@@ -2397,7 +2414,7 @@ const ui = {
 };
 const animateNext = new Set(Object.keys(VIEWS));
 
-function emptyCache() { return { entries: [], trades: [], gold: [], thesis: [], prices: {}, priceStamp: null, accounts: [], snapshots: [], missions: [], trips: [], events: [] }; }
+function emptyCache() { return { entries: [], trades: [], gold: [], thesis: [], prices: {}, priceStamp: null, accounts: [], snapshots: [], missions: [], trips: [], events: [], transfers: [] }; }
 function initialView() {
   const fromHash = (location.hash || '').slice(1);
   if (VIEWS[fromHash]) return fromHash;
@@ -2497,7 +2514,16 @@ function weekdayIndex(s) { return (dateOf(s).getDay() + 6) % 7; }
 function load(key, fallback) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } }
 function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch { /* private mode */ } }
 const ratesReady = () => Number(rates.gbpAzn) > 0 && Number(rates.usdAzn) > 0;
-const base = () => rates.base || 'AZN';
+/* every page keeps its own display currency, so changing one never changes another.
+   Home and Expenses share one ("main"), since they show the same spending. Investments and Gold start in dollars */
+const PAGE_CUR_KEYS = ['main', 'analysis', 'networth', 'trips', 'invest', 'gold'];
+const pageCurKey = v => ({ invest: 'invest', gold: 'gold', analysis: 'analysis', networth: 'networth', trips: 'trips' })[v] || 'main';
+let pageCur = load('ledger.pageCur', null);
+function pageCurs() {
+  if (!pageCur) { const m = rates.base || 'AZN'; pageCur = { main: m, analysis: m, networth: m, trips: m, invest: 'USD', gold: 'USD' }; save('ledger.pageCur', pageCur); }
+  return pageCur;
+}
+const base = () => pageCurs()[pageCurKey(ui.view)] || rates.base || 'AZN';
 function toAzn(a, cur, r = rates) {
   a = num(a);
   if (cur === 'AZN') return a;
@@ -2565,7 +2591,8 @@ function applySettings(rows, readError) {
     if (ratesReady() || goldSpot.price) pushSettings(false);   // first visit: copy this device's numbers up, silently
     return;
   }
-  const b = SET_BASES[m['@BASE']] || base();
+  const b = SET_BASES[m['@BASE']] || rates.base || 'AZN';
+  if (PAGE_CUR_KEYS.some(k => ('@CUR|' + k) in m)) { const pc = { ...pageCurs() }; PAGE_CUR_KEYS.forEach(k => { const c = SET_BASES[m['@CUR|' + k]]; if (c) pc[k] = c; }); pageCur = pc; save('ledger.pageCur', pageCur); }
   if (m['@GBPAZN'] > 0 && m['@USDAZN'] > 0) rates = { ...rates, gbpAzn: m['@GBPAZN'], usdAzn: m['@USDAZN'], base: b };
   if (m['@EURAZN'] > 0) rates = { ...rates, eurAzn: m['@EURAZN'] };
   else rates = { ...rates, base: b };
@@ -2599,7 +2626,8 @@ function pushSettings(byUser = true) {
   pushTimer = setTimeout(async () => {
     const loud = pushByUser; pushByUser = false;
     let error = null;
-    const now = new Date().toISOString(), rows = [{ ticker: '@BASE', price: Math.max(0, SET_BASES.indexOf(base())) }];
+    const now = new Date().toISOString(), rows = [{ ticker: '@BASE', price: Math.max(0, SET_BASES.indexOf(rates.base || 'AZN')) }];
+    PAGE_CUR_KEYS.forEach(k => rows.push({ ticker: '@CUR|' + k, price: Math.max(0, SET_BASES.indexOf(pageCurs()[k])) }));
     if (Number(rates.gbpAzn) > 0 && Number(rates.usdAzn) > 0) rows.push({ ticker: '@GBPAZN', price: Number(rates.gbpAzn) }, { ticker: '@USDAZN', price: Number(rates.usdAzn) });
     if (Number(rates.eurAzn) > 0) rows.push({ ticker: '@EURAZN', price: Number(rates.eurAzn) });
     if (Number(goldSpot.price) > 0) rows.push({ ticker: '@GOLD', price: Number(goldSpot.price) }, { ticker: '@GOLDCUR', price: Math.max(0, SET_GOLDCUR.indexOf(goldSpot.cur)) });
@@ -2636,7 +2664,9 @@ function syncNote() {
     : '✅ Synced. Your phone and laptop use these same numbers.');
 }
 function setBase(v) {
-  rates = { ...rates, base: v }; save('ledger.rates', rates);
+  const k = pageCurKey(ui.view);
+  pageCur = { ...pageCurs(), [k]: v }; save('ledger.pageCur', pageCur);
+  if (k === 'main') { rates = { ...rates, base: v }; save('ledger.rates', rates); }
   pushSettings(); renderAll();
 }
 
@@ -2841,7 +2871,8 @@ const aurora = (() => {
       { group: 'Look', emo: currentTheme() === 'dark' ? '☀️' : '🌙', label: currentTheme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode', run: () => toggleTheme() },
       { group: 'Look', emo: '🎨', label: 'Open Appearance', run: () => openAppearanceSheet() },
       { group: 'Look', emo: '🏦', label: 'Switch to the Classic style', run: () => setSkin('classic') },
-      { group: 'Account', emo: '👤', label: 'Account', run: () => openAccountSheet() });
+      { group: 'Account', emo: '👤', label: 'Account', run: () => openAccountSheet() },
+      { group: 'Do', emo: '🏧', label: 'Cash in / out', run: () => openTransferSheet() });
     return list;
   }
   function score(label, q) {
@@ -3639,7 +3670,7 @@ function beginView(name) {
 /* ══════════════════════════ data ══════════════════════════ */
 async function refreshAll(first = false) {
   if (!user) return;
-  const missionsLoad = loadMissions(), tripsLoad = loadTrips(), eventsLoad = loadEvents();
+  const missionsLoad = loadMissions(), tripsLoad = loadTrips(), eventsLoad = loadEvents(), transfersLoad = loadTransfers();
   const [e, t, g, th, p, ac, sn] = await Promise.all([
     db.from('entries').select('*').order('date', { ascending: false }).order('created_at', { ascending: false }),
     db.from('trades').select('*').order('trade_date', { ascending: false }).order('created_at', { ascending: false }),
@@ -3662,7 +3693,7 @@ async function refreshAll(first = false) {
   cache.priceStamp = stamps.length ? stamps[stamps.length - 1] : null;
   cache.accounts  = ac.data || [];
   cache.snapshots = sn.data || [];
-  await missionsLoad; await tripsLoad; await eventsLoad;
+  await missionsLoad; await tripsLoad; await eventsLoad; await transfersLoad;
   renderAll();
   if (first) welcome.afterLoad(() => playIntro(ui.view));
 }
@@ -3862,12 +3893,12 @@ function renderExpenses() {
 function stepDay(n) { ui.day = shiftDays(ui.day, n); ui.month = ui.day.slice(0, 7); renderExpenses(); }
 /* a soft colour for each category, used by the Mint style behind the emoji */
 const CAT_TINT = { 'Restaurant': '#FF7A66', 'Food Order': '#FF9F43', 'Market': '#2EE6B0', 'Meat': '#FF5C7A', 'Cigarettes': '#9AA5B8', 'Transport': '#5AB8FF', 'Trip': '#4FD1FF',
-  'Shopping': '#FF9BC2', 'Health': '#4BE38C', 'Entertainment': '#B89CFF', 'Housing': '#8FB4FF', 'Monthly Payments': '#FFC94A', 'Date & Romantic': '#FF6FA8', 'Laundry': '#7BE0FF', 'Barber': '#D7A97A', 'Other': '#8C96A8' };
+  'Shopping': '#FF9BC2', 'Health': '#4BE38C', 'Entertainment': '#B89CFF', 'Housing': '#8FB4FF', 'Monthly Payments': '#FFC94A', 'Date & Romantic': '#FF6FA8', 'Laundry': '#7BE0FF', 'Barber': '#D7A97A', 'Fees': '#A0A8B8', 'Other': '#8C96A8' };
 function catTint(e) { return e?.type === 'income' ? '#4BE38C' : CAT_TINT[e?.category] || '#8C96A8'; }
 function entryRow(e) {
   const cur = e.currency || 'GBP', isIn = e.type === 'income';
   const key = e.date + '|' + e.description + '|' + num(e.amount);
-  const x = shown(e.amount, cur), sign = isIn ? '+' : '−';
+  const sign = isIn ? '+' : '−';
   const canEdit = e.id != null;
   return h('div', { class: 'row' + (ui.flashKey === key ? ' row-new' : '') + (canEdit ? ' row-edit' : ''),
       onclick: canEdit ? ev => { if (!ev.target.closest('button')) editEntry(e); } : null },
@@ -3875,8 +3906,7 @@ function entryRow(e) {
       onkeydown: ev => { if ((ev.key === 'Enter' || ev.key === ' ') && canEdit) { ev.preventDefault(); editEntry(e); } } }, emojiFor(e)),
     h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, e.description), h('div', { class: 'row-sub' }, catLabel(e), (() => { const l = entryLink(e), a = l && acctById(l.a); return a ? h('span', { class: 'acct-tag' }, (isIn ? 'into ' : 'from ') + a.name) : null; })(), layerBadge(e))),
     h('div', null,
-      h('div', { class: 'amt' + (isIn ? ' in' : '') }, sign + money(x.v, x.cur)),
-      x.cur !== cur ? h('div', { class: 'amt-sub', title: 'What you entered' }, sign + money(e.amount, cur)) : null),
+      h('div', { class: 'amt' + (isIn ? ' in' : '') }, sign + money(num(e.amount), cur))),
     delBtn(() => removeEntry(e), 'Delete ' + e.description));
 }
 /* the month in one currency: everything converted at your rates */
@@ -4309,6 +4339,7 @@ function renderNetWorth() {
   const linkedSome = cache.entries.some(e => entryLink(e));
   root.appendChild(sectionWith('Cash and bank', 'Type a new balance in the box, or tap an account to add or take money. Expenses and income you link to an account change it for you.',
     acctCol() === false && cache.accounts.length ? h('button', { class: 'btn btn-ghost sm', onclick: openAcctSetupSheet }, linkedSome ? 'Sync links' : 'Link setup') : null, acctList));
+  if (cache.accounts.length >= 2) root.appendChild(transfersSection());
 
   /* snapshot */
   const dateIn = h('input', { class: 'input', type: 'date', value: todayStr() });
@@ -9222,7 +9253,8 @@ function openEntrySheet(preset = {}) {
         h('div', { class: 'pill-grid' }, TRIP_TRANSPORT.map(sb => h('button', { type: 'button', class: 'pill' + (st.sub === sb ? ' on' : ''), onclick: () => { st.sub = st.sub === sb ? 'Transport' : sb; paintTrip(); } },
           h('span', { class: 'emo', 'aria-hidden': 'true' }, SUB_EMOJI[sb] || CAT_EMOJI[sb] || ''), sb)))) : null]);
   };
-  const typeSeg = seg([['expense', 'Expense', 'out'], ['income', 'Income', 'in']], st.type, v => {
+  const typeSeg = seg([['expense', 'Expense', 'out'], ['income', 'Income', 'in'], ['transfer', '⇄ Cash in/out']], st.type, v => {
+    if (v === 'transfer') { closeSheet(true); setTimeout(() => openTransferSheet(), 60); return; }
     st.type = v; st.cat = null; st.sub = null; paintCats(); paintSubs(); paintTrip(); paintCur(); paintAcct();
   }, { full: true });
   paintCats(); paintSubs(); paintTrip(); paintCur(); paintAcct();
@@ -9540,6 +9572,172 @@ async function removeEntry(e) {
   const m = load('ledger.entryAcct', {}); if (m[e.id]) { delete m[e.id]; save('ledger.entryAcct', m); }
   toast(msg); refreshAll();
 }
+/* ══════════════════════════ cash in and out: moving money between your accounts ══════════════════════════
+   A transfer is not spending. It takes money out of one account and puts it into another:
+     from  −  amount taken out, and the commission
+     to    +  amount that arrived (can differ when the currency changes)
+   The commission is saved as an expense under Fees, linked to the "from" account,
+   so it shows in your spending and deleting it puts the money back. Undo reverses everything. */
+const TRANSFERS_SQL = `-- FD Finance: cash in and out between your accounts. Run this once in Supabase, SQL Editor, New query.
+create table if not exists public.transfers (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  date date not null default current_date,
+  from_account text not null,
+  to_account text not null,
+  amount_out numeric not null check (amount_out > 0),
+  amount_in numeric not null check (amount_in > 0),
+  fee numeric not null default 0 check (fee >= 0),
+  fee_entry text,
+  note text,
+  created_at timestamptz not null default now()
+);
+create index if not exists transfers_user_date on public.transfers (user_id, date);
+alter table public.transfers enable row level security;
+drop policy if exists "transfers are yours" on public.transfers;
+create policy "transfers are yours" on public.transfers
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);`;
+let trStore = 'idle';   // idle, db, missing
+const isMissingTransfers = e => ['PGRST205', '42P01', 'PGRST106'].includes(e?.code) || /transfers/i.test(e?.message || '') && /(could not find|does not exist|schema cache)/i.test(e?.message || '');
+async function loadTransfers() {
+  const { data, error } = await db.from('transfers').select('*').order('date', { ascending: false }).order('created_at', { ascending: false }).limit(200);
+  if (error) { trStore = isMissingTransfers(error) ? 'missing' : 'db'; cache.transfers = []; return; }
+  trStore = 'db'; cache.transfers = data || [];
+}
+function openTransferSheet(preset = {}) {
+  if (cache.accounts.length < 2) return toast('Add at least two accounts in Net worth first, like your bank and your cash', 'error');
+  if (trStore === 'missing') return openTransferSetupSheet();
+  const accts = cache.accounts;
+  const cash = accts.find(a => a.kind === 'cash');
+  const st = { from: String(preset.from || (accts.find(a => a.kind !== 'cash') || accts[0]).id), to: null, date: todayStr(), autoIn: true };
+  st.to = String(preset.to || (cash && String(cash.id) !== st.from ? cash.id : accts.find(a => String(a.id) !== st.from).id));
+  const A = id => acctById(id);
+  const out = h('input', { class: 'amount-input', type: 'text', inputmode: 'decimal', placeholder: '0.00', autocomplete: 'off', 'aria-label': 'Amount taken out' });
+  const inn = h('input', { class: 'input', type: 'text', inputmode: 'decimal', placeholder: '0.00', autocomplete: 'off', 'aria-label': 'Amount that arrived' });
+  const fee = h('input', { class: 'input', type: 'text', inputmode: 'decimal', placeholder: '0.00', autocomplete: 'off', 'aria-label': 'Commission' });
+  const note = input({ type: 'text', placeholder: 'ATM on campus, exchange office…', maxlength: 120 });
+  const date = input({ type: 'date', value: st.date, max: todayStr() });
+  const fromBox = h('div', { class: 'pill-grid' }), toBox = h('div', { class: 'pill-grid' });
+  const outCur = h('span', { class: 'tr-cur' }), inCur = h('span', { class: 'tr-cur' }), feeCur = h('span', { class: 'tr-cur' });
+  const inWrap = h('div', { class: 'field' }), summary = h('div', { class: 'tr-sum' });
+  const pills = (box, key, other) => { clear(box); accts.forEach(a => { const id = String(a.id); box.appendChild(h('button', { type: 'button', class: 'pill' + (st[key] === id ? ' on' : ''), disabled: id === st[other] || null,
+    onclick: () => { st[key] = id; paint(); } }, h('span', { class: 'emo', 'aria-hidden': 'true' }, (ACCOUNT_KINDS[a.kind] || ACCOUNT_KINDS.other)[0]), a.name, h('small', null, money(num(a.balance), a.currency)))); }); };
+  const same = () => A(st.from)?.currency === A(st.to)?.currency;
+  const fillIn = () => {
+    if (!st.autoIn) return;
+    const o = parseAmount(out.value), f = A(st.from), t = A(st.to);
+    if (!(o > 0) || !f || !t) { inn.value = ''; return; }
+    const v = same() ? o : conv(o, f.currency, t.currency);
+    inn.value = Number.isFinite(v) ? String(Math.round(v * 100) / 100) : '';
+  };
+  const paintSum = () => {
+    clear(summary);
+    const f = A(st.from), t = A(st.to), o = parseAmount(out.value), i = same() ? o : parseAmount(inn.value), c = parseAmount(fee.value) || 0;
+    if (!f || !t || !(o > 0)) return;
+    summary.append(
+      h('div', { class: 'tr-line' }, h('span', null, f.name), h('b', { class: 'out' }, '−' + money(o + c, f.currency)), h('small', null, 'now ' + money(num(f.balance), f.currency) + ' → ' + money(num(f.balance) - o - c, f.currency))),
+      h('div', { class: 'tr-line' }, h('span', null, t.name), h('b', { class: 'in' }, i > 0 ? '+' + money(i, t.currency) : '…'), h('small', null, i > 0 ? 'now ' + money(num(t.balance), t.currency) + ' → ' + money(num(t.balance) + i, t.currency) : '')),
+      c > 0 ? h('div', { class: 'tr-line fee' }, h('span', null, '🏧 Commission, saved as an expense'), h('b', { class: 'out' }, money(c, f.currency))) : null);
+  };
+  const paint = () => {
+    if (st.to === st.from) st.to = String(accts.find(a => String(a.id) !== st.from).id);
+    pills(fromBox, 'from', 'to'); pills(toBox, 'to', 'from');
+    const f = A(st.from), t = A(st.to);
+    outCur.textContent = SYM[f.currency] || f.currency; inCur.textContent = SYM[t.currency] || t.currency; feeCur.textContent = SYM[f.currency] || f.currency;
+    clear(inWrap);
+    if (!same()) inWrap.append(h('span', { class: 'field-label' }, 'Amount that arrived in ' + t.name), h('div', { class: 'tr-amt' }, inCur, inn),
+      h('div', { class: 'hint' }, 'Filled from today\u2019s rate. Change it to what you really got.'));
+    fillIn(); paintSum();
+  };
+  out.addEventListener('input', () => { fillIn(); paintSum(); });
+  inn.addEventListener('input', () => { st.autoIn = !inn.value; paintSum(); });
+  fee.addEventListener('input', paintSum);
+  const go = h('button', { class: 'btn btn-primary' }, 'Move money');
+  go.addEventListener('click', async () => {
+    const f = A(st.from), t = A(st.to), o = parseAmount(out.value), i = same() ? o : parseAmount(inn.value), c = parseAmount(fee.value) || 0;
+    if (!(o > 0)) return shake(out);
+    if (!(i > 0)) return shake(inn);
+    if (c < 0) return shake(fee);
+    go.disabled = true; go.textContent = 'Moving…';
+    const d = date.value || todayStr();
+    /* the commission is an expense, linked to the "from" account */
+    let feeId = null;
+    if (c > 0) {
+      const row = { user_id: user.id, date: d, type: 'expense', amount: c, currency: f.currency, description: 'Commission: ' + f.name + ' → ' + t.name, category: 'Fees', subcategory: t.kind === 'cash' ? 'ATM' : f.currency !== t.currency ? 'Exchange' : 'Transfer' };
+      const hasCol = acctCol();
+      if (hasCol) { row.account_id = String(f.id); row.account_amount = -c; }
+      const { data, error } = await db.from('entries').insert([row]).select('id').single();
+      if (error) { go.disabled = false; go.textContent = 'Move money'; return toast('Could not save the commission: ' + error.message, 'error'); }
+      feeId = data?.id ?? null;
+      if (!hasCol && feeId != null) { const m = load('ledger.entryAcct', {}); m[feeId] = { a: String(f.id), v: -c }; save('ledger.entryAcct', m); }
+    }
+    const { error } = await db.from('transfers').insert([{ user_id: user.id, date: d, from_account: String(f.id), to_account: String(t.id), amount_out: o, amount_in: i, fee: c, fee_entry: feeId != null ? String(feeId) : null, note: note.value.trim() || null }]);
+    if (error) {
+      if (feeId != null) await db.from('entries').delete().eq('id', feeId);
+      go.disabled = false; go.textContent = 'Move money';
+      if (isMissingTransfers(error)) { trStore = 'missing'; closeSheet(); return openTransferSetupSheet(); }
+      return toast('Could not save: ' + error.message, 'error');
+    }
+    await moveBalance(f.id, -(o + c)); await moveBalance(t.id, i);
+    closeSheet();
+    toast('Moved ' + money(o, f.currency) + ' from ' + f.name + ' to ' + t.name + (c ? ', commission ' + money(c, f.currency) : ''));
+    refreshAll();
+  });
+  openSheet('Cash in / out', h('div', null,
+    h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'From'), fromBox),
+    h('div', { class: 'tr-arrow', 'aria-hidden': 'true' }, '↓'),
+    h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'To'), toBox),
+    h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Amount taken out'), h('div', { class: 'tr-amt big' }, outCur, out)),
+    inWrap,
+    h('div', { class: 'ev-dt' }, h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Commission (optional)'), h('div', { class: 'tr-amt' }, feeCur, fee)), field('Date', date)),
+    field('Note', note),
+    summary),
+    { onOpen: () => out.focus(), footer: h('div', { class: 'foot-row' }, go) });
+  paint();
+}
+async function undoTransfer(tr) {
+  const f = acctById(tr.from_account), t = acctById(tr.to_account);
+  const feeLive = tr.fee_entry && cache.entries.some(e => String(e.id) === String(tr.fee_entry)) ? num(tr.fee) : 0;
+  if (!confirm('Undo this transfer? ' + (f ? money(num(tr.amount_out) + feeLive, f.currency) + ' goes back to ' + f.name : '') + (t ? ' and ' + money(num(tr.amount_in), t.currency) + ' comes off ' + t.name : '') + '.')) return;
+  const { error } = await db.from('transfers').delete().eq('id', tr.id);
+  if (error) return toast('Could not undo: ' + error.message, 'error');
+  if (tr.fee_entry) { await db.from('entries').delete().eq('id', tr.fee_entry); const m = load('ledger.entryAcct', {}); if (m[tr.fee_entry]) { delete m[tr.fee_entry]; save('ledger.entryAcct', m); } }
+  /* the commission comes back only if its expense was still there (deleting that expense already gave it back) */
+  const feeBack = tr.fee_entry && cache.entries.some(e => String(e.id) === String(tr.fee_entry)) ? num(tr.fee) : 0;
+  if (f) await moveBalance(f.id, num(tr.amount_out) + feeBack);
+  if (t) await moveBalance(t.id, -num(tr.amount_in));
+  toast('Transfer undone'); refreshAll();
+}
+function transfersSection() {
+  if (trStore === 'missing') return section('Cash in / out', 'Move money between your accounts, like taking cash out of the bank.',
+    h('div', { class: 'callout' }, h('span', { class: 'emo', 'aria-hidden': 'true' }, '🏧'), h('div', null, h('div', { class: 'callout-title' }, 'One quick setup first'),
+      h('p', null, 'Run one SQL in Supabase so your transfers are saved and can be undone.'),
+      h('button', { class: 'btn btn-primary sm', style: { marginTop: '10px' }, onclick: openTransferSetupSheet }, 'Show me how'))));
+  const list = (cache.transfers || []).slice(0, 12);
+  return sectionWith('Cash in / out', 'Money you moved between accounts. It is not spending; only the commission counts as an expense.',
+    h('button', { class: 'btn btn-soft sm', onclick: () => openTransferSheet() }, '⇄ Cash in / out'),
+    list.length ? h('div', { class: 'list' }, list.map(tr => {
+      const f = acctById(tr.from_account), t = acctById(tr.to_account);
+      return h('div', { class: 'row' },
+        h('div', { class: 'bubble emo', 'aria-hidden': 'true' }, t?.kind === 'cash' ? '🏧' : '⇄'),
+        h('div', { class: 'row-main' }, h('div', { class: 'row-title' }, (f?.name || 'Deleted account') + ' → ' + (t?.name || 'Deleted account')),
+          h('div', { class: 'row-sub' }, fmtDate(tr.date) + (num(tr.fee) ? ' · commission ' + money(num(tr.fee), f?.currency || 'GBP') : '') + (tr.note ? ' · ' + tr.note : ''))),
+        h('div', null,
+          h('div', { class: 'amt' }, money(num(tr.amount_out), f?.currency || 'GBP')),
+          f && t && f.currency !== t.currency ? h('div', { class: 'amt-sub' }, '→ ' + money(num(tr.amount_in), t.currency)) : null),
+        delBtn(() => undoTransfer(tr), 'Undo this transfer'));
+    })) : h('div', { class: 'hint box' }, 'No transfers yet. Took cash out of the bank? Press Cash in / out.'));
+}
+function openTransferSetupSheet() {
+  openSheet('Set up cash in / out', h('div', null,
+    h('ol', { class: 'm-steps-howto' }, h('li', null, 'Open your FDFinance project on supabase.com.'), h('li', null, 'Go to SQL Editor and click New query.'), h('li', null, 'Paste the text below and press Run.')),
+    h('pre', { class: 'm-sql' }, TRANSFERS_SQL),
+    h('div', { class: 'hint box', style: { marginTop: '12px' } }, 'This adds one table for your transfers. Nothing you saved is changed. Only you can see your rows.')),
+    { footer: h('div', { class: 'foot-row' },
+      h('button', { class: 'btn btn-ghost', onclick: () => copyText(TRANSFERS_SQL) }, 'Copy SQL'),
+      h('button', { class: 'btn btn-primary', onclick: async () => { closeSheet(); await loadTransfers(); renderAll(); if (trStore === 'db') { toast('Ready'); openTransferSheet(); } else toast('Not there yet. Run the SQL, then try again', 'error'); } }, 'I ran it')) });
+}
+
 const ACCTS_SQL = `-- FD Finance: link expenses and income to your accounts. Run this once in Supabase, SQL Editor, New query.
 alter table public.entries add column if not exists account_id text;
 alter table public.entries add column if not exists account_amount numeric;`;
