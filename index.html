@@ -4503,12 +4503,14 @@ function renderHome() {
     !ready ? h('div', { class: 'mc-proj' }, 'Only pounds are counted until you set your exchange rates.') : null);
 
   /* four numbers */
-  const p = netWorthParts(b);
-  const latest = cache.snapshots[0], lastTotal = latest ? snapTotalIn(latest, b) : null;
+  /* each tile speaks the currency of its own page: Net worth, Investments and Gold keep theirs */
+  const bNw = pageCurs().networth || b, bInv = pageCurs().invest || 'USD', bGold = pageCurs().gold || 'USD';
+  const p = netWorthParts(bNw);
+  const latest = cache.snapshots[0], lastTotal = latest ? snapTotalIn(latest, bNw) : null;
   const nwDiff = ready && lastTotal !== null ? p.total - lastTotal : null;
   const hold = buildHoldings().open.filter(x => x.value !== null);
   const invV = hold.reduce((a, x) => a + x.value, 0), invCost = hold.reduce((a, x) => a + x.netUsd, 0), invGain = invV - invCost;
-  const gv = goldValue(), goldB = gv ? conv(gv.v, gv.cur, b) : null;
+  const gv = goldValue(), goldB = gv ? conv(gv.v, gv.cur, bGold) : null;
   const pure = cache.gold.reduce((a, i) => a + pureGrams(i), 0);
   const wkStart = startOfWeek(t), wk = sumBase(spendRows(wkStart, t), b);
   const pwk = sumBase(spendRows(shiftDays(wkStart, -7), shiftDays(t, -7)), b);
@@ -4517,9 +4519,9 @@ function renderHome() {
     h('div', { class: 'tile-val' }, value),
     note ? h('div', { class: 'tile-note' + (tone ? ' ' + tone : '') }, note) : null);
   const tiles = h('div', { class: 'tiles' },
-    tile('networth', 'Net worth', 'bank', ready ? money(p.total, b) : 'Set rates', nwDiff !== null ? (nwDiff >= 0 ? '▲ ' : '▼ ') + money(Math.abs(nwDiff), b) + ' since ' + shortDate(latest.snap_date) : 'everything you own', nwDiff === null ? '' : nwDiff >= 0 ? 'pos' : 'neg'),
-    tile('invest', 'Investments', 'trend', hold.length ? money(conv(invV, 'USD', b), b) : '—', hold.length ? (invGain >= 0 ? '▲ ' : '▼ ') + money(Math.abs(conv(invGain, 'USD', b)), b) + ' (' + (invCost ? Math.abs(invGain / invCost * 100).toFixed(1) : '0') + '%) all time' : 'refresh prices to see it', hold.length ? (invGain >= 0 ? 'pos' : 'neg') : ''),
-    tile('gold', 'Gold', 'bars', goldB !== null && Number.isFinite(goldB) ? money(goldB, b) : cache.gold.length ? 'No price yet' : '—', cache.gold.length ? pure.toFixed(2) + ' g of pure gold' : 'nothing added yet'),
+    tile('networth', 'Net worth', 'bank', ready ? money(p.total, bNw) : 'Set rates', nwDiff !== null ? (nwDiff >= 0 ? '▲ ' : '▼ ') + money(Math.abs(nwDiff), bNw) + ' since ' + shortDate(latest.snap_date) : 'everything you own', nwDiff === null ? '' : nwDiff >= 0 ? 'pos' : 'neg'),
+    tile('invest', 'Investments', 'trend', hold.length ? money(conv(invV, 'USD', bInv), bInv) : '—', hold.length ? (invGain >= 0 ? '▲ ' : '▼ ') + money(Math.abs(conv(invGain, 'USD', bInv)), bInv) + ' (' + (invCost ? Math.abs(invGain / invCost * 100).toFixed(1) : '0') + '%) all time' : 'refresh prices to see it', hold.length ? (invGain >= 0 ? 'pos' : 'neg') : ''),
+    tile('gold', 'Gold', 'bars', goldB !== null && Number.isFinite(goldB) ? money(goldB, bGold) : cache.gold.length ? 'No price yet' : '—', cache.gold.length ? pure.toFixed(2) + ' g of pure gold' : 'nothing added yet'),
     tile('expenses', 'This week', 'wallet', money(wk, b), pwk > 0 ? (wk <= pwk ? '▼ ' : '▲ ') + money(Math.abs(wk - pwk), b) + ' against last week' : 'since Monday', pwk > 0 ? (wk <= pwk ? 'pos' : 'neg') : ''));
 
   /* worth knowing */
