@@ -324,8 +324,9 @@ main { max-width: 1120px; margin: 0 auto; min-width: 0; overflow-x: clip; paddin
 .page-action { box-shadow: var(--shadow-soft); }
 .page-actions { display: flex; align-items: center; gap: 10px; flex: none; }
 .report-btn { gap: 7px; }
+.an-tools > .report-btn { align-self: flex-start; }
 .report-btn .rb-short { display: none; }
-@media (max-width: 400px) { .report-btn .rb-long { display: none; } .report-btn .rb-short { display: inline; } }
+@media (max-width: 400px) { .page-head .report-btn .rb-long { display: none; } .page-head .report-btn .rb-short { display: inline; } }
 
 /* report sheet */
 .rp-cards { display: grid; gap: 10px; }
@@ -2224,6 +2225,55 @@ a.pw-val:hover { text-decoration: underline; }
 .tr-line.fee span { font-weight: 500; color: var(--ink-2); font-size: 13px; }
 .pill small { font-size: 11px; color: var(--muted); margin-left: 4px; font-variant-numeric: tabular-nums; }
 .pill.on small { color: inherit; opacity: .75; }
+.acct-pick.need { outline: 2px solid var(--red); outline-offset: 8px; border-radius: 10px; }
+/* ── currency dropdown ── */
+.curp { position: relative; flex: none; display: inline-block; }
+.curp-btn { display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: 600 14px/1 var(--font-ui); cursor: pointer; transition: border-color .15s; }
+.curp-btn:hover, .curp-btn[aria-expanded="true"] { border-color: var(--accent); }
+.curp-btn b { font-size: 18px; }
+.curp-btn i { width: 8px; height: 8px; margin: -4px 1px 0 3px; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .15s; }
+.curp-btn[aria-expanded="true"] i { transform: translateY(4px) rotate(225deg); }
+.curp-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 232px; padding: 6px; border: 1px solid var(--line-2); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--shadow-float); scroll-margin: 12px; }
+[data-skin="aurora"] .curp-menu { background: color-mix(in srgb, var(--sheet-bg) 60%, var(--curp-solid)); --curp-solid: #fff; }
+[data-skin="aurora"][data-theme="dark"] .curp-menu { background: #121d2f; }
+@media (prefers-color-scheme: dark) { [data-skin="aurora"]:not([data-theme="light"]) .curp-menu { background: #121d2f; } }
+.curp-menu[hidden] { display: none; }
+.curp-menu button { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 8px; width: 100%; height: 42px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; color: var(--ink); font: 500 14px/1 var(--font-ui); text-align: left; cursor: pointer; }
+.curp-menu button b { font-size: 16px; text-align: center; }
+.curp-menu button small { color: var(--muted); font-weight: 600; }
+.curp-menu button:hover, .curp-menu button:focus-visible { background: var(--surface-2); outline: none; }
+.curp-menu button.on { background: var(--accent-soft); color: var(--accent-ink); }
+.rw-adj-row ~ .curp .curp-menu, .field-row .curp-menu { left: 0; right: auto; }
+/* ── account cards ── */
+.pay-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); grid-auto-rows: 60px; gap: 8px; }
+.pay-card { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0 12px; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.pay-card:hover:not(:disabled) { border-color: var(--line-2); background: var(--surface-2); }
+.pay-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pay-card.on { border-color: var(--accent); background: var(--accent-soft); }
+.pay-card:disabled { opacity: .38; cursor: default; }
+.pay-card .emo { font-size: 20px; flex: none; }
+.pay-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pay-t b, .pay-t small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pay-t b { font-size: 14px; } .pay-t small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pay-card.on b { color: var(--accent-ink); }
+@media (max-width: 420px) { .pay-cards { grid-template-columns: 1fr 1fr; } .pay-card { padding: 0 10px; gap: 8px; } }
+/* ── contents of Analysis ── */
+.an-toc { margin: 4px 0 20px; padding: 18px 20px 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-soft); }
+.toc-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+.toc-head b { font: 700 18px/1.2 var(--font-display); } .toc-head small { color: var(--muted); font-size: 13px; }
+.toc-list { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 34px; }
+.toc-list li { break-inside: avoid; }
+.toc-list button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font: 600 14.5px/1.25 var(--font-ui); text-align: left; cursor: pointer; }
+.toc-list button:hover { background: var(--surface-2); } .toc-list button:focus-visible { outline: 2px solid var(--accent); }
+.toc-n { width: 20px; flex: none; color: var(--accent-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.toc-dots { flex: 1; min-width: 14px; height: 0; border-bottom: 2px dotted var(--line-2); transform: translateY(4px); }
+.toc-go { color: var(--muted); }
+@media (max-width: 700px) { .toc-list { column-gap: 10px; } .an-toc { padding: 14px 12px 8px; margin-bottom: 14px; } .toc-list button { font-size: 13px; gap: 5px; padding: 0 2px; min-height: 42px; } .toc-dots, .toc-go { display: none; } .toc-n { width: 18px; } }
+#view-analysis section { scroll-margin-top: 24px; }
+@media (max-width: 1023px) { #view-analysis section { scroll-margin-top: 84px; } }
+@keyframes tocHit { from { box-shadow: 0 0 0 10px var(--accent-soft); background-color: var(--accent-soft); } }
+.toc-hit { animation: tocHit 1.4s .35s ease-out; border-radius: 12px; }
+@media (prefers-reduced-motion: reduce) { .toc-hit { animation: none; } }
 /* ── the welcome ──
    Every moving part here uses only transform and opacity, which the graphics chip animates on its own,
    so the greeting stays smooth even while the app is busy loading behind it. */
@@ -2471,7 +2521,20 @@ function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offs
 
 /* ══════════════════════════ format helpers ══════════════════════════ */
 const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
-function parseAmount(v) { const n = parseFloat(String(v ?? '').replace(/\s/g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; }
+/* quantities, grams and exchange rates: a comma is always a decimal point */
+function parseNum(v) { const n = parseFloat(String(v ?? '').replace(/\s/g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; }
+/* money, however you write it: 1250.50  1,250.50  1.250,50  1250,50  1,250  £12 */
+function parseAmount(v) {
+  let t = String(v ?? '').replace(/[\s£$€₼₺]/g, '').replace(/^−/, '-');
+  const c = t.lastIndexOf(','), d = t.lastIndexOf('.');
+  if (c >= 0 && d >= 0) t = c > d ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+  else if (c >= 0) t = /^-?[1-9]\d{0,2}(,\d{3})+$/.test(t) ? t.replace(/,/g, '') : t.replace(',', '.');
+  else if ((t.match(/\./g) || []).length > 1) t = t.replace(/\./g, '');
+  const n = parseFloat(t);
+  return Number.isFinite(n) ? n : 0;
+}
+/* a box that must hold a number: empty or words is not zero */
+const hasNumber = v => /\d/.test(String(v ?? ''));
 function money(n, cur, dp = 2) {
   const v = Math.abs(num(n)).toLocaleString('en-GB', { minimumFractionDigits: dp, maximumFractionDigits: dp });
   return (num(n) < 0 ? '−' : '') + (SYM[cur] || '') + v;
@@ -2543,7 +2606,8 @@ function fromAzn(a, cur, r = rates) {
   return NaN;
 }
 function tryPerUsd() { return num(trGold?.usdTry) > 0 ? num(trGold.usdTry) : null; }
-function conv(a, from, to, r = rates) { return fromAzn(toAzn(a, from, r), to, r); }
+/* no rate means NaN ("unknown"), never 0: a missing rate must not turn real money into nothing */
+function conv(a, from, to, r = rates) { if (from === to) return num(a); const m = toAzn(a, from, r); return Number.isFinite(m) ? fromAzn(m, to, r) : NaN; }
 
 /* show an amount in the chosen currency when it can be converted, otherwise as it is */
 function shown(a, from) {
@@ -2872,6 +2936,7 @@ const aurora = (() => {
       { group: 'Look', emo: '🎨', label: 'Open Appearance', run: () => openAppearanceSheet() },
       { group: 'Look', emo: '🏦', label: 'Switch to the Classic style', run: () => setSkin('classic') },
       { group: 'Account', emo: '👤', label: 'Account', run: () => openAccountSheet() },
+      { group: 'Do', emo: '📄', label: 'Expenses PDF', run: () => openEntriesPdf() },
       { group: 'Do', emo: '🏧', label: 'Cash in / out', run: () => openTransferSheet() });
     return list;
   }
@@ -3073,7 +3138,7 @@ function openSheet(title, body, { onOpen, footer } = {}) {
   scroller.addEventListener('focusin', e => {
     const el = e.target;
     if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
-    setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 320);
+    setTimeout(() => { if (document.activeElement === el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }, 320);
   });
 
   /* swipe the top of the sheet down to close it */
@@ -3400,6 +3465,8 @@ function pageHead(view, action, extra = null) {
       action ? h('button', { class: 'btn btn-primary page-action', onclick: action.onclick },
         h('span', { class: 'plus', 'aria-hidden': 'true' }, '+'), action.label) : null));
 }
+const entriesPdfBtn = (get = () => ({})) => h('button', { class: 'btn btn-ghost sm report-btn', title: 'Make a PDF list of your expenses', onclick: () => openEntriesPdf(get()) },
+  h('span', { class: 'emo', 'aria-hidden': 'true' }, '📄'), h('span', { class: 'rb-long' }, 'Expenses PDF'), h('span', { class: 'rb-short' }, 'PDF'));
 const reportBtn = from => h('button', { class: 'btn btn-ghost sm report-btn', title: 'Make a PDF of your investments and gold', onclick: () => openReportSheet(from) },
   h('span', { class: 'emo', 'aria-hidden': 'true' }, '📄'), h('span', { class: 'rb-long' }, 'Generate document'), h('span', { class: 'rb-short' }, 'PDF'));
 function section(title, note, ...body) {
@@ -3437,6 +3504,47 @@ function seg(options, value, onChange, { full = false, cls = '' } = {}) {
   options.forEach(([v, label, extra]) => wrap.appendChild(h('button', { type: 'button', role: 'radio', dataset: { v }, class: extra || '', onclick: () => { render(v); onChange(v); } }, label)));
   render(value);
   return wrap;
+}
+/* one button that opens a list of currencies */
+const CUR_FULL = { GBP: 'British pound', AZN: 'Azerbaijani manat', USD: 'US dollar', EUR: 'Euro', TRY: 'Turkish lira' };
+function curPicker(list, value, onChange) {
+  let val = value;
+  const wrap = h('div', { class: 'curp' });
+  const btn = h('button', { type: 'button', class: 'curp-btn', 'aria-haspopup': 'listbox', 'aria-expanded': 'false' });
+  const menu = h('div', { class: 'curp-menu', role: 'listbox', 'aria-label': 'Currency', hidden: true });
+  const paint = () => {
+    clear(btn); btn.append(h('b', null, SYM[val]), h('span', null, val), h('i', { 'aria-hidden': 'true' }));
+    btn.setAttribute('aria-label', 'Currency: ' + CUR_FULL[val] + '. Press to change');
+    clear(menu); list.forEach(c => menu.appendChild(h('button', { type: 'button', role: 'option', 'aria-selected': c === val, dataset: { v: c }, class: c === val ? 'on' : '', onclick: () => { val = c; close(true); paint(); onChange(c); } },
+      h('b', null, SYM[c]), h('span', null, CUR_FULL[c]), h('small', null, c))));
+  };
+  const away = e => { if (!wrap.contains(e.target)) close(); };
+  const close = focus => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', away, true); if (focus) btn.focus({ preventScroll: true }); };
+  btn.addEventListener('click', () => {
+    if (!menu.hidden) return close();
+    menu.hidden = false; btn.setAttribute('aria-expanded', 'true');
+    document.addEventListener('pointerdown', away, true);
+    menu.scrollIntoView({ block: 'nearest' });
+    menu.querySelector('.on')?.focus({ preventScroll: true });
+  });
+  wrap.addEventListener('keydown', e => {
+    if (menu.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return close(true); }   // closes the list, not the whole sheet
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const all = [...menu.children], i = all.indexOf(document.activeElement);
+    all[(i + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length].focus();
+  });
+  paint(); wrap.append(btn, menu);
+  return wrap;
+}
+/* your accounts as equal cards. none: also offer "None". off: an account id that cannot be picked here */
+function acctCards(value, onPick, { none = false, off = null } = {}) {
+  const card = (id, emo, name, sub, on) => h('button', { type: 'button', class: 'pay-card' + (on ? ' on' : ''), role: 'radio', 'aria-checked': on, disabled: (off !== null && String(id) === String(off)) || null, title: name, onclick: () => onPick(id) },
+    h('span', { class: 'emo', 'aria-hidden': 'true' }, emo), h('span', { class: 'pay-t' }, h('b', null, name), h('small', null, sub)));
+  return h('div', { class: 'pay-cards', role: 'radiogroup' },
+    cache.accounts.map(a => card(a.id, (ACCOUNT_KINDS[a.kind] || ACCOUNT_KINDS.other)[0], a.name, money(num(a.balance), a.currency), value != null && String(value) === String(a.id))),
+    none ? card(null, '🚫', 'None', 'Not linked', value === null) : null);
 }
 function input(props) { return h('input', Object.assign({ class: 'input' }, props)); }
 let fieldSeq = 0;
@@ -3490,7 +3598,7 @@ function openPasswordSheet(fromLink = false) {
     b.el, err), { onOpen: () => a.inp.focus(), footer: h('div', { class: 'foot-row' }, save) });
 }
 /* a different person on this device: forget the last person's personal bits first (chat, limit, account picks) */
-const PERSONAL_KEYS = ['ledger.askChat', 'ledger.dailyLimit', 'ledger.entryAcct', 'ledger.lastAcct', 'ledger.anAcct', 'ledger.anFilter', 'ledger.missions', 'ledger.trips'];
+const PERSONAL_KEYS = ['ledger.askChat', 'ledger.dailyLimit', 'ledger.entryAcct', 'ledger.lastAcct', 'ledger.anAcct', 'ledger.anFilter', 'ledger.missions', 'ledger.trips', 'ledger.events', 'ledger.runway', 'ledger.pageCur', 'ledger.lens'];
 function samePersonOrReset(u) {
   const prev = load('ledger.lastUser', null);
   save('ledger.lastUser', u.id);
@@ -3526,6 +3634,7 @@ function enterApp(u) {
   refreshAll(true);
 }
 function leaveApp() {
+  dataReady = false; refreshSeq++;
   passForget();
   user = null;
   cache = emptyCache();
@@ -3668,35 +3777,66 @@ function beginView(name) {
 }
 
 /* ══════════════════════════ data ══════════════════════════ */
+/* Supabase sends at most 1,000 rows at a time, so long lists are read page by page */
+async function readAll(make) {
+  let all = [];
+  for (let from = 0; ; from += 1000) {
+    const r = await make().range(from, from + 999);
+    if (r.error) return r;
+    all = all.concat(r.data || []);
+    if ((r.data || []).length < 1000) return { data: all, error: null };
+  }
+}
+let dataReady = false, refreshSeq = 0, lastRefresh = 0, firstWaiting = false;   // dataReady: your entries and accounts have really arrived
+const onReady = new Set();                                 // an open Add sheet waits here for the accounts
 async function refreshAll(first = false) {
   if (!user) return;
-  const missionsLoad = loadMissions(), tripsLoad = loadTrips(), eventsLoad = loadEvents(), transfersLoad = loadTransfers();
+  if (first) firstWaiting = true;
+  const seq = ++refreshSeq, who = user.id;
+  const missionsLoad = loadMissions(), tripsLoad = loadTrips(), eventsLoad = loadEvents(), transfersLoad = loadTransfers(), bookLoad = checkBook();
   const [e, t, g, th, p, ac, sn] = await Promise.all([
-    db.from('entries').select('*').order('date', { ascending: false }).order('created_at', { ascending: false }),
-    db.from('trades').select('*').order('trade_date', { ascending: false }).order('created_at', { ascending: false }),
+    readAll(() => db.from('entries').select('*').order('date', { ascending: false }).order('created_at', { ascending: false }).order('id')),
+    readAll(() => db.from('trades').select('*').order('trade_date', { ascending: false }).order('created_at', { ascending: false }).order('id')),
     db.from('gold_items').select('*').order('buy_date', { ascending: false }),
     db.from('thesis').select('*').order('ticker'),
     db.from('prices').select('*'),
     db.from('accounts').select('*').order('sort_order').order('id'),
     db.from('networth_snapshots').select('*').order('snap_date', { ascending: false }),
   ]);
+  if (!user || user.id !== who) return;
+  /* a newer refresh is on its way: this answer may be from before your last save, so do not use it */
+  if (seq !== refreshSeq) return;
   const bad = [e, t, g, th, p, ac, sn].find(r => r.error);
-  if (bad) toast('Could not load everything: ' + bad.error.message, 'error');
-  cache.entries   = (e.data || []).map(x => x.subcategory === 'Metro' ? { ...x, subcategory: 'Subway' } : x);   /* Metro was renamed to Subway */
-  cache.trades    = t.data || [];
-  cache.gold      = g.data || [];
-  cache.thesis    = th.data || [];
+  if (bad) toast('Could not load everything: ' + bad.error.message + '. Showing what was there before', 'error');
+  /* a list that failed to load keeps what it had. It never turns into an empty one */
+  if (!e.error) cache.entries = (e.data || []).map(x => x.subcategory === 'Metro' ? { ...x, subcategory: 'Subway' } : x);   /* Metro was renamed to Subway */
+  if (!t.error) cache.trades = t.data || [];
+  if (!g.error) cache.gold = g.data || [];
+  if (!th.error) cache.thesis = th.data || [];
   applySettings(p.data, p.error);
-  const shareRows = (p.data || []).filter(r => !isSettingRow(r.ticker));
-  cache.prices    = Object.fromEntries(shareRows.map(r => [r.ticker, Number(r.price)]));
-  const stamps    = shareRows.map(r => r.updated_at).filter(Boolean).sort();
-  cache.priceStamp = stamps.length ? stamps[stamps.length - 1] : null;
-  cache.accounts  = ac.data || [];
-  cache.snapshots = sn.data || [];
+  if (!p.error) {
+    const shareRows = (p.data || []).filter(r => !isSettingRow(r.ticker));
+    cache.prices    = Object.fromEntries(shareRows.map(r => [r.ticker, Number(r.price)]));
+    const stamps    = shareRows.map(r => r.updated_at).filter(Boolean).sort();
+    cache.priceStamp = stamps.length ? stamps[stamps.length - 1] : null;
+  }
+  if (!ac.error) cache.accounts = ac.data || [];
+  if (!sn.error) cache.snapshots = sn.data || [];
+  if (!e.error && !ac.error) { dataReady = true; lastRefresh = Date.now(); [...onReady].forEach(f => f()); }
+  await bookLoad;
   await missionsLoad; await tripsLoad; await eventsLoad; await transfersLoad;
   renderAll();
-  if (first) welcome.afterLoad(() => playIntro(ui.view));
+  if (firstWaiting) { firstWaiting = false; welcome.afterLoad(() => playIntro(ui.view)); }
 }
+/* coming back to the app after a while: load again, so a phone never works with yesterday's balances or date */
+let seenDay = todayStr();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !user || !booted) return;
+  const t = todayStr();
+  if (t !== seenDay) { if (ui.day === seenDay) { ui.day = t; ui.month = t.slice(0, 7); } if (calUi.day === seenDay) { calUi.day = t; calUi.month = t.slice(0, 7); } seenDay = t; }
+  const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
+  if (Date.now() - lastRefresh > 60000 && !openSheetEl && !typing) refreshAll();
+});
 /* Only the page you are looking at is rebuilt. The others are marked out of date and rebuilt
    when you open them, so saving or refreshing never waits for pages you cannot see. */
 const PAGE_RENDER = { home: () => renderHome(), expenses: () => renderExpenses(), invest: () => renderInvest(), gold: () => renderGold(),
@@ -3804,7 +3944,7 @@ const ENTRY_CURS = ['GBP', 'AZN', 'USD', 'EUR', 'TRY'];
 const EXP_CURS = ['GBP', 'AZN', 'USD', 'EUR', 'TRY'];
 function renderExpenses() {
   const root = beginView('expenses');
-  root.appendChild(pageHead('expenses', { label: 'Add', onclick: () => openEntrySheet() }));
+  root.appendChild(pageHead('expenses', { label: 'Add', onclick: () => openEntrySheet() }, cache.entries.length ? entriesPdfBtn() : null));
   root.appendChild(currencyBar());
   const ready = ratesReady(), b = base();
 
@@ -3832,7 +3972,7 @@ function renderExpenses() {
     nums = total > 0 || !stuck.length ? countEl(total, v => money(v, b)) : stuck.map(c => countEl(out[c], v => money(v, c)));
     if (outCurs.some(c => c !== b)) subBits = [outCurs.map((c, i) => [i ? h('span', { 'aria-hidden': 'true' }, '+') : null, h('span', { class: 'chip neutral' }, money(out[c], c))]),
       h('span', null, stuck.length ? 'no rate for ' + stuck.map(c => SYM[c]).join(' ') + ' yet, tap ↻ Live rates' : 'converted at your rates')];
-    const inTotal = inCurs.reduce((a, c) => a + conv(inc[c], c, b), 0);
+    const inTotal = inCurs.filter(okC).reduce((a, c) => a + conv(inc[c], c, b), 0);
     inBits = inTotal > 0 ? h('span', { class: 'chip good' }, signed(inTotal, b) + ' in') : null;
   } else {
     if (outCurs.length) nums = outCurs.map(c => countEl(out[c], v => money(v, c)));
@@ -4320,11 +4460,14 @@ function renderNetWorth() {
       h('div', { class: 'foot-note' }, 'Investments: ' + money(portfolioUsd(), 'USD') + ' at today’s prices.'))));
   }
 
+  if (bookMode === 'old' && cache.accounts.length) root.appendChild(h('div', { class: 'callout' }, h('span', { class: 'emo', 'aria-hidden': 'true' }, '🛡️'),
+    h('div', null, h('div', { class: 'callout-title' }, 'Turn on safe balances'), h('p', null, 'Run one SQL so an expense and its account balance are always saved together.'),
+      h('button', { class: 'btn btn-primary sm', style: { marginTop: '10px' }, onclick: openBookSheet }, 'Show me how'))));
   const acctList = h('div', { class: 'list' });
   if (!cache.accounts.length) acctList.appendChild(empty('🏦', 'Add your bank accounts and cash so they count toward your net worth.', { label: 'Add an account', onclick: () => openAddAccountSheet() }));
   cache.accounts.forEach(a => {
     const inp = h('input', { class: 'bal-input', type: 'text', inputmode: 'decimal', value: String(num(a.balance)), 'aria-label': 'Balance of ' + a.name });
-    inp.addEventListener('change', () => { const v = parseAmount(inp.value); if (Number.isFinite(v)) saveBalance(a.id, v); });
+    inp.addEventListener('change', () => { if (!hasNumber(inp.value)) { inp.value = String(num(a.balance)); return shake(inp); } saveBalance(a.id, parseAmount(inp.value)); });
     const inBase = conv(a.balance, a.currency, b);
     const [emo] = ACCOUNT_KINDS[a.kind] || ACCOUNT_KINDS.other;
     acctList.appendChild(h('div', { class: 'row' },
@@ -4811,7 +4954,7 @@ function runwayWords(R) {
   if (R.plan) s += ' The plan started on ' + fmtDate(R.plan.start) + ' at ' + money(R.plan.daily, R.b) + ' a day. So far you are ' + money(Math.abs(R.plan.diff), R.b) + (R.plan.diff >= 0 ? ' under' : ' over') + ' the plan.';
   return s;
 }
-/* the card on Home and in Analysis */
+/* the card on Home */
 function runwayCard(where = 'home') {
   const R = runwayData();
   if (!R) return null;
@@ -4854,7 +4997,10 @@ function openRunwaySheet() {
     const a = parseAmount(adjAmt.value), n = adjName.value.trim().replace(/\|/g, '/');
     if (!n) return shake(adjName);
     if (!(a > 0)) return shake(adjAmt);
-    runwayCfg.adj = [...(runwayCfg.adj || []).filter(x => !(x.name === n && x.cur === st.cur)), { name: n, cur: st.cur, amt: st.flow === 'in' ? a : -a }];
+    const item = { name: n, cur: st.cur, amt: st.flow === 'in' ? a : -a };
+    /* same name the other way round: remove the old one from the database too, or it would come back */
+    db.from('prices').delete().eq('ticker', rwAdjTicker({ ...item, amt: -item.amt })).then(() => {});
+    runwayCfg.adj = [...(runwayCfg.adj || []).filter(x => !(x.name === n && x.cur === st.cur)), item];
     rwSave(); reopen();
   };
   const adjRemove = x => {
@@ -4891,7 +5037,7 @@ function openRunwaySheet() {
       : 'You spent more than planned, so the rest has to stretch: ' + money(per, b) + ' a day instead of ' + money(P.daily, b) + '.')),
     h('button', { type: 'button', class: 'btn btn-ghost sm', onclick: () => { if (confirm('Start the plan again from today with ' + money(R.total, b) + '?')) { rwSave({ rebase: true }); reopen(); } } }, '↺ Start over from today')) : null;
   const flowSeg = seg([['in', '+ Still coming'], ['out', '− Still to pay']], st.flow, v => { st.flow = v; }, { full: true });
-  const curSeg = seg(EXP_CURS.map(c => [c, SYM[c]]), st.cur, v => { st.cur = v; });
+  const curSeg = curPicker(EXP_CURS, st.cur, v => { st.cur = v; });
   openSheet('Runway', h('div', null,
     per !== null ? h('div', { class: 'rw-hero' }, h('div', { class: 'rw-big' }, money(per, b), h('small', null, ' a day')), h('div', { class: 'hint' }, 'You can spend this every day until ' + fmtDate(R.end) + '.')) : null,
     field('Spend the money until', end),
@@ -4993,8 +5139,9 @@ function renderAnalysis() {
     h('h1', { class: 'page-title' }, h('span', { class: 'emo', 'aria-hidden': 'true' }, VIEWS.analysis.emoji), VIEWS.analysis.title),
     h('div', { class: 'mode-switch an-mode' }, seg([['spend', '💸 Spending'], ['income', '💰 Income']], anMode, v => { anMode = v; save('ledger.anMode', v); anDay = null; anLimit = 30; renderAnalysis(); }, { full: true }))));
 
+  const toc = h('nav', { class: 'an-toc', 'aria-label': 'Contents' }); root.appendChild(toc);
   root.appendChild(timePicker(r));
-  root.appendChild(h('div', { class: 'an-tools' }, filterBar(type), currencyBar()));
+  root.appendChild(h('div', { class: 'an-tools' }, filterBar(type), currencyBar(), entriesPdfBtn(() => ({ from: r.from, to: end, type, acct: anAcct }))));
   const aside = outsideRows(r.from, r.to).filter(e => e.type === type).length;
   root.appendChild(h('div', { class: 'lens-row' }, lensSwitch(),
     h('span', { class: 'lens-note' }, lens === 'all'
@@ -5010,18 +5157,30 @@ function renderAnalysis() {
   if (!ready) {
     root.appendChild(ratesCallout());
     root.appendChild(separateSection(cache.entries.filter(e => e.date >= r.from && e.date <= r.to)));
-    return;
+    return fillToc(toc, root);
   }
   if (isInc) incomeDashboard(root, { r, end, b, rows, all });
   else spendDashboard(root, { r, end, b, rows, all });
   const ow = outsideSection(r, end, b);
   if (ow) root.appendChild(ow);
-  const rw = runwayCard('analysis');
-  if (rw) root.appendChild(section('Runway', 'How much you can spend a day until your end date, from the accounts and amounts you chose.', rw));
 
   root.appendChild(separateSection(cache.entries.filter(e => e.date >= r.from && e.date <= r.to && matchAll(e))));
   root.appendChild(portfolioChecks(b));
   root.appendChild(askSection());
+  fillToc(toc, root);
+}
+/* the contents page on top: every part of this Analysis, in order. Press one to go there */
+function fillToc(toc, root) {
+  const parts = [];
+  const deck = root.querySelector('.an-deck'); if (deck) parts.push(['Summary', deck]);
+  root.querySelectorAll('.section-title').forEach(t => { const el = t.closest('section'); if (el && !parts.some(p => p[1] === el)) parts.push([t.textContent, el]); });
+  if (parts.length < 2) return toc.remove();
+  toc.append(h('div', { class: 'toc-head' }, h('b', null, 'Contents'), h('small', null, 'Pick a part to jump to it')),
+    h('ol', { class: 'toc-list' }, parts.map(([name, el], i) => h('li', null, h('button', { type: 'button', onclick: () => {
+      el.classList.add('rv-in');
+      el.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'start' });
+      el.classList.remove('toc-hit'); void el.offsetWidth; el.classList.add('toc-hit');
+    } }, h('span', { class: 'toc-n' }, String(i + 1)), h('span', { class: 'toc-t' }, name), h('span', { class: 'toc-dots', 'aria-hidden': 'true' }), h('span', { class: 'toc-go', 'aria-hidden': 'true' }, '↓'))))));
 }
 
 function timePicker(r) {
@@ -5202,19 +5361,9 @@ function spendDashboard(root, { r, end, b, rows, all }) {
     return;
   }
 
-  /* over time, and the pace against last time */
+  /* the pace against last time */
   const byDate = new Map();
   upto.forEach(e => { const v = inBase(e, b); if (Number.isFinite(v)) byDate.set(e.date, (byDate.get(e.date) || 0) + v); });
-  const bk = buckets(r.from, end, byDate);
-  if (bk.items.length) {
-    const avg = bk.items.reduce((a, x) => a + x.value, 0) / bk.items.length;
-    const pick = bk.unit === 'day' ? i => { anDay = bk.items[i].date; anLimit = 30; renderAnalysis(); $('anList')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-      : bk.unit === 'week' ? i => zoomTo('week', bk.items[i].date) : i => zoomTo('month', bk.items[i].date);
-    root.appendChild(section('Spending ' + bk.unitTitle, 'The line is your average ' + bk.unit + '. ' + (finePointer() ? 'Click' : 'Tap twice on') + ' a bar to ' + (bk.unit === 'day' ? 'see that day.' : 'zoom into that ' + bk.unit + '.'),
-      h('div', { class: 'panel' },
-        h('div', { class: 'chart-key' }, h('i', { 'aria-hidden': 'true' }), 'Average ' + money(avg, b) + ' a ' + bk.unit),
-        columnChart({ items: bk.items, cur: b, avg, label: 'Spending ' + bk.unitTitle, onPick: pick }))));
-  }
   const fullPrev = previousRange(r, true);
   if (fullPrev && range.kind !== 'all' && daysBetween(r.from, r.to) >= 4) {
     const pace = paceSeries(r, end, fullPrev, b);
@@ -5293,18 +5442,6 @@ function spendDashboard(root, { r, end, b, rows, all }) {
       h('div', { class: 'panel' }, heatCalendar(r.from, r.to, end, byDate, b, d => { anDay = d; anLimit = 30; renderAnalysis(); $('anList')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, anDay))));
   }
   if (twoB.childNodes.length) root.appendChild(h('div', { class: 'section' }, twoB));
-
-  /* twelve months, with the same filter */
-  const endYm = end.slice(0, 7), months = [];
-  for (let i = 11; i >= 0; i--) {
-    const ym = addMonths(endYm, -i), mb = monthBounds(ym);
-    months.push({ label: monthShort(ym), title: monthLabel(ym), date: ym + '-15', value: sumBase(spendRows(mb.first, mb.last).filter(matchAll), b), highlight: i === 0, note: ym === todayStr().slice(0, 7) ? 'so far' : '' });
-  }
-  if (months.some(m => m.value > 0)) {
-    const full = months.slice(0, -1).filter(m => m.value > 0), avgM = full.length ? full.reduce((a, m) => a + m.value, 0) / full.length : 0;
-    root.appendChild(section('Month by month', 'The 12 months up to ' + monthLabel(endYm) + (avgM ? '. A usual month is about ' + money(avgM, b) + '.' : '.') + ' ' + (finePointer() ? 'Click' : 'Tap twice on') + ' a month to open it.',
-      h('div', { class: 'panel' }, columnChart({ items: months, cur: b, emphasis: true, labelHighlight: true, height: 210, avg: avgM || null, label: 'Spending by month', onPick: i => zoomTo('month', months[i].date) }))));
-  }
 
   { const lm = limitMonthsSection({ end, b }); if (lm) root.appendChild(lm); }
 
@@ -7045,7 +7182,7 @@ function openEventSheet(existing, preset = {}) {
     if (!curs.includes(ev.currency)) ev.currency = 'GBP';
     append(moneyBox, [
       h('div', { class: 'field' }, seg([['out', 'Money out', 'out'], ['in', 'Money in', 'in']], ev.flow || 'out', v => { ev.flow = v; }, { full: true })),
-      h('div', { class: 'amount-wrap' }, amount, seg(curs.map(c => [c, SYM[c]]), ev.currency, v => { ev.currency = v; })),
+      h('div', { class: 'amount-wrap' }, amount, curPicker(curs, ev.currency, v => { ev.currency = v; })),
       h('div', { class: 'hint box', style: { marginTop: '10px' } }, 'A reminder on your calendar. It does not change your balances or Runway.')]);
   };
   paintKind(); paintRep(); paintMoney();
@@ -8649,7 +8786,7 @@ function openTripSheet(existing = null, { after = null } = {}) {
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Icon'), emo),
     h('div', { class: 'field-row' }, field('From', start), field('To', end)), len,
     h('div', { class: 'field', style: { marginTop: '14px' } }, h('label', { for: budget.id || (budget.id = 'f' + (++fieldSeq)) }, 'Budget for the whole trip'),
-      h('div', { class: 'amount-wrap slim' }, budget, seg(TRIP_CURS.map(c => [c, SYM[c]]), t.currency, v => { t.currency = v; }))),
+      h('div', { class: 'amount-wrap slim' }, budget, curPicker(TRIP_CURS, t.currency, v => { t.currency = v; }))),
     h('div', { class: 'hint', style: { marginTop: '-6px', marginBottom: '14px' } }, 'Include flights and hotel if you want the budget to cover them.'),
     field('Notes', notes)),
     { onOpen: () => name.focus(), footer: btn });
@@ -8776,9 +8913,40 @@ function openReportSheet(from) {
   paint();
 }
 
+/* a PDF list of what you spent (or got): original amount big, the same in £, $ and ₼ next to it */
+function openEntriesPdf(preset = {}) {
+  loadPdfLibs().catch(() => {});
+  const t = todayStr(), m = monthBounds(t.slice(0, 7)), lm = monthBounds(addMonths(t.slice(0, 7), -1));
+  const dates = cache.entries.map(e => e.date).sort();
+  const first = dates[0] || t, last = dates[dates.length - 1] > t ? dates[dates.length - 1] : t;
+  const st = { type: preset.type || 'expense' };
+  const from = input({ type: 'date', value: preset.from || m.first }), to = input({ type: 'date', value: preset.to || t });
+  const quick = [['This month', m.first, t], ['Last month', lm.first, lm.last], ['This year', t.slice(0, 4) + '-01-01', t], ['All time', first, last]];
+  const qBox = h('div', { class: 'pill-grid' }), note = h('div', { class: 'hint box', 'aria-live': 'polite' });
+  const acct = h('select', { class: 'input' }, h('option', { value: '' }, 'All accounts'), cache.accounts.map(a => h('option', { value: String(a.id) }, a.name)), h('option', { value: '__none' }, 'No account'));
+  acct.value = preset.acct ? String(preset.acct) : ''; if (acct.selectedIndex < 0) acct.value = '';
+  const btn = h('button', { class: 'btn btn-primary block' }, '📄 Download PDF');
+  const rows = () => cache.entries.filter(e => (st.type === 'both' || e.type === st.type) && e.date >= from.value && e.date <= to.value && (!acct.value || acctKey(e) === acct.value))
+    .sort((x, y) => (x.date + (x.created_at || '')).localeCompare(y.date + (y.created_at || '')));
+  const paint = () => {
+    clear(qBox); quick.forEach(([l, a, z]) => qBox.appendChild(h('button', { type: 'button', class: 'pill' + (from.value === a && to.value === z ? ' on' : ''), onclick: () => { from.value = a; to.value = z; paint(); } }, l)));
+    const bad = !from.value || !to.value || from.value > to.value, n = bad ? 0 : rows().length;
+    btn.disabled = !n || null;
+    note.textContent = bad ? 'The first date has to come before the last one.' : n ? n + (n === 1 ? ' entry' : ' entries') + ' will be in the PDF. £, $ and ₼ use today\u2019s rates in the app.' : 'Nothing saved for these dates.';
+  };
+  [from, to, acct].forEach(x => x.addEventListener('change', paint));
+  btn.addEventListener('click', () => makeReport({ cur: 'GBP', entries: { rows: rows(), from: from.value, to: to.value, type: st.type, acct: acct.value } }, btn));
+  openSheet('Expenses PDF', h('div', null,
+    h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'What to list'), seg([['expense', 'Expenses'], ['income', 'Income'], ['both', 'Both']], st.type, v => { st.type = v; paint(); }, { full: true })),
+    h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Dates'), qBox),
+    h('div', { class: 'ev-dt' }, field('From', from), field('To', to)),
+    cache.accounts.length ? field('Account', acct) : null, note), { footer: btn });
+  paint();
+}
+
 async function makeReport(opt, btn) {
   const stamp = new Date().toLocaleDateString('en-CA');
-  const name = 'FD Finance report ' + stamp + '.pdf';
+  const name = opt.entries ? 'FD Finance ' + { expense: 'expenses', income: 'income', both: 'expenses and income' }[opt.entries.type] + ' ' + opt.entries.from + ' to ' + opt.entries.to + '.pdf' : 'FD Finance report ' + stamp + '.pdf';
   /* on a computer you choose where it goes, starting on the Desktop. The save window has to open first, while your click still counts. */
   let handle = null;
   if (window.showSaveFilePicker && finePointer()) {
@@ -8863,12 +9031,14 @@ function buildReport(jsPDF, fonts, opt) {
   doc.setFillColor(...P.band); doc.rect(0, 0, W, 40, 'F');
   doc.setFillColor(...P.accent); doc.rect(0, 40, W, 1.2, 'F');
   setF(24, 'bold', [255, 255, 255]); T('FD Finance', M, 18);
-  const parts = [opt.invest && 'Investments', opt.gold && 'Gold'].filter(Boolean);
+  const EN = opt.entries;
+  const parts = [EN && { expense: 'Expenses', income: 'Income', both: 'Expenses and income' }[EN.type], opt.invest && 'Investments', opt.gold && 'Gold'].filter(Boolean);
   if (opt.first === 'gold') parts.reverse();
   setF(12, 'normal', [199, 210, 254]); T(parts.join(' and ') + ' report', M, 27);
   setF(9, 'normal', [199, 210, 254]); T('Made ' + nowTxt, W - M, 17, { align: 'right' });
   if (user?.email) T(user.email, W - M, 23, { align: 'right' });
-  if (canConv) T('Totals in ' + CUR_NAME[cur].toLowerCase(), W - M, 29, { align: 'right' });
+  if (EN) T(fd(EN.from) + ' to ' + fd(EN.to), W - M, 29, { align: 'right' });
+  else if (canConv) T('Totals in ' + CUR_NAME[cur].toLowerCase(), W - M, 29, { align: 'right' });
   y = 52;
 
   const heading = (title, note) => {
@@ -8900,13 +9070,16 @@ function buildReport(jsPDF, fonts, opt) {
     doc.autoTable({
       head: [head], body, foot: o.foot ? [o.foot] : undefined, startY: y, margin: { left: M, right: M, top: 18, bottom: 16 },
       theme: 'plain', showFoot: 'lastPage',
-      styles: { font: F, fontSize: o.size || 8.5, textColor: P.ink, cellPadding: { top: 2.2, bottom: 2.2, left: 2, right: 2 }, lineColor: P.line, overflow: 'linebreak' },
+      styles: { font: F, fontSize: o.size || 8.5, textColor: P.ink, cellPadding: { top: o.pad || 2.2, bottom: o.pad || 2.2, left: 2, right: 2 }, valign: o.mid ? 'middle' : 'top', lineColor: P.line, overflow: 'linebreak' },
       headStyles: { font: F, fontStyle: 'bold', fontSize: 7.5, textColor: P.muted, fillColor: P.soft },
       footStyles: { font: F, fontStyle: 'bold', fillColor: P.soft, textColor: P.ink },
       bodyStyles: { lineWidth: { bottom: 0.2 } },
       columnStyles: o.cols || {},
       didParseCell: d => {
         if (typeof d.cell.raw === 'string') d.cell.text = clean(d.cell.raw).split('\n');
+        const cs = (o.cols || {})[d.column.index];
+        if (d.section !== 'body' && cs && cs.halign) { d.cell.styles.halign = cs.halign; if (cs.cellPadding) d.cell.styles.cellPadding = cs.cellPadding; }   // titles and totals sit over their numbers
+        if (d.section === 'foot' && o.footSize) d.cell.styles.fontSize = o.footSize;
         if (d.section === 'body' && o.paint) o.paint(d);
       },
       didDrawCell: o.draw,
@@ -9065,6 +9238,39 @@ function buildReport(jsPDF, fonts, opt) {
       { label: 'Gold', value: gv ? pm(g, cur) : '—', note: gv && total ? (g / total * 100).toFixed(0) + '% of the two' : 'no gold price loaded', fill: P.goldSoft },
     ]);
   }
+  /* expenses and income: what you typed is the big number, the three conversions are small */
+  const entries = () => {
+    const to3 = e => ['GBP', 'USD', 'AZN'].map(c => { const v = conv(num(e.amount), e.currency || 'GBP', c); return Number.isFinite(v) ? v : (e.currency || 'GBP') === c ? num(e.amount) : null; });
+    const sum3 = list => list.reduce((a, e) => { to3(e).forEach((v, i) => { if (v !== null) a[i] += v; }); return a; }, [0, 0, 0]);
+    const cnt = n => n + (n === 1 ? ' entry' : ' entries');
+    const n3 = a => [fmtN(a[0]), fmtN(a[1]), fmtN(a[2])];
+    const conv3 = { 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 1: { halign: 'right', cellWidth: 20 } };
+    const acctOf = e => { const k = acctKey(e); return k === '__none' ? '' : acctName(k); };
+    const left = EN.rows.filter(e => to3(e).some(v => v === null)).length;
+    if (left) { setF(9, 'normal', P.red); T(cnt(left) + ' could not be converted, because a rate is missing, so the £, $ and AZN totals leave ' + (left === 1 ? 'it' : 'them') + ' out.', M, y); y += 8; }
+    (EN.type === 'both' ? ['expense', 'income'] : [EN.type]).forEach(ty => {
+      const list = EN.rows.filter(e => e.type === ty); if (!list.length) return;
+      const s3 = sum3(list), inc = ty === 'income';
+      heading(inc ? 'Income' : 'Expenses', cnt(list.length) + (EN.acct ? ', only ' + (EN.acct === '__none' ? 'without an account' : acctName(EN.acct)) : '') + '. The three totals are the same money, shown in each currency.');
+      cards([['Total in pounds', 'GBP'], ['Total in dollars', 'USD'], ['Total in manat', 'AZN']].map(([label, c], i) => ({ label, value: pm(s3[i], c), note: 'at your current rates', color: inc ? P.green : P.ink })));
+      const groups = key => { const g = new Map(); list.forEach(e => { const k = key(e); if (!g.has(k)) g.set(k, []); g.get(k).push(e); }); return [...g].map(([k, l]) => ({ k, l, s: sum3(l) })).sort((a, z) => z.s[0] - a.s[0]); };
+      sub('In the currency you ' + (inc ? 'got it' : 'paid'));
+      table(['Currency', 'Entries', 'Total'], groups(e => e.currency || 'GBP').map(g => [CUR_NAME[g.k] || g.k, String(g.l.length), pm(g.l.reduce((a, e) => a + num(e.amount), 0), g.k)]), { cols: { 1: { halign: 'right' }, 2: { halign: 'right', fontStyle: 'bold' } } });
+      sub('By category');
+      table(['Category', 'Entries', '£', '$', 'AZN'], groups(e => e.category || 'Other').map(g => [g.k, String(g.l.length), ...n3(g.s)]), { cols: conv3, foot: ['Total', String(list.length), ...n3(s3)] });
+      sub(inc ? 'By account it went into' : 'By account it was paid from');
+      table(['Account', 'Entries', '£', '$', 'AZN'], groups(e => acctOf(e) || 'No account').map(g => [g.k, String(g.l.length), ...n3(g.s)]), { cols: conv3 });
+      doc.addPage(); y = 18;
+      heading('Every ' + (inc ? 'income' : 'expense'), 'Amount is what you typed, in its own currency. £, $ and AZN are the same amount at your rates.');
+      const small = { halign: 'right', cellWidth: 17, fontSize: 7, textColor: P.muted, overflow: 'visible', cellPadding: { top: 1.6, bottom: 1.6, left: 0.5, right: 1.5 } };
+      table(['Date', 'What', 'Category', inc ? 'Into' : 'Paid from', 'Amount', '£', '$', 'AZN'],
+        list.map(e => [shortDate(e.date) + ' ' + e.date.slice(2, 4), e.description || e.category || '', catLabel(e), acctOf(e) || '—', pm(num(e.amount), e.currency || 'GBP'), ...to3(e).map(v => v === null ? '—' : fmtN(v))]),
+        { size: 8, pad: 1.6, mid: true, footSize: 7.5, foot: ['Total', '', '', '', '', ...n3(s3)],
+          cols: { 0: { cellWidth: 17 }, 1: { cellWidth: 32 }, 2: { cellWidth: 28, textColor: P.ink2 }, 3: { cellWidth: 24, textColor: P.ink2 }, 4: { cellWidth: 30, halign: 'right', fontStyle: 'bold', fontSize: 10.5 }, 5: small, 6: small, 7: small },
+          paint: d => { if (inc && d.column.index === 4) d.cell.styles.textColor = P.green; } });
+    });
+  };
+  if (EN) entries();
   const order = opt.first === 'gold' ? [opt.gold && gold, opt.invest && invest] : [opt.invest && invest, opt.gold && gold];
   order.filter(Boolean).forEach((fn, i) => { if (i > 0) { doc.addPage(); y = 18; } fn(); });
 
@@ -9072,11 +9278,17 @@ function buildReport(jsPDF, fonts, opt) {
   need(30);
   heading('How these numbers were worked out');
   const how = [];
+  if (EN) how.push('Every amount uses the same rates below, not the rate on the day you paid. Moves between your own accounts are not listed.');
   if (canConv) how.push('Your rates: £1 = ' + fmtN(rates.gbpAzn, 4) + ' AZN and $1 = ' + fmtN(rates.usdAzn, 4) + ' AZN' + (rates.at ? ', live rates from ' + new Date(rates.at).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ', typed in by you') + '.');
-  else how.push('No exchange rates saved, so everything stays in its own currency.');
+  if (EN && canConv) {
+    const used = new Set(EN.rows.map(e => e.currency));
+    if (used.has('EUR') && Number(rates.eurAzn) > 0) how.push('€1 = ' + fmtN(rates.eurAzn, 4) + ' AZN.');
+    if (used.has('TRY') && tryPerUsd()) how.push('$1 = ₺' + fmtN(tryPerUsd(), 2) + '.');
+  }
+  if (!canConv) how.push('No exchange rates saved, so everything stays in its own currency.');
   if (opt.invest && cache.priceStamp) how.push('Share prices last refreshed ' + new Date(cache.priceStamp).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + '.');
   if (opt.gold && trGold?.usdTry) how.push('$1 = ₺' + fmtN(trGold.usdTry, 2) + ' when the gold prices were fetched.');
-  how.push('Made by FD Finance on ' + nowTxt + '. This is your own record, not a statement from your broker.');
+  how.push('Made by FD Finance on ' + nowTxt + '. This is your own record, not a statement from your ' + (EN ? 'bank' : 'broker') + '.');
   setF(9, 'normal', P.ink2);
   how.forEach(line => { const l = doc.splitTextToSize(clean(line), CW); need(l.length * 4.5); doc.text(l, M, y); y += l.length * 4.5 + 1.5; });
 
@@ -9106,12 +9318,14 @@ function editEntry(e) {
 function openEntrySheet(preset = {}) {
   const live = activeTrip();
   const editing = preset.edit || null;
+  /* on Expenses you add to the day on screen. Everywhere else, today */
+  const day = ui.view === 'expenses' ? ui.day : todayStr();
   /* on a trip, a new expense starts as a trip expense */
-  if (!editing && !preset.cat && live && (ui.day === todayStr() || (ui.day >= live.start_date && ui.day <= live.end_date))) preset = { cat: 'Trip', trip: live.id, ...preset };
+  if (!editing && !preset.cat && live && (day === todayStr() || (day >= live.start_date && day <= live.end_date))) preset = { cat: 'Trip', trip: live.id, ...preset };
   const isTripStart = preset.cat === 'Trip';
-  const st = { type: 'expense', cur: isTripStart ? load('ledger.lastTripCur', load('ledger.lastCur', 'GBP')) : load('ledger.lastCur', 'GBP'), cat: null, sub: null, date: ui.day, trip: null, tripPicked: false, ...preset };
+  const st = { type: 'expense', cur: isTripStart ? load('ledger.lastTripCur', load('ledger.lastCur', 'GBP')) : load('ledger.lastCur', 'GBP'), cat: null, sub: null, date: day, trip: null, tripPicked: false, ...preset };
   if (preset.trip) st.tripPicked = true;
-  if (st.cat === 'Trip' && !preset.date) { const tr = tripById(st.trip); if (tr && !(ui.day >= tr.start_date && ui.day <= tr.end_date) && tripState(tr).k === 'now') st.date = todayStr(); }
+  if (st.cat === 'Trip' && !preset.date) { const tr = tripById(st.trip); if (tr && !(day >= tr.start_date && day <= tr.end_date) && tripState(tr).k === 'now') st.date = todayStr(); }
   const amount = h('input', { class: 'amount-input', type: 'text', inputmode: 'decimal', placeholder: '0.00', 'aria-label': 'Amount', autocomplete: 'off', enterkeyhint: 'done', value: preset.amount || '' });
   const desc = h('input', { class: 'input', type: 'text', maxlength: 200, placeholder: 'Optional', enterkeyhint: 'done', value: preset.desc || '' });
   const dateLabel = h('span', null, dayTitle(st.date));
@@ -9124,7 +9338,9 @@ function openEntrySheet(preset = {}) {
   const subGrid = h('div', { class: 'pill-grid' }); subWrap.appendChild(subGrid);
   const tripWrap = h('div', { class: 'trip-pick', hidden: true });
   const acctWrap = h('div', { class: 'field acct-pick' });
-  st.acct = preset.acct !== undefined ? preset.acct : (acctById(load('ledger.lastAcct', null)) ? load('ledger.lastAcct', null) : null);
+  /* undefined = you have not said yet. null = you chose None. It never falls back to None by itself */
+  const lastAcct = () => { const l = load('ledger.lastAcct', null); return acctById(l) ? l : undefined; };
+  st.acct = preset.acct !== undefined ? preset.acct : lastAcct();
   const saveBtn = h('button', { class: 'btn btn-primary' }, editing ? 'Save changes' : 'Save expense');
   /* every expense asks: is this everyday spending? Yes counts it against the daily limit and in the everyday numbers.
      The answer starts on the app's guess, so most of the time you just press Save. */
@@ -9168,7 +9384,7 @@ function openEntrySheet(preset = {}) {
   const paintAcctNote = () => {
     const a = acctById(st.acct), amt = parseAmount(amount.value);
     clear(acctNote);
-    if (!a) { acctNote.textContent = cache.accounts.length ? 'Pick one and its balance changes for you.' : ''; return; }
+    if (!a) { acctNote.textContent = st.acct === null ? 'No balance will change.' : 'Pick the account, or None if no balance should change.'; return; }
     if (!(amt > 0)) { acctNote.append('Balance now ', h('b', null, money(num(a.balance), a.currency))); return; }
     const d = acctDelta(st.type, amt, st.cur, a.currency);
     if (d === null) { acctNote.append(h('span', { class: 'neg' }, 'Set your exchange rates first to move ' + SYM[st.cur] + ' into a ' + SYM[a.currency] + ' account.')); return; }
@@ -9176,19 +9392,18 @@ function openEntrySheet(preset = {}) {
   };
   const paintAcct = () => {
     clear(acctWrap);
-    acctWrap.hidden = !cache.accounts.length;
-    if (!cache.accounts.length) return;
+    acctWrap.classList.remove('need');
+    acctWrap.hidden = dataReady && !cache.accounts.length;
+    if (!cache.accounts.length) { if (!dataReady) acctWrap.append(h('div', { class: 'hint' }, 'Loading your accounts…')); return; }
     acctWrap.append(
       h('span', { class: 'field-label' }, st.type === 'income' ? 'Goes into' : 'Paid from'),
-      h('div', { class: 'pill-grid' },
-        h('button', { type: 'button', class: 'pill' + (st.acct === null ? ' on' : ''), onclick: () => { st.acct = null; paintAcct(); } }, 'None'),
-        cache.accounts.map(a => h('button', { type: 'button', class: 'pill' + (String(st.acct) === String(a.id) ? ' on' : ''), onclick: () => {
-          st.acct = a.id;
-          /* match the money to the account when that currency can be typed here */
-          const list = st.cat === 'Trip' ? TRIP_CURS : EXP_CURS;
-          if (list.includes(a.currency) && !parseAmount(amount.value)) { st.cur = a.currency; paintCur(); }
-          paintAcct();
-        } }, h('span', { class: 'emo', 'aria-hidden': 'true' }, (ACCOUNT_KINDS[a.kind] || ACCOUNT_KINDS.other)[0]), a.name, h('small', { class: 'pill-note' }, money(num(a.balance), a.currency))))),
+      acctCards(st.acct, id => {
+        st.acct = id;
+        /* match the money to the account when that currency can be typed here */
+        const a = acctById(id), list = st.cat === 'Trip' ? TRIP_CURS : EXP_CURS;
+        if (a && list.includes(a.currency) && !parseAmount(amount.value)) { st.cur = a.currency; paintCur(); }
+        paintAcct();
+      }, { none: true }),
       acctNote);
     paintAcctNote();
   };
@@ -9200,7 +9415,7 @@ function openEntrySheet(preset = {}) {
   const paintCur = () => {
     const list = st.cat === 'Trip' ? TRIP_CURS : EXP_CURS;
     if (!list.includes(st.cur)) st.cur = list[0];
-    clear(curBox); curBox.appendChild(seg(list.map(c => [c, SYM[c]]), st.cur, v => { st.cur = v; label(); paintAcctNote(); }));
+    clear(curBox); curBox.appendChild(curPicker(list, st.cur, v => { st.cur = v; label(); paintAcctNote(); }));
     label(); paintAcctNote();
   };
   const pickCat = c => {
@@ -9230,7 +9445,7 @@ function openEntrySheet(preset = {}) {
     const today = todayStr();
     const choices = [...cache.trips].filter(t => tripState(t).k !== 'past' || daysBetween(t.end_date, today) <= 60 || t.id === st.trip)
       .sort((a, b) => tripOrder(a) - tripOrder(b) || a.start_date.localeCompare(b.start_date));
-    const keep = { amount: amount.value, desc: desc.value, date: st.date, cur: st.cur, sub: st.sub, cat: 'Trip' };
+    const keep = { acct: st.acct, amount: amount.value, desc: desc.value, date: st.date, cur: st.cur, sub: st.sub, cat: 'Trip' };
     const newTrip = h('button', { type: 'button', class: 'pill', onclick: () => openTripSheet(null, { after: id => openEntrySheet({ ...keep, trip: id }) }) }, '＋ New trip');
     let pick;
     if (tripStore === 'db') {
@@ -9260,12 +9475,21 @@ function openEntrySheet(preset = {}) {
     st.type = v; st.cat = null; st.sub = null; paintCats(); paintSubs(); paintTrip(); paintCur(); paintAcct();
   }, { full: true });
   paintCats(); paintSubs(); paintTrip(); paintCur(); paintAcct();
+  /* opened before your data arrived: fill in the accounts when it does */
+  if (!dataReady) { const f = () => { onReady.delete(f); if (!acctWrap.isConnected) return; if (st.acct === undefined) st.acct = lastAcct(); paintAcct(); label(); }; onReady.add(f); }
+  /* false when saving now would miss an account */
+  const acctChosen = () => {
+    if (!dataReady) { toast('Your accounts are still loading. Try again in a second', 'error'); refreshAll(); return false; }
+    if (cache.accounts.length && st.acct === undefined) { acctWrap.classList.add('need'); document.activeElement?.blur?.(); requestAnimationFrame(() => acctWrap.scrollIntoView({ block: 'center' })); toast(st.type === 'income' ? 'Which account did it go into? Pick one, or None' : 'Which account paid? Pick one, or None', 'error'); return false; }
+    return true;
+  };
 
   saveBtn.addEventListener('click', async () => {
     if (editing) return saveEdit();
     const a = parseAmount(amount.value);
     if (!(a > 0)) return shake(amount);
     if (!st.cat) { catGrid.animate?.([{ transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'none' }], 300); return toast('Pick a category', 'error'); }
+    if (!acctChosen()) return;
     const isTrip = st.cat === 'Trip';
     const d = desc.value.trim() || st.sub || st.cat;
     const row = { date: st.date, type: st.type, amount: a, currency: st.cur, description: d, category: st.cat, subcategory: st.sub, user_id: user.id };
@@ -9276,18 +9500,22 @@ function openEntrySheet(preset = {}) {
     if (acct && delta === null) return toast('Set your exchange rates first, or pick an account in ' + SYM[st.cur], 'error');
     if (acct && acctCol() !== false) { row.account_id = String(acct.id); row.account_amount = delta; }
     saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
+    /* one step in the database: the entry and the balance together, or neither */
+    const { user_id: _u, ...bookRow } = row;
+    const safe = await book('fd_save_entry', { p_id: null, p_row: acct ? { ...bookRow, account_id: String(acct.id), account_amount: delta } : bookRow });
     const ins = r2 => db.from('entries').insert([r2]).select();
-    let { data: made, error } = await ins(row);
-    if (error && /account_(id|amount)/.test(error.message || '')) {
+    let made = null, error = safe.error || null;
+    if (safe.missing) ({ data: made, error } = await ins(row));
+    if (safe.missing && error && /account_(id|amount)/.test(error.message || '')) {
       /* the balance still moves; deleting it later puts the money back once the column exists */
       delete row.account_id; delete row.account_amount; ({ data: made, error } = await ins(row));
     }
-    if (error && row.layer && /layer/.test(error.message || '')) {
+    if (safe.missing && error && row.layer && /layer/.test(error.message || '')) {
       /* the layer column is not there yet: save it anyway, and the app sorts it by itself */
       delete row.layer; ({ data: made, error } = await ins(row));
       if (!error) toast('Saved. Run supabase/layers.sql to keep your own "counts as" choice', 'error');
     }
-    if (error && row.trip_id && /trip_id/.test(error.message || '')) {
+    if (safe.missing && error && row.trip_id && /trip_id/.test(error.message || '')) {
       /* the trips table is there but the expenses column is not: save it anyway, linked by date */
       delete row.trip_id; ({ data: made, error } = await ins(row));
       if (!error) toast('Saved. Run the trips SQL again to link expenses to a trip yourself', 'error');
@@ -9295,13 +9523,14 @@ function openEntrySheet(preset = {}) {
     saveBtn.disabled = false; label();
     if (error) return toast('Could not save: ' + error.message, 'error');
     let moved = '';
-    if (acct) {
+    if (acct && !safe.missing) { const n = balanceNotes(safe.balances); if (n) moved = '. ' + n; save('ledger.lastAcct', acct.id); }
+    else if (acct) {
       const newId = Array.isArray(made) && made[0] ? made[0].id : null;
       if (!row.account_id && newId != null) { const m = load('ledger.entryAcct', {}); m[newId] = { a: String(acct.id), v: delta }; save('ledger.entryAcct', m); }
       const nb = await moveBalance(acct.id, delta);
       if (nb !== null) moved = '. ' + acct.name + ' is now ' + money(nb, acct.currency);
       save('ledger.lastAcct', acct.id);
-    } else save('ledger.lastAcct', null);
+    } else if (cache.accounts.length) moved = '. No account changed';   // None counts for this one only, it is not remembered
     save(isTrip ? 'ledger.lastTripCur' : 'ledger.lastCur', st.cur);
     ui.day = st.date; ui.month = ui.day.slice(0, 7);
     ui.flashKey = ui.day + '|' + d + '|' + a;
@@ -9327,22 +9556,25 @@ function openEntrySheet(preset = {}) {
     const acct = acctById(st.acct);
     const delta = acct ? acctDelta(st.type, a, st.cur, acct.currency) : null;
     if (acct && delta === null) return toast('Set your exchange rates first, or pick an account in ' + SYM[st.cur], 'error');
-    const hasCol = acctCol();
+    const hasCol = acctCol() || bookMode === 'db';
     if (hasCol) { row.account_id = acct ? String(acct.id) : null; row.account_amount = acct ? delta : null; }
     saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
-    const { error } = await db.from('entries').update(row).eq('id', e.id);
+    if (bookMode !== 'old') await linkUp(e);
+    const safe = await book('fd_save_entry', { p_id: String(e.id), p_row: { ...row, account_id: acct ? String(acct.id) : null, account_amount: acct ? delta : null } });
+    const { error } = safe.missing ? await db.from('entries').update(row).eq('id', e.id) : { error: safe.error };
     saveBtn.disabled = false; saveBtn.textContent = 'Save changes';
     if (error) return toast('Could not save: ' + error.message, 'error');
     /* balances: put the old amount back, take the new one. One step when it is the same account */
     const notes = [];
-    if (oldAcct && acct && String(oldAcct.id) === String(acct.id)) {
+    if (!safe.missing) { const n = balanceNotes(safe.balances); if (n) notes.push(n); dropLocalLink(e.id); }
+    else if (oldAcct && acct && String(oldAcct.id) === String(acct.id)) {
       const diff = Math.round((delta - oldV) * 100) / 100;
       if (diff) { const nb = await moveBalance(acct.id, diff); if (nb !== null) notes.push(acct.name + ' is now ' + money(nb, acct.currency)); }
     } else {
       if (oldAcct && oldV) { const nb = await moveBalance(oldAcct.id, -oldV); if (nb !== null) notes.push(oldAcct.name + ' is back to ' + money(nb, oldAcct.currency)); }
       if (acct) { const nb = await moveBalance(acct.id, delta); if (nb !== null) notes.push(acct.name + ' is now ' + money(nb, acct.currency)); }
     }
-    if (!hasCol) { const m = load('ledger.entryAcct', {}); if (acct) m[e.id] = { a: String(acct.id), v: delta }; else delete m[e.id]; save('ledger.entryAcct', m); }
+    if (safe.missing && !hasCol) { const m = load('ledger.entryAcct', {}); if (acct) m[e.id] = { a: String(acct.id), v: delta }; else delete m[e.id]; save('ledger.entryAcct', m); }
     ui.day = st.date; ui.month = ui.day.slice(0, 7);
     ui.flashKey = st.date + '|' + d + '|' + a;
     closeSheet();
@@ -9372,7 +9604,7 @@ function openTradeSheet() {
   };
   const preview = h('div', { class: 'hint box', hidden: true });
   const upd = () => {
-    const m = tradeMath({ side, quantity: parseAmount(f.qty.value), price_per_share: parseAmount(f.price.value), commission: parseAmount(f.comm.value), fx_rate: parseAmount(f.fx.value) });
+    const m = tradeMath({ side, quantity: parseNum(f.qty.value), price_per_share: parseAmount(f.price.value), commission: parseAmount(f.comm.value), fx_rate: parseNum(f.fx.value) });
     if (!m.cost) { preview.hidden = true; return; }
     preview.hidden = false;
     preview.textContent = 'Shares cost ' + money(m.cost, 'USD') + ' plus a fee of ' + money(m.comm, 'USD') + '. ' +
@@ -9381,14 +9613,14 @@ function openTradeSheet() {
   ['qty', 'price', 'comm', 'fx'].forEach(k => f[k].addEventListener('input', upd));
   const btn = h('button', { class: 'btn btn-primary block' }, 'Save trade');
   btn.addEventListener('click', async () => {
-    const ticker = f.ticker.value.trim().toUpperCase(), q = parseAmount(f.qty.value), p = parseAmount(f.price.value);
+    const ticker = f.ticker.value.trim().toUpperCase(), q = parseNum(f.qty.value), p = parseAmount(f.price.value);
     if (!ticker) return shake(f.ticker);
     if (!(q > 0)) return shake(f.qty);
     if (!(p > 0)) return shake(f.price);
     btn.disabled = true; btn.textContent = 'Saving…';
     const { error } = await db.from('trades').insert([{
       trade_date: f.date.value || t, trade_time: f.time.value || null, ticker, side, quantity: q, price_per_share: p,
-      commission: parseAmount(f.comm.value), fx_rate: parseAmount(f.fx.value) || null,
+      commission: parseAmount(f.comm.value), fx_rate: parseNum(f.fx.value) || null,
       platform: f.plat.value.trim() || null, note: f.note.value.trim() || null, user_id: user.id,
     }]);
     btn.disabled = false; btn.textContent = 'Save trade';
@@ -9414,7 +9646,7 @@ function openGoldSheet() {
   let cur = 'AZN';
   const preview = h('div', { class: 'hint box', hidden: true });
   const upd = () => {
-    const g = parseAmount(f.grams.value);
+    const g = parseNum(f.grams.value);
     if (!g) { preview.hidden = true; return; }
     preview.hidden = false;
     const pure = g * fineness(karat);
@@ -9429,7 +9661,7 @@ function openGoldSheet() {
   const paidField = field('Paid', f.paid);
   const btn = h('button', { class: 'btn btn-primary block' }, 'Save gold');
   btn.addEventListener('click', async () => {
-    const name = f.name.value.trim(), g = parseAmount(f.grams.value);
+    const name = f.name.value.trim(), g = parseNum(f.grams.value);
     if (!name) return shake(f.name);
     if (!(g > 0)) return shake(f.grams);
     btn.disabled = true; btn.textContent = 'Saving…';
@@ -9472,7 +9704,7 @@ function openAddAccountSheet() {
     field('Name', name),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Kind'), kinds),
     h('div', { class: 'field-row' }, field('Balance', bal), h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Currency'),
-      h('div', { style: { overflowX: 'auto' } }, seg([['AZN', '₼'], ['GBP', '£'], ['USD', '$'], ['TRY', '₺'], ['EUR', '€']], cur, v => { cur = v; })))),
+      curPicker(EXP_CURS, cur, v => { cur = v; }))),
     field('Note', note)), { onOpen: () => name.focus(), footer: btn });
 }
 
@@ -9510,10 +9742,10 @@ function openRatesSheet() {
   const btn = h('button', { class: 'btn btn-primary block' }, 'Save rates');
   const liveBtn = h('button', { class: 'btn btn-ghost block', style: { marginBottom: '12px' }, onclick: () => fetchLiveRates(liveBtn) }, '↻ Live rates');
   btn.addEventListener('click', () => {
-    const gv = parseAmount(g.value), uv = parseAmount(u.value);
+    const gv = parseNum(g.value), uv = parseNum(u.value);
     if (!(gv > 0)) return shake(g);
     if (!(uv > 0)) return shake(u);
-    const ev = parseAmount(e.value);
+    const ev = parseNum(e.value);
     rates = { gbpAzn: gv, usdAzn: uv, eurAzn: ev > 0 ? ev : null, base: b }; save('ledger.rates', rates); pushSettings();
     closeSheet(); toast('Rates saved. Showing everything in ' + CUR_NAME[b].toLowerCase()); renderAll();
   });
@@ -9554,10 +9786,46 @@ function entryLink(e) {
   const m = load('ledger.entryAcct', {});
   return m[e.id] || null;
 }
+/* Safe balances: supabase/safe-balances.sql adds functions that save an entry and move the balance in ONE step.
+   bookMode 'db' = they are there, 'old' = not yet (the app then does it in two steps, like before) */
+let bookMode = 'idle';
+const noBookFn = e => e?.code === 'PGRST202' || /could not find the function/i.test(e?.message || '');
+async function checkBook() {
+  if (bookMode === 'db') return;
+  try { const { error } = await db.rpc('fd_version'); if (!error) bookMode = 'db'; else if (noBookFn(error)) bookMode = 'old'; } catch { /* offline: ask again next time */ }
+}
+async function book(fn, args) {
+  if (bookMode === 'old') return { missing: true };
+  let r;
+  try { r = await db.rpc(fn, args); } catch (e) { r = { error: { message: e?.message || 'network error' } }; }
+  if (r.error && noBookFn(r.error)) { bookMode = 'old'; return { missing: true }; }
+  if (r.error) return { error: r.error };
+  bookMode = 'db';
+  const list = Array.isArray(r.data) ? r.data : r.data?.balances || [];
+  list.forEach(x => { const a = acctById(x.id); if (a) { a.balance = Number(x.balance); a.updated_at = new Date().toISOString(); } });
+  return { data: r.data, balances: list };
+}
+const balanceNotes = list => (list || []).map(x => { const a = acctById(x.id); return a ? a.name + ' is now ' + money(num(x.balance), a.currency) : null; }).filter(Boolean).join('. ');
+/* before the account columns existed, the link was only kept on this device: write it into the entry first */
+async function linkUp(e) {
+  if (e.account_id != null && e.account_id !== '') return;
+  const l = entryLink(e); if (!l) return;
+  const { error } = await db.from('entries').update({ account_id: String(l.a), account_amount: l.v }).eq('id', e.id);
+  if (!error) dropLocalLink(e.id);
+}
+function dropLocalLink(id) { const m = load('ledger.entryAcct', {}); if (m[id]) { delete m[id]; save('ledger.entryAcct', m); } }
 async function moveBalance(id, delta) {
   const a = acctById(id);
   if (!a || !Number.isFinite(delta)) return null;
-  const nb = Math.round((num(a.balance) + delta) * 100) / 100, now = new Date().toISOString();
+  const r = await book('fd_move', { p_id: String(a.id), p_delta: delta });
+  if (!r.missing) {
+    if (r.error || !r.balances.length) { toast(a.name + ' could not be updated: ' + (r.error?.message || 'it no longer exists'), 'error'); return null; }
+    return num(a.balance);
+  }
+  /* two steps: read the balance as it is now (another device may have changed it), then write */
+  const { data: live } = await db.from('accounts').select('balance').eq('id', a.id).maybeSingle();
+  const from = live && live.balance != null ? num(live.balance) : num(a.balance);
+  const nb = Math.round((from + delta) * 100) / 100, now = new Date().toISOString();
   const { error } = await db.from('accounts').update({ balance: nb, updated_at: now }).eq('id', a.id);
   if (error) { toast('Saved, but ' + a.name + ' could not be updated: ' + error.message, 'error'); return null; }
   a.balance = nb; a.updated_at = now;
@@ -9567,11 +9835,20 @@ async function removeEntry(e) {
   const link = entryLink(e), a = link ? acctById(link.a) : null;
   const back = a && link.v ? ' ' + money(Math.abs(link.v), a.currency) + (link.v < 0 ? ' goes back to ' : ' comes off ') + a.name + '.' : '';
   if (!confirm('Delete this entry?' + back + ' This cannot be undone.')) return;
-  const { error } = await db.from('entries').delete().eq('id', e.id);
+  if (bookMode !== 'old') await linkUp(e);
+  const r = await book('fd_delete_entry', { p_id: String(e.id) });
+  if (!r.missing) {
+    if (r.error) return toast('Could not delete: ' + r.error.message, 'error');
+    dropLocalLink(e.id);
+    const n = balanceNotes(r.balances);
+    toast(r.data?.gone ? 'It was already deleted' : 'Deleted' + (n ? '. ' + n : '')); return refreshAll();
+  }
+  const { data: gone, error } = await db.from('entries').delete().eq('id', e.id).select('id');
   if (error) return toast('Could not delete: ' + error.message, 'error');
+  if (Array.isArray(gone) && !gone.length) { toast('It was already deleted'); return refreshAll(); }   // the money already went back
   let msg = 'Deleted';
   if (a && link.v) { const nb = await moveBalance(a.id, -link.v); if (nb !== null) msg += '. ' + a.name + ' is back to ' + money(nb, a.currency); }
-  const m = load('ledger.entryAcct', {}); if (m[e.id]) { delete m[e.id]; save('ledger.entryAcct', m); }
+  dropLocalLink(e.id);
   toast(msg); refreshAll();
 }
 /* ══════════════════════════ cash in and out: moving money between your accounts ══════════════════════════
@@ -9619,11 +9896,10 @@ function openTransferSheet(preset = {}) {
   const fee = h('input', { class: 'input', type: 'text', inputmode: 'decimal', placeholder: '0.00', autocomplete: 'off', 'aria-label': 'Commission' });
   const note = input({ type: 'text', placeholder: 'ATM on campus, exchange office…', maxlength: 120 });
   const date = input({ type: 'date', value: st.date, max: todayStr() });
-  const fromBox = h('div', { class: 'pill-grid' }), toBox = h('div', { class: 'pill-grid' });
+  const fromBox = h('div'), toBox = h('div');
   const outCur = h('span', { class: 'tr-cur' }), inCur = h('span', { class: 'tr-cur' }), feeCur = h('span', { class: 'tr-cur' });
   const inWrap = h('div', { class: 'field' }), summary = h('div', { class: 'tr-sum' });
-  const pills = (box, key, other) => { clear(box); accts.forEach(a => { const id = String(a.id); box.appendChild(h('button', { type: 'button', class: 'pill' + (st[key] === id ? ' on' : ''), disabled: id === st[other] || null,
-    onclick: () => { st[key] = id; paint(); } }, h('span', { class: 'emo', 'aria-hidden': 'true' }, (ACCOUNT_KINDS[a.kind] || ACCOUNT_KINDS.other)[0]), a.name, h('small', null, money(num(a.balance), a.currency)))); }); };
+  const pills = (box, key, other) => { clear(box); box.appendChild(acctCards(st[key], id => { st[key] = String(id); paint(); }, { off: st[other] })); };
   const same = () => A(st.from)?.currency === A(st.to)?.currency;
   const fillIn = () => {
     if (!st.autoIn) return;
@@ -9662,6 +9938,17 @@ function openTransferSheet(preset = {}) {
     if (c < 0) return shake(fee);
     go.disabled = true; go.textContent = 'Moving…';
     const d = date.value || todayStr();
+    const feeRow = c > 0 ? { date: d, type: 'expense', amount: c, currency: f.currency, description: 'Commission: ' + f.name + ' → ' + t.name, category: 'Fees', subcategory: t.kind === 'cash' ? 'ATM' : f.currency !== t.currency ? 'Exchange' : 'Transfer', account_id: String(f.id), account_amount: -c } : null;
+    const safe = await book('fd_transfer', { p: { date: d, from_account: String(f.id), to_account: String(t.id), amount_out: o, amount_in: i, fee: c, note: note.value.trim() || null }, p_fee_row: feeRow });
+    if (!safe.missing) {
+      if (safe.error) {
+        go.disabled = false; go.textContent = 'Move money';
+        if (isMissingTransfers(safe.error)) { trStore = 'missing'; closeSheet(); return openTransferSetupSheet(); }
+        return toast('Nothing was moved: ' + safe.error.message, 'error');
+      }
+      closeSheet(); toast('Moved ' + money(o, f.currency) + ' from ' + f.name + ' to ' + t.name + (c ? ', commission ' + money(c, f.currency) : ''));
+      return refreshAll();
+    }
     /* the commission is an expense, linked to the "from" account */
     let feeId = null;
     if (c > 0) {
@@ -9701,8 +9988,15 @@ async function undoTransfer(tr) {
   const f = acctById(tr.from_account), t = acctById(tr.to_account);
   const feeLive = tr.fee_entry && cache.entries.some(e => String(e.id) === String(tr.fee_entry)) ? num(tr.fee) : 0;
   if (!confirm('Undo this transfer? ' + (f ? money(num(tr.amount_out) + feeLive, f.currency) + ' goes back to ' + f.name : '') + (t ? ' and ' + money(num(tr.amount_in), t.currency) + ' comes off ' + t.name : '') + '.')) return;
-  const { error } = await db.from('transfers').delete().eq('id', tr.id);
+  const safe = await book('fd_undo_transfer', { p_id: String(tr.id) });
+  if (!safe.missing) {
+    if (safe.error) return toast('Could not undo: ' + safe.error.message, 'error');
+    if (tr.fee_entry) dropLocalLink(tr.fee_entry);
+    toast(safe.data?.gone ? 'It was already undone' : 'Transfer undone'); return refreshAll();
+  }
+  const { data: gone, error } = await db.from('transfers').delete().eq('id', tr.id).select('id');
   if (error) return toast('Could not undo: ' + error.message, 'error');
+  if (Array.isArray(gone) && !gone.length) { toast('It was already undone'); return refreshAll(); }
   if (tr.fee_entry) { await db.from('entries').delete().eq('id', tr.fee_entry); const m = load('ledger.entryAcct', {}); if (m[tr.fee_entry]) { delete m[tr.fee_entry]; save('ledger.entryAcct', m); } }
   /* the commission comes back only if its expense was still there (deleting that expense already gave it back) */
   const feeBack = tr.fee_entry && cache.entries.some(e => String(e.id) === String(tr.fee_entry)) ? num(tr.fee) : 0;
@@ -9740,6 +10034,112 @@ function openTransferSetupSheet() {
       h('button', { class: 'btn btn-primary', onclick: async () => { closeSheet(); await loadTransfers(); renderAll(); if (trStore === 'db') { toast('Ready'); openTransferSheet(); } else toast('Not there yet. Run the SQL, then try again', 'error'); } }, 'I ran it')) });
 }
 
+const BOOK_SQL = `-- FD Finance: safe balances. Run this once in Supabase, SQL Editor, New query.
+-- It saves an entry and moves the account balance in ONE step, so one can never happen without the other.
+-- It adds functions only. It does not change or delete anything you saved.
+alter table public.entries add column if not exists account_id text;
+alter table public.entries add column if not exists account_amount numeric;
+
+create or replace function public.fd_version() returns integer
+language sql stable set search_path = '' as $$ select 1 $$;
+
+-- add to (or take from) a balance, using the number in the database, never an old one from a phone
+create or replace function public.fd_move(p_id text, p_delta numeric) returns jsonb
+language plpgsql set search_path = '' as $$
+declare r record;
+begin
+  update public.accounts a set balance = round(coalesce(a.balance, 0) + p_delta, 2), updated_at = now()
+    where a.id::text = p_id and a.user_id = auth.uid() returning a.id, a.balance into r;
+  if not found then return '[]'::jsonb; end if;
+  return jsonb_build_array(jsonb_build_object('id', r.id, 'balance', r.balance));
+end $$;
+
+-- p_id empty = new entry, otherwise change that entry
+create or replace function public.fd_save_entry(p_id text, p_row jsonb) returns jsonb
+language plpgsql set search_path = '' as $$
+declare cols text; old_acct text; old_amt numeric; new_acct text; new_amt numeric; out_id text; moved jsonb := '[]'::jsonb; step jsonb;
+begin
+  if auth.uid() is null then raise exception 'You are signed out'; end if;
+  select string_agg(quote_ident(a.attname), ', ' order by a.attnum) into cols
+    from pg_catalog.pg_attribute a
+    where a.attrelid = 'public.entries'::regclass and a.attnum > 0 and not a.attisdropped
+      and p_row ? a.attname and a.attname not in ('id', 'user_id', 'created_at');
+  if p_id is null then
+    execute format('insert into public.entries (user_id, %1$s) select auth.uid(), %1$s from jsonb_populate_record(null::public.entries, $1) returning id::text, account_id, account_amount', cols)
+      into out_id, new_acct, new_amt using p_row;
+  else
+    select e.account_id, e.account_amount into old_acct, old_amt from public.entries e
+      where e.id::text = p_id and e.user_id = auth.uid() for update;
+    if not found then raise exception 'This entry was already deleted'; end if;
+    execute format('update public.entries set (%1$s) = (select %1$s from jsonb_populate_record(null::public.entries, $1)) where id::text = $2 and user_id = auth.uid() returning id::text, account_id, account_amount', cols)
+      into out_id, new_acct, new_amt using p_row, p_id;
+  end if;
+  if old_acct is not distinct from new_acct then
+    if new_acct is not null and coalesce(new_amt, 0) <> coalesce(old_amt, 0) then
+      moved := public.fd_move(new_acct, coalesce(new_amt, 0) - coalesce(old_amt, 0));
+      if moved = '[]'::jsonb and p_id is null then raise exception 'That account no longer exists'; end if;
+    end if;
+  else
+    if old_acct is not null then moved := public.fd_move(old_acct, -coalesce(old_amt, 0)); end if;
+    if new_acct is not null then
+      step := public.fd_move(new_acct, coalesce(new_amt, 0));
+      if step = '[]'::jsonb then raise exception 'That account no longer exists'; end if;
+      moved := moved || step;
+    end if;
+  end if;
+  return jsonb_build_object('id', out_id, 'balances', moved);
+end $$;
+
+-- deleting twice gives the money back only once
+create or replace function public.fd_delete_entry(p_id text) returns jsonb
+language plpgsql set search_path = '' as $$
+declare acct text; amt numeric; moved jsonb := '[]'::jsonb;
+begin
+  delete from public.entries e where e.id::text = p_id and e.user_id = auth.uid() returning e.account_id, e.account_amount into acct, amt;
+  if not found then return jsonb_build_object('gone', true, 'balances', moved); end if;
+  if acct is not null then moved := public.fd_move(acct, -coalesce(amt, 0)); end if;
+  return jsonb_build_object('gone', false, 'balances', moved);
+end $$;
+
+-- cash in / out: the transfer, its commission and both balances together
+create or replace function public.fd_transfer(p jsonb, p_fee_row jsonb) returns jsonb
+language plpgsql set search_path = '' as $$
+declare fee_id text; moved jsonb := '[]'::jsonb; a jsonb; b jsonb;
+begin
+  if p_fee_row is not null then
+    a := public.fd_save_entry(null, p_fee_row); fee_id := a ->> 'id';
+  end if;
+  insert into public.transfers (user_id, date, from_account, to_account, amount_out, amount_in, fee, fee_entry, note)
+    values (auth.uid(), (p ->> 'date')::date, p ->> 'from_account', p ->> 'to_account', (p ->> 'amount_out')::numeric, (p ->> 'amount_in')::numeric, coalesce((p ->> 'fee')::numeric, 0), fee_id, p ->> 'note');
+  a := public.fd_move(p ->> 'from_account', -(p ->> 'amount_out')::numeric);
+  b := public.fd_move(p ->> 'to_account', (p ->> 'amount_in')::numeric);
+  if a = '[]'::jsonb or b = '[]'::jsonb then raise exception 'One of these accounts no longer exists'; end if;
+  return jsonb_build_object('balances', a || b);
+end $$;
+
+create or replace function public.fd_undo_transfer(p_id text) returns jsonb
+language plpgsql set search_path = '' as $$
+declare t record;
+begin
+  delete from public.transfers x where x.id::text = p_id and x.user_id = auth.uid() returning x.* into t;
+  if not found then return jsonb_build_object('gone', true); end if;
+  if t.fee_entry is not null then perform public.fd_delete_entry(t.fee_entry); end if;
+  perform public.fd_move(t.from_account, t.amount_out);
+  perform public.fd_move(t.to_account, -t.amount_in);
+  return jsonb_build_object('gone', false);
+end $$;
+
+-- only signed in people can call these, and the row rules still apply inside them
+revoke execute on function public.fd_version(), public.fd_move(text, numeric), public.fd_save_entry(text, jsonb), public.fd_delete_entry(text), public.fd_transfer(jsonb, jsonb), public.fd_undo_transfer(text) from public, anon;
+grant execute on function public.fd_version(), public.fd_move(text, numeric), public.fd_save_entry(text, jsonb), public.fd_delete_entry(text), public.fd_transfer(jsonb, jsonb), public.fd_undo_transfer(text) to authenticated;
+notify pgrst, 'reload schema';`;
+function openBookSheet() {
+  openSheet('Safe balances', h('div', null,
+    h('ol', { class: 'm-steps-howto' }, h('li', null, 'Open your FDFinance project on supabase.com.'), h('li', null, 'Go to SQL Editor and click New query.'), h('li', null, 'Paste the text below and press Run.')),
+    h('pre', { class: 'm-sql' }, BOOK_SQL)),
+    { footer: h('div', { class: 'foot-row' }, h('button', { class: 'btn btn-ghost', onclick: () => copyText(BOOK_SQL) }, 'Copy SQL'),
+      h('button', { class: 'btn btn-primary', onclick: async () => { bookMode = 'idle'; await checkBook(); closeSheet(); renderAll(); toast(bookMode === 'db' ? 'Safe balances are on' : 'Not there yet. Wait a few seconds and try again', bookMode === 'db' ? 'ok' : 'error'); } }, 'I ran it')) });
+}
 const ACCTS_SQL = `-- FD Finance: link expenses and income to your accounts. Run this once in Supabase, SQL Editor, New query.
 alter table public.entries add column if not exists account_id text;
 alter table public.entries add column if not exists account_amount numeric;`;
@@ -9763,7 +10163,7 @@ function openAdjustSheet(a) {
   const inp = h('input', { class: 'amount-input', type: 'text', inputmode: 'decimal', value: String(num(a.balance)), 'aria-label': 'Amount', autocomplete: 'off' });
   const prev = h('div', { class: 'acct-note' });
   const btn = h('button', { class: 'btn btn-primary' }, 'Save balance');
-  const target = () => { const v = parseAmount(inp.value); if (!Number.isFinite(v)) return null; return mode === 'set' ? v : mode === 'add' ? num(a.balance) + v : num(a.balance) - v; };
+  const target = () => { const v = parseAmount(inp.value); if (!hasNumber(inp.value)) return null; return mode === 'set' ? v : mode === 'add' ? num(a.balance) + v : num(a.balance) - v; };
   const paint = () => {
     const t = target(); clear(prev);
     if (t === null) prev.textContent = 'Type an amount';
@@ -9774,7 +10174,10 @@ function openAdjustSheet(a) {
   const modeSeg = seg([['set', 'New balance'], ['add', '＋ Add'], ['take', '－ Take out']], mode, v => { mode = v; inp.value = v === 'set' ? String(num(a.balance)) : ''; paint(); inp.focus(); }, { full: true });
   btn.addEventListener('click', async () => {
     const t = target(); if (t === null) return shake(inp);
-    btn.disabled = true; await saveBalance(a.id, Math.round(t * 100) / 100); closeSheet();
+    btn.disabled = true;
+    if (mode === 'set') await saveBalance(a.id, Math.round(t * 100) / 100);
+    else { const v = parseAmount(inp.value), nb = await moveBalance(a.id, mode === 'add' ? v : -v); if (nb !== null) { toast(a.name + ' is now ' + money(nb, cur)); renderAll(); } }
+    closeSheet();
   });
   const linked = cache.entries.filter(e => { const l = entryLink(e); return l && l.a === String(a.id); }).slice(0, 6);
   paint();
@@ -9975,6 +10378,7 @@ async function saveBalance(id, balance) {
 }
 async function saveSnapshot(date, note, btn) {
   if (!user || !ratesReady()) return toast('Set the exchange rates first', 'error');
+  if (!dataReady) return toast('Your data is still loading. Try again in a second', 'error');
   const b = base(), p = netWorthParts(b);
   btn.disabled = true;
   const { error } = await db.from('networth_snapshots').upsert({
