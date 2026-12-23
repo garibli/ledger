@@ -1,0 +1,65 @@
+/* FD Pass. */
+/* ── FD Pass ── */
+.pw-lockbox { max-width: 440px; margin: 6vh auto 0; padding: 34px 30px 28px; text-align: center; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-card); display: grid; gap: 12px; }
+.pw-lockbox.wide { max-width: 520px; }
+.pw-lockbox h2 { margin: 0; font: 700 22px/1.2 var(--font-display); letter-spacing: -.01em; }
+.pw-lockbox p { margin: 0; color: var(--ink-2); font-size: 14px; line-height: 1.5; }
+.pw-lockbox .spinner { margin: 10px auto; }
+.spinner { width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--surface-3); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+.pw-lock-ico { font-size: 40px; line-height: 1; margin-bottom: 2px; }
+.pw-master-wrap { position: relative; }
+.pw-master { width: 100%; text-align: center; font-size: 16px; letter-spacing: .04em; padding-right: 44px; padding-left: 44px; }
+.pw-eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border: 0; border-radius: 10px; background: transparent; cursor: pointer; font-size: 15px; opacity: .7; }
+.pw-eye:hover { opacity: 1; background: var(--surface-2); }
+.pw-agree { display: flex; gap: 10px; align-items: flex-start; text-align: left; font-size: 13px; color: var(--ink-2); line-height: 1.45; padding: 10px 12px; border-radius: var(--r-md); background: var(--gold-soft); cursor: pointer; }
+.pw-agree input { margin-top: 2px; width: 17px; height: 17px; accent-color: var(--accent); flex: none; }
+.pw-err { min-height: 18px; color: var(--red); font-size: 13px; font-weight: 600; }
+.pw-err:empty { min-height: 0; }
+.pw-small { font-size: 12.5px !important; color: var(--muted) !important; }
+.pw-strength { display: grid; grid-template-columns: repeat(4, 1fr) auto; gap: 4px; align-items: center; margin-top: 8px; }
+.pw-strength i { height: 5px; border-radius: 3px; background: var(--surface-3); }
+.pw-strength span { font-size: 12px; font-weight: 700; color: var(--muted); padding-left: 6px; min-width: 70px; text-align: right; }
+.pw-strength.s1 i:nth-child(-n+1) { background: var(--red); }
+.pw-strength.s2 i:nth-child(-n+2) { background: var(--gold); }
+.pw-strength.s3 i:nth-child(-n+3) { background: var(--green); }
+.pw-strength.s4 i { background: var(--green); }
+.pw-tools { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.pw-search { flex: 1; max-width: 560px; }
+.pw-count { color: var(--muted); font-size: 13px; white-space: nowrap; }
+.pw-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.pw-tabs .pill { gap: 7px; }
+.pw-n { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.pill.on .pw-n { color: inherit; opacity: .8; }
+.pw-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none; }
+.pw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.pw-card { position: relative; padding: 16px 16px 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-soft); overflow: hidden; display: grid; gap: 6px; align-content: start; }
+.pw-card::before { content: ''; position: absolute; inset: 0 0 auto; height: 3px; background: var(--c); }
+.pw-head { display: flex; align-items: center; gap: 11px; margin-bottom: 4px; }
+.pw-badge { width: 40px; height: 40px; flex: none; border-radius: 12px; display: grid; place-items: center; font: 800 14px/1 var(--font-display); color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+.pw-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.pw-title b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pw-cat { align-self: flex-start; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--c); padding: 2px 7px; border-radius: 6px; background: color-mix(in srgb, var(--c) 13%, transparent); }
+.pw-row { display: flex; align-items: center; gap: 8px; padding: 7px 6px 7px 10px; border-radius: 10px; background: var(--surface-2); min-width: 0; }
+.pw-ri { width: 18px; flex: none; text-align: center; font-size: 13px; opacity: .65; }
+.pw-val { flex: 1; min-width: 0; font: 500 13.5px/1.3 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+a.pw-val { color: var(--accent-ink); text-decoration: none; }
+a.pw-val:hover { text-decoration: underline; }
+.pw-val.secret { letter-spacing: .12em; color: var(--ink-2); }
+.pw-ic { width: 30px; height: 30px; flex: none; border: 0; border-radius: 8px; background: transparent; color: var(--ink-2); cursor: pointer; font-size: 14px; display: grid; place-items: center; transition: background .15s, color .15s; }
+.pw-ic:hover { background: var(--surface-3); color: var(--ink); }
+.pw-ic:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pw-ic.danger:hover { color: var(--red); background: var(--red-soft); }
+.pw-notes { font-size: 13px; color: var(--ink-2); white-space: pre-wrap; padding: 4px 4px 0; }
+.pw-foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.pw-pass-row { display: flex; gap: 8px; align-items: center; }
+.pw-pass-row .input { flex: 1; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.pw-import { min-height: 140px; font: 12.5px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.pw-file-btn { position: relative; overflow: hidden; }
+.pw-file { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+@media (max-width: 640px) {
+  .pw-grid { grid-template-columns: 1fr; }
+  .pw-tools { flex-direction: column; align-items: stretch; gap: 6px; }
+  .pw-lockbox { margin-top: 2vh; padding: 26px 20px 22px; }
+}
+[data-skin="aurora"] .pw-card, [data-skin="aurora"] .pw-lockbox { border-radius: 24px; }
+[data-skin="aurora"] .pw-lockbox h2 { font-family: 'Space Grotesk', var(--font-display); }

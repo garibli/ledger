@@ -1,0 +1,44 @@
+/* Page basics and the sign in screen. */
+/* ───────────────────────── base ───────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--page); color: var(--ink);
+  font: 450 15px/1.5 var(--font-ui); letter-spacing: -.006em;
+  font-feature-settings: 'cv11', 'calt';
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh; transition: background-color .25s;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button, a, input, select, textarea, label, .cat, .pill, .tab, .heat-cell, .stack-seg { touch-action: manipulation; }
+input[type="date"], input[type="time"] { -webkit-appearance: none; appearance: none; min-width: 0; display: block; }
+input[type="date"]::-webkit-date-and-time-value, input[type="time"]::-webkit-date-and-time-value { text-align: left; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+::selection { background: var(--accent-soft); color: var(--accent-ink); }
+.ico { display: inline-grid; place-items: center; flex: none; }
+.ico svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+.emo { font-family: 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif; line-height: 1; }
+
+/* ───────────────────────── login ───────────────────────── */
+body.booting #loginScreen { visibility: hidden; }
+#loginScreen { min-height: 100vh; display: grid; place-items: center; padding: 24px; background:
+  radial-gradient(80% 60% at 100% 0%, var(--accent-soft), transparent 60%), var(--page); }
+.login { width: 100%; max-width: 400px; }
+.login-mark { display: flex; align-items: center; gap: 12px; font-family: var(--font-display); font-weight: 800; font-size: 40px; letter-spacing: -.045em; line-height: 1; }
+.login-mark .logo { width: 44px; height: 44px; border-radius: 13px; }
+.login-emoji { display: none; }
+.login-line { color: var(--ink-2); font-size: 16px; margin: 14px 0 26px; max-width: 32ch; }
+.login-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); padding: 24px; box-shadow: var(--shadow-card); }
+.login-link { display: block; margin: 14px auto 0; border: 0; background: none; color: var(--accent-ink); font: 700 14px var(--font-ui); padding: 6px 10px; border-radius: 10px; }
+.login-link:hover { background: var(--accent-soft); }
+.login-note { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--green-soft); color: var(--ink); font-size: 13.5px; font-weight: 600; line-height: 1.45; text-align: center; }
+.pw-row { position: relative; }
+.pw-row .input { padding-right: 76px; }
+.pw-eye { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: var(--surface-2); color: var(--ink-2); font: 700 12.5px var(--font-ui); padding: 6px 10px; border-radius: 9px; }
+.pw-meter { display: flex; gap: 5px; margin-top: 8px; }
+.pw-meter i { flex: 1; height: 5px; border-radius: 3px; background: var(--bar-muted); transition: background-color .25s; }
+.login-err { color: var(--red); font-size: 14px; font-weight: 600; margin-top: 12px; }

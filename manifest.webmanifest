@@ -43,7 +43,7 @@
     {
       "name": "Add expense",
       "short_name": "Expense",
-      "url": "./#expenses",
+      "url": "./expenses.html",
       "icons": [
         {
           "src": "icons/icon-192.png",
@@ -54,7 +54,7 @@
     {
       "name": "Gold prices",
       "short_name": "Gold",
-      "url": "./#gold",
+      "url": "./gold.html",
       "icons": [
         {
           "src": "icons/icon-192.png",
@@ -65,7 +65,7 @@
     {
       "name": "Missions",
       "short_name": "Missions",
-      "url": "./#missions",
+      "url": "./missions.html",
       "icons": [
         {
           "src": "icons/icon-192.png",

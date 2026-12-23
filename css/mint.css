@@ -1,0 +1,388 @@
+/* The Mint style and the appearance sheet. */
+/* appearance sheet */
+.theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 520px) { .theme-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.theme-swatch { display: flex; flex-direction: column; gap: 4px; padding: 8px 8px 10px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface); text-align: left; color: var(--ink); transition: border-color .15s, transform .4s var(--spring); }
+.theme-swatch:hover { border-color: var(--line-2); }
+.theme-swatch:active { transform: scale(.96); }
+.theme-swatch.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ts-preview { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 11px; border: 1px solid; margin-bottom: 6px; }
+.ts-card { display: flex; flex-direction: column; gap: 5px; padding: 9px; border-radius: 8px; height: 50px; justify-content: flex-end; }
+.ts-card i { display: block; height: 5px; border-radius: 3px; background: rgba(255,255,255,.85); }
+.ts-row { display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 7px; border: 1px solid; }
+.ts-row b { width: 14px; height: 14px; border-radius: 5px; flex: none; }
+.ts-row i { height: 4px; border-radius: 2px; flex: 1; opacity: .5; }
+.ts-name { display: flex; align-items: center; justify-content: space-between; font-weight: 650; font-size: 14.5px; padding: 0 2px; }
+.ts-check { width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-size: 11px; font-weight: 800; }
+.ts-note { font-size: 12.5px; color: var(--muted); font-weight: 500; padding: 0 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
+}
+
+/* ═════════════════════════ AURORA STYLE ═════════════════════════
+   A second look for the whole app, called Mint in Appearance (its code name stays "aurora", so saved
+   choices keep working). Everything below only applies under html[data-skin="aurora"], so Classic is
+   untouched. Cream or ink navy, fresh mint with coral and sunshine, glass on soft moving light,
+   Space Grotesk numbers, a floating rail that opens on hover, a pill dock with a sliding light. */
+:root[data-skin="aurora"] {
+  --font-ui: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter Tight', system-ui, sans-serif;
+  color-scheme: light;
+  /* Mint, light: warm cream paper, navy ink, fresh mint with coral and sunshine */
+  --page: #F6F3EC;
+  --surface: rgba(255,255,255,.86); --surface-2: rgba(14,30,50,.04); --surface-3: rgba(14,30,50,.075);
+  --sheet-bg: rgba(255,253,249,.94);
+  --line: rgba(14,30,50,.09); --line-2: rgba(14,30,50,.16);
+  --ink: #0E1A2B; --ink-2: #3B4A60; --muted: #6A7689;
+  --accent: #14C498; --accent-ink: #067A63; --accent-soft: rgba(20,196,152,.13); --on-accent: #052A21;
+  --accent-deep: #0B6F5C; --accent-glow: rgba(20,196,152,.38);
+  --accent-2: #F0604D; --accent-3: #F2B33D; --sky: #3A9FF0;
+  --grad: linear-gradient(120deg, #2EE6B0 0%, #1FCFC2 55%, #59C3FF 100%);
+  --btn-grad: linear-gradient(120deg, #2EE6B0, #1FCFC2 45%, #67D3FF 75%, #2EE6B0);
+  --btn-ink: #052A21;
+  --green: #0E9F62; --green-soft: rgba(14,159,98,.11);
+  --red: #E5483F; --red-soft: rgba(229,72,63,.1);
+  --gold: #A86E05; --gold-soft: rgba(242,179,61,.16);
+  --bar-muted: rgba(14,30,50,.12); --grid: rgba(14,30,50,.065); --axis: rgba(14,30,50,.16);
+  --c1: #10B994; --c2: #F0604D; --c3: #3A9FF0; --c4: #E2A21F; --c5: #9C7BEA; --c6: #EC6FA0; --c7: #1FB6D6; --c8: #D9404F;
+  --shadow-soft: 0 1px 2px rgba(14,30,50,.06);
+  --shadow-card: 0 1px 0 rgba(255,255,255,.8) inset, 0 16px 36px -24px rgba(14,30,50,.28);
+  --shadow-float: 0 30px 70px -24px rgba(14,30,50,.38), 0 4px 16px rgba(14,30,50,.07);
+  --backdrop: rgba(10,20,34,.32);
+  --glass: rgba(255,253,249,.7);
+  --rim: rgba(255,255,255,.95); --rim-2: rgba(20,196,152,.22);
+  --spot: rgba(20,196,152,.11); --spot-rim: rgba(20,196,152,.6);
+  --blob-1: rgba(46,230,176,.30); --blob-2: rgba(255,201,74,.24); --blob-3: rgba(255,122,102,.17);
+  --card-1: #1BCF9F; --card-2: #0C8574; --card-3: #0B3047;
+  --orb: conic-gradient(from var(--orb-a), #2EE6B0, #59C3FF, #FFC94A, #FF7A66, #2EE6B0);
+  --r-xl: 28px; --r-lg: 22px; --r-md: 16px; --r-sm: 12px;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-skin="aurora"]:not([data-theme="light"]) {
+    color-scheme: dark;
+    /* Mint, dark: deep ink navy with the same fresh colours */
+    --page: #08101C;
+    --surface: rgba(20,30,48,.66); --surface-2: rgba(255,255,255,.04); --surface-3: rgba(255,255,255,.075);
+    --sheet-bg: rgba(13,21,35,.92);
+    --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.14);
+    --ink: #F2F6FB; --ink-2: #BAC6D8; --muted: #7E8CA4;
+    --accent: #2EE6B0; --accent-ink: #6CF2CA; --accent-soft: rgba(46,230,176,.14); --on-accent: #04241B;
+    --accent-deep: #0B6F5C; --accent-glow: rgba(46,230,176,.38);
+    --accent-2: #FF7A66; --accent-3: #FFC94A; --sky: #5AB8FF;
+    --green: #4BE38C; --green-soft: rgba(75,227,140,.13);
+    --red: #FF6B6B; --red-soft: rgba(255,107,107,.14);
+    --gold: #FFC94A; --gold-soft: rgba(255,201,74,.13);
+    --bar-muted: rgba(255,255,255,.12); --grid: rgba(255,255,255,.06); --axis: rgba(255,255,255,.15);
+    --c1: #2EE6B0; --c2: #FF7A66; --c3: #5AB8FF; --c4: #FFC94A; --c5: #B89CFF; --c6: #FF9BC2; --c7: #7BE0FF; --c8: #FF5C7A;
+    --shadow-soft: 0 1px 2px rgba(0,0,0,.4);
+    --shadow-card: 0 1px 0 rgba(255,255,255,.05) inset, 0 22px 46px -26px rgba(0,0,0,.85);
+    --shadow-float: 0 34px 90px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.05);
+    --backdrop: rgba(2,6,12,.62);
+    --glass: rgba(12,20,34,.62);
+    --rim: rgba(255,255,255,.14); --rim-2: rgba(46,230,176,.26);
+    --spot: rgba(46,230,176,.10); --spot-rim: rgba(108,242,202,.65);
+    --blob-1: rgba(46,230,176,.20); --blob-2: rgba(90,184,255,.15); --blob-3: rgba(255,122,102,.15);
+    --card-1: #17C49A; --card-2: #0B7466; --card-3: #0A2638;
+  }
+}
+:root[data-skin="aurora"][data-theme="dark"] {
+    color-scheme: dark;
+    --page: #08101C;
+    --surface: rgba(20,30,48,.66); --surface-2: rgba(255,255,255,.04); --surface-3: rgba(255,255,255,.075);
+    --sheet-bg: rgba(13,21,35,.92);
+    --line: rgba(255,255,255,.08); --line-2: rgba(255,255,255,.14);
+    --ink: #F2F6FB; --ink-2: #BAC6D8; --muted: #7E8CA4;
+    --accent: #2EE6B0; --accent-ink: #6CF2CA; --accent-soft: rgba(46,230,176,.14); --on-accent: #04241B;
+    --accent-deep: #0B6F5C; --accent-glow: rgba(46,230,176,.38);
+    --accent-2: #FF7A66; --accent-3: #FFC94A; --sky: #5AB8FF;
+    --green: #4BE38C; --green-soft: rgba(75,227,140,.13);
+    --red: #FF6B6B; --red-soft: rgba(255,107,107,.14);
+    --gold: #FFC94A; --gold-soft: rgba(255,201,74,.13);
+    --bar-muted: rgba(255,255,255,.12); --grid: rgba(255,255,255,.06); --axis: rgba(255,255,255,.15);
+    --c1: #2EE6B0; --c2: #FF7A66; --c3: #5AB8FF; --c4: #FFC94A; --c5: #B89CFF; --c6: #FF9BC2; --c7: #7BE0FF; --c8: #FF5C7A;
+    --shadow-soft: 0 1px 2px rgba(0,0,0,.4);
+    --shadow-card: 0 1px 0 rgba(255,255,255,.05) inset, 0 22px 46px -26px rgba(0,0,0,.85);
+    --shadow-float: 0 34px 90px -20px rgba(0,0,0,.9), 0 0 0 1px rgba(255,255,255,.05);
+    --backdrop: rgba(2,6,12,.62);
+    --glass: rgba(12,20,34,.62);
+    --rim: rgba(255,255,255,.14); --rim-2: rgba(46,230,176,.26);
+    --spot: rgba(46,230,176,.10); --spot-rim: rgba(108,242,202,.65);
+    --blob-1: rgba(46,230,176,.20); --blob-2: rgba(90,184,255,.15); --blob-3: rgba(255,122,102,.15);
+    --card-1: #17C49A; --card-2: #0B7466; --card-3: #0A2638;
+}
+
+/* ── the sky: three slow lights that drift, lean toward the pointer, and a fine grain on top ── */
+[data-skin="aurora"] body { letter-spacing: -.01em; }
+[data-skin="aurora"] body::before {
+  content: ''; position: fixed; inset: -18vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(38vmax 30vmax at 18% 12%, var(--blob-1), transparent 70%),
+    radial-gradient(34vmax 28vmax at 86% 22%, var(--blob-2), transparent 70%),
+    radial-gradient(40vmax 30vmax at 62% 96%, var(--blob-3), transparent 70%);
+  translate: calc(var(--px, 0) * -26px) calc(var(--py, 0) * -20px);
+  animation: aurDrift 38s ease-in-out infinite alternate;
+  transition: translate 1.2s var(--ease-out);
+  will-change: transform;
+}
+/* phones: the lights hold still (so frosted glass is not recomputed every frame), softer glass, no title shimmer */
+.lite[data-skin="aurora"] body::before { animation: none; will-change: auto; }
+.lite[data-skin="aurora"] body::after { display: none; }
+.lite[data-skin="aurora"] :is(.page-title, .home-title) { animation: none; }
+.lite[data-skin="aurora"] :is(.topbar, .dock, .ask-fab, .round-btn, .btn-ghost, .sheet, .ask, .toast, .tip) { -webkit-backdrop-filter: blur(12px) !important; backdrop-filter: blur(12px) !important; }
+.lite[data-skin="aurora"] .month-card::after { animation: none; display: none; }
+/* while you scroll, ambient motion rests so scrolling gets the full power */
+html.scrolling[data-skin="aurora"] body::before, html.scrolling .month-card::after, html.scrolling .dock-add::after, html.scrolling .ask-fab::before, html.scrolling .cell * { animation-play-state: paused !important; }
+[data-skin="aurora"] body::after {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .14;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@keyframes aurDrift {
+  0% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(8deg) scale(1.08) translate(2%, -2%); }
+  100% { transform: rotate(-6deg) scale(1.04) translate(-3%, 2%); }
+}
+
+/* ── glass surfaces with a lit rim, and a spotlight that follows the pointer (--mx, --my set by script) ── */
+@property --so { syntax: '<number>'; inherits: false; initial-value: 0; }
+[data-skin="aurora"] :is(.panel, .list, .tile, .stat, .login-card, .more-tile, .rp-card, .an-deck, .calc-box, .theme-swatch, .aur-glass) {
+  border: 1px solid transparent;
+  background:
+    radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--spot) calc(var(--so) * 100%), transparent), transparent 42%) padding-box,
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--spot-rim) calc(var(--so) * 100%), transparent), transparent 46%) border-box,
+    linear-gradient(150deg, var(--rim), transparent 38%, transparent 62%, var(--rim-2)) border-box;
+  box-shadow: var(--shadow-card);
+}
+[data-skin="aurora"] :is(.panel, .list, .stat, .login-card, .rp-card, .an-deck, .calc-box, .theme-swatch, .aur-glass) { transition: --so .5s ease; }
+[data-skin="aurora"] .more-tile { transition: --so .5s ease, transform .35s var(--spring), background-color .2s; }
+[data-skin="aurora"] .spot-on { --so: 1; }
+[data-skin="aurora"] .an-deck { border-radius: var(--r-xl); }
+[data-skin="aurora"] .an-deck::before { opacity: .6; }
+[data-skin="aurora"] .panel, [data-skin="aurora"] .list { border-radius: var(--r-lg); }
+[data-skin="aurora"] .list { overflow: hidden; }
+/* the joined stat strip becomes separate glass chips */
+[data-skin="aurora"] .stats { gap: 10px; background: none; border: 0; box-shadow: none; overflow: visible; }
+[data-skin="aurora"] .stat { border-radius: 18px; padding: 15px 16px 14px; }
+[data-skin="aurora"] .stat-value, [data-skin="aurora"] .tile-val, [data-skin="aurora"] .hero-num, [data-skin="aurora"] .mc-num, [data-skin="aurora"] .amt { font-family: var(--font-display); letter-spacing: -.03em; }
+[data-skin="aurora"] .amt { font-weight: 600; }
+[data-skin="aurora"] .stat-label, [data-skin="aurora"] .tile-top { text-transform: uppercase; letter-spacing: .07em; font-size: 11.5px; font-weight: 700; }
+
+/* titles get the aurora in their ink */
+[data-skin="aurora"] :is(.page-title, .home-title) {
+  font-weight: 700; letter-spacing: -.045em;
+  background: linear-gradient(100deg, var(--ink) 0%, var(--ink) 38%, var(--accent-ink) 72%, var(--accent-2) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  background-size: 200% 100%; animation: aurInk 9s ease-in-out infinite alternate;
+}
+@keyframes aurInk { from { background-position: 0% 0; } to { background-position: 60% 0; } }
+[data-skin="aurora"] .section-title { font-weight: 700; letter-spacing: -.035em; display: flex; align-items: center; gap: 10px; }
+[data-skin="aurora"] .section-title::before { content: ''; width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--grad); box-shadow: 0 0 12px var(--accent-glow); }
+
+/* ── buttons: a living gradient, glass ghosts, pulled toward the pointer (--gx, --gy) ── */
+[data-skin="aurora"] .btn { border-radius: 14px; position: relative; overflow: hidden; isolation: isolate; translate: var(--gx, 0) var(--gy, 0); transition: transform .4s var(--spring), translate .5s var(--spring), background-position .6s var(--ease), box-shadow .25s, border-color .2s, opacity .2s; }
+[data-skin="aurora"] .btn-primary {
+  background: var(--btn-grad) 0 0 / 220% 100%; color: var(--btn-ink);
+  box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 10px 28px -10px var(--accent-glow), 0 0 0 1px rgba(255,255,255,.06);
+}
+[data-skin="aurora"] .btn-primary:hover { background-position: 100% 0; box-shadow: 0 1px 0 rgba(255,255,255,.25) inset, 0 14px 34px -10px var(--accent-glow), 0 0 22px -6px rgba(89,195,255,.45); }
+[data-skin="aurora"] .btn-ghost { background: var(--surface); border: 1px solid var(--line-2); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+[data-skin="aurora"] .btn-ghost:hover { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+[data-skin="aurora"] .btn-soft { background: var(--accent-soft); color: var(--accent-ink); }
+.aur-ripple { position: absolute; border-radius: 50%; pointer-events: none; z-index: 0; transform: translate(-50%, -50%) scale(0); background: currentColor; opacity: .22; animation: aurRipple .65s var(--ease-out) forwards; }
+@keyframes aurRipple { to { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+
+[data-skin="aurora"] .seg { background: var(--surface-3); border-radius: 15px; border: 1px solid var(--line); }
+[data-skin="aurora"] .seg button { border-radius: 11px; position: relative; overflow: hidden; transition: color .2s, background-color .25s, box-shadow .25s; }
+[data-skin="aurora"] .seg button.on { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--rim-2), 0 6px 16px -8px var(--accent-glow); }
+[data-skin="aurora"] .seg button.on.out { color: var(--red); } [data-skin="aurora"] .seg button.on.in { color: var(--green); }
+[data-skin="aurora"] .chip { border-radius: 999px; }
+[data-skin="aurora"] .input, [data-skin="aurora"] .select, [data-skin="aurora"] .textarea { border-radius: 14px; border-color: var(--line-2); background-color: var(--surface); }
+[data-skin="aurora"] .input:focus, [data-skin="aurora"] .select:focus, [data-skin="aurora"] .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), 0 0 24px -6px var(--accent-glow); }
+[data-skin="aurora"] .round-btn { background: var(--glass); border-color: var(--line-2); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); translate: var(--gx, 0) var(--gy, 0); transition: transform .3s var(--spring), translate .5s var(--spring); }
+[data-skin="aurora"] .avatar { background: var(--grad); color: #fff; border: 0; }
+[data-skin="aurora"] .logo { background: var(--grad); box-shadow: 0 6px 18px -6px var(--accent-glow); }
+
+/* ── rows of money: lift on hover, rounded bubbles with a soft halo ── */
+[data-skin="aurora"] .row { transition: background-color .2s, translate .35s var(--spring); }
+[data-skin="aurora"] .row:hover { background-color: var(--surface-2); }
+@media (hover: hover) { [data-skin="aurora"] .row:hover .bubble { transform: scale(1.08) rotate(-4deg); } }
+[data-skin="aurora"] .bubble { border-radius: 15px; background: linear-gradient(145deg, var(--surface-3), var(--surface-2)); box-shadow: 0 0 0 1px var(--line) inset; transition: transform .45s var(--spring); }
+[data-skin="aurora"] .bubble.in { background: var(--green-soft); }
+[data-skin="aurora"] .bubble[style*="--tint"] { background: color-mix(in srgb, var(--tint) 17%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--tint) 30%, transparent) inset; }
+[data-skin="aurora"] .bubble.in[style*="--tint"] { background: var(--green-soft); box-shadow: 0 0 0 1px color-mix(in srgb, var(--green) 30%, transparent) inset; }
+.aur-confetti { position: fixed; z-index: 96; pointer-events: none; width: 9px; height: 13px; border-radius: 3px; left: 0; top: 0; will-change: transform, opacity; }
+[data-skin="aurora"] .group-head { background: transparent; text-transform: uppercase; letter-spacing: .08em; font-size: 11.5px; color: var(--muted); }
+[data-skin="aurora"] .icon-btn { border-radius: 10px; }
+
+/* ── tiles and cards lean toward the pointer (--rx, --ry set by script) ── */
+[data-skin="aurora"] .tile, [data-skin="aurora"] .month-card {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .6s var(--spring), border-color .2s, box-shadow .3s, --so .5s ease;
+}
+[data-skin="aurora"] .tile.aur-tilting, [data-skin="aurora"] .month-card.aur-tilting { transition: transform .12s linear, box-shadow .3s, --so .5s ease; }
+[data-skin="aurora"] .tile:hover { box-shadow: var(--shadow-card), 0 0 0 1px var(--rim-2), 0 24px 50px -28px var(--accent-glow); }
+[data-skin="aurora"] .tile:active { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(.97); }
+[data-skin="aurora"] .tile { border-radius: 20px; }
+
+/* the month card: an aurora of its own, with a slow light passing over it */
+[data-skin="aurora"] .month-card {
+  border-radius: var(--r-xl);
+  background:
+    radial-gradient(70% 90% at 100% 0%, rgba(255,201,74,.38), transparent 60%),
+    radial-gradient(60% 80% at 0% 100%, rgba(255,122,102,.45), transparent 65%),
+    radial-gradient(130% 120% at 100% 0%, var(--card-1) 0%, var(--card-2) 45%, var(--card-3) 100%);
+  box-shadow: 0 40px 80px -36px var(--accent-glow), 0 0 0 1px rgba(255,255,255,.12) inset;
+}
+[data-skin="aurora"] .month-card::before { background: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 100% 28px, linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 28px 100%; }
+[data-skin="aurora"] .month-card::after {
+  content: ''; position: absolute; inset: -40%; z-index: -1; pointer-events: none;
+  background: conic-gradient(from 0deg, transparent 0 70%, rgba(255,255,255,.16) 80%, transparent 90%);
+  animation: aurSpin 14s linear infinite; will-change: transform;
+}
+@keyframes aurSpin { to { transform: rotate(1turn); } }
+[data-skin="aurora"] .mc-add { color: #0B4A3E; }
+
+/* ── the sheet and the little helpers become glass ── */
+[data-skin="aurora"] .sheet { background: var(--sheet-bg); -webkit-backdrop-filter: blur(30px) saturate(1.5); backdrop-filter: blur(30px) saturate(1.5); box-shadow: var(--shadow-float), 0 0 0 1px var(--line) inset; }
+[data-skin="aurora"] .sheet-foot { background: transparent; border-top-color: var(--line); }
+[data-skin="aurora"] .sheet-title { letter-spacing: -.04em; }
+[data-skin="aurora"] .grab { background: var(--grad); opacity: .7; width: 48px; }
+[data-skin="aurora"] .sheet-backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+@media (min-width: 960px) {
+  [data-skin="aurora"] .sheet { border-radius: 28px; transform: translateY(26px) scale(.94); filter: blur(6px); transition: transform .6s var(--spring), opacity .25s, filter .35s; }
+  [data-skin="aurora"] .sheet-wrap.open .sheet { filter: none; }
+}
+[data-skin="aurora"] .toast { background: var(--sheet-bg); color: var(--ink); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-radius: 999px; box-shadow: var(--shadow-float), 0 0 0 1px var(--rim-2) inset; }
+[data-skin="aurora"] .toast::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--grad); margin-right: 10px; vertical-align: 1px; box-shadow: 0 0 10px var(--accent-glow); }
+[data-skin="aurora"] .toast.error { background: var(--red); color: #fff; }
+[data-skin="aurora"] .toast-act { background: var(--accent-soft); color: var(--accent-ink); }
+[data-skin="aurora"] .tip { background: var(--sheet-bg); color: var(--ink); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border-radius: 14px; box-shadow: var(--shadow-float), 0 0 0 1px var(--rim-2) inset; }
+
+/* ── login over the sky ── */
+[data-skin="aurora"] #loginScreen { background: transparent; }
+[data-skin="aurora"] .login-mark { font-family: var(--font-display); }
+
+/* ── phone: glass top bar and a floating pill dock with a sliding light ── */
+[data-skin="aurora"] .topbar { background: linear-gradient(var(--glass), transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
+[data-skin="aurora"] .topbar.scrolled { border-bottom-color: transparent; background: var(--glass); box-shadow: 0 1px 0 var(--line); }
+[data-skin="aurora"] .wordmark { font-family: var(--font-display); font-weight: 700; letter-spacing: -.04em; }
+[data-skin="aurora"] .dock {
+  left: 14px; right: 14px; height: 68px; border-radius: 26px; padding: 0 6px;
+  background: var(--glass); border: 1px solid var(--line-2);
+  -webkit-backdrop-filter: blur(26px) saturate(1.6); backdrop-filter: blur(26px) saturate(1.6);
+  box-shadow: var(--shadow-float), 0 1px 0 var(--rim) inset;
+}
+[data-skin="aurora"] .dock-btn { z-index: 1; transition: color .3s; }
+[data-skin="aurora"] .dock-btn.active { color: var(--accent-ink); }
+[data-skin="aurora"] .dock-btn.active .ico svg { transform: translateY(-1px) scale(1.08); }
+[data-skin="aurora"] .dock-add {
+  width: 54px; height: 54px; border-radius: 18px; transform: translateY(-14px);
+  background: var(--btn-grad); color: var(--btn-ink);
+  box-shadow: 0 14px 30px -10px var(--accent-glow), 0 0 0 4px var(--page), 0 0 0 5px var(--line-2);
+}
+[data-skin="aurora"] .dock-add::after { content: ''; position: absolute; inset: -7px; border-radius: 22px; z-index: -1; background: conic-gradient(transparent, #2EE6B0, #59C3FF, #FFC94A, #FF7A66, transparent 75%); filter: blur(8px); opacity: .55; animation: aurSpin 6s linear infinite; will-change: transform; }
+.lite[data-skin="aurora"] .dock-add::after { animation: none; }
+[data-skin="aurora"] .dock-add { position: relative; isolation: isolate; }
+.aur-ind { position: absolute; z-index: 0; pointer-events: none; opacity: 0; transition: left .55s var(--spring), top .55s var(--spring), width .55s var(--spring), height .55s var(--spring), opacity .3s; }
+[data-skin="aurora"] .dock .aur-ind { top: 9px; height: 50px; border-radius: 18px; background: var(--accent-soft); box-shadow: 0 0 0 1px var(--rim-2) inset, 0 8px 24px -10px var(--accent-glow); }
+[data-skin="aurora"] .dock .aur-ind::after { content: ''; position: absolute; left: 50%; bottom: 5px; width: 16px; height: 3px; margin-left: -8px; border-radius: 3px; background: var(--grad); box-shadow: 0 0 10px var(--accent-glow); }
+.aur-ind.on { opacity: 1; }
+.aur-cmd-btn { display: none; }
+[data-skin="aurora"] .aur-cmd-btn { display: grid; }
+
+/* ── computer: the rail floats as a slim glass island and opens on hover ── */
+@media (min-width: 960px) {
+  [data-skin="aurora"] .rail {
+    top: 16px; bottom: 16px; left: 16px; width: 84px; padding: 20px 12px 16px; overflow: hidden;
+    border-radius: 30px; border: 1px solid var(--line-2);
+    background: var(--glass); -webkit-backdrop-filter: blur(28px) saturate(1.6); backdrop-filter: blur(28px) saturate(1.6);
+    box-shadow: var(--shadow-float), 0 1px 0 var(--rim) inset;
+    transition: width .55s var(--spring), box-shadow .3s; z-index: 40;
+  }
+  /* opens while the pointer is over it, and for keyboard users while they Tab through it; a mouse click does not keep it open */
+  [data-skin="aurora"] .rail:hover, [data-skin="aurora"] .rail:has(:focus-visible) { width: 260px; }
+  [data-skin="aurora"] .rail .wordmark { padding: 0 0 0 14px; white-space: nowrap; gap: 16px; margin-bottom: 24px; }
+  [data-skin="aurora"] .rail .wordmark .logo { width: 32px; height: 32px; border-radius: 11px; }
+  [data-skin="aurora"] .rail-add { width: 100%; justify-content: flex-start; padding: 0 0 0 17px; gap: 20px; white-space: nowrap; height: 50px; border-radius: 16px; margin: 0 0 18px; }
+  [data-skin="aurora"] .rail-add .plus { font-size: 24px; width: 24px; text-align: center; flex: none; }
+  [data-skin="aurora"] .rail-nav { position: relative; }
+  [data-skin="aurora"] .rail-link { z-index: 1; gap: 24px; padding: 11px 0 11px 19px; white-space: nowrap; border-radius: 15px; transition: color .25s, background-color .2s; }
+  [data-skin="aurora"] .rail-link:hover { background: var(--surface-2); }
+  [data-skin="aurora"] .rail-link.active { background: none; color: var(--accent-ink); }
+  [data-skin="aurora"] .rail-link.active::before { display: none; }
+  [data-skin="aurora"] .rail-link .nav-badge { position: absolute; left: 36px; top: 6px; }
+  [data-skin="aurora"] .rail-sep { margin: 10px 8px; }
+  [data-skin="aurora"] .rail .aur-ind { left: 0; right: 0; border-radius: 15px; background: var(--accent-soft); box-shadow: 0 0 0 1px var(--rim-2) inset, 0 10px 26px -12px var(--accent-glow); }
+  [data-skin="aurora"] .rail .aur-ind::before { content: ''; position: absolute; left: 7px; top: 50%; width: 3px; height: 18px; margin-top: -9px; border-radius: 3px; background: var(--grad); box-shadow: 0 0 10px var(--accent-glow); }
+  [data-skin="aurora"] .rail-foot { border-top-color: var(--line); padding: 12px 0 0; }
+  [data-skin="aurora"] .rail-user { padding-left: 16px; }
+  [data-skin="aurora"] .rail-user, [data-skin="aurora"] #btnSignOutRail { opacity: 0; transition: opacity .25s; white-space: nowrap; }
+  [data-skin="aurora"] .rail:hover :is(.rail-user, #btnSignOutRail), [data-skin="aurora"] .rail:has(:focus-visible) :is(.rail-user, #btnSignOutRail) { opacity: 1; transition-delay: .12s; }
+  [data-skin="aurora"] .rail-row { flex-direction: column; gap: 8px; }
+  [data-skin="aurora"] .rail-row .btn { justify-content: flex-start; padding: 0 0 0 16px; gap: 22px; white-space: nowrap; height: 44px; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [data-skin="aurora"] .rail-row .btn:hover { background: var(--surface-2); }
+  [data-skin="aurora"] #btnSignOutRail { padding-left: 62px; color: var(--muted); }
+  [data-skin="aurora"] .rail .aur-cmd-btn { display: flex; }
+  /* while the rail is slim, every label sits just past the clip edge, so only the icons show */
+  [data-skin="aurora"] .rail :is(.wordmark, .rail-link, .aur-cmd-rail, .rail-row .btn, .rail-add) { overflow: hidden; }
+  [data-skin="aurora"] .aur-cmd-rail, [data-skin="aurora"] .rail-row .btn { gap: 26px; }
+  [data-skin="aurora"] main { margin-left: 100px; padding: 34px 44px 80px 48px; }
+  [data-skin="aurora"] .toast { left: calc(50% + 50px); }
+}
+.aur-cmd-rail { align-items: center; gap: 22px; padding: 0 0 0 16px; height: 44px; border: 0; border-radius: 14px; background: none; color: var(--ink-2); font-weight: 650; font-size: 14.5px; white-space: nowrap; width: 100%; }
+.aur-cmd-rail:hover { background: var(--surface-2); color: var(--ink); }
+.aur-cmd-rail kbd { margin-left: auto; margin-right: 10px; }
+kbd.aur-kbd { font: 700 11px var(--font-ui); padding: 3px 7px; border-radius: 7px; border: 1px solid var(--line-2); color: var(--muted); background: var(--surface-2); }
+
+/* ── page changes: the new page opens as a circle from where you tapped ── */
+:root[data-skin="aurora"]::view-transition-old(root) { animation: aurOld .55s var(--ease-out) both; }
+:root[data-skin="aurora"]::view-transition-new(root) { animation: aurReveal .6s var(--ease-out) both; }
+@keyframes aurOld { to { opacity: .4; filter: blur(4px); } }
+@keyframes aurReveal { from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); } to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%)); } }
+/* the parts of a page rise in one after another, only when the page opens */
+[data-skin="aurora"] .aur-stagger > * { animation: aurRise .7s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 55ms); }
+@keyframes aurRise { from { opacity: 0; transform: translateY(16px); filter: blur(5px); } }
+
+/* ── the command palette: Ctrl or ⌘ + K ── */
+.aur-cmd-wrap { position: fixed; inset: 0; z-index: 95; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; }
+.aur-cmd-back { position: absolute; inset: 0; background: var(--backdrop); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); opacity: 0; transition: opacity .25s; }
+.aur-cmd { position: relative; width: 100%; max-width: 580px; border-radius: 24px; overflow: hidden; background: var(--sheet-bg); -webkit-backdrop-filter: blur(30px) saturate(1.6); backdrop-filter: blur(30px) saturate(1.6); box-shadow: var(--shadow-float), 0 0 0 1px var(--rim-2) inset; transform: translateY(-14px) scale(.96); opacity: 0; transition: transform .5s var(--spring), opacity .2s; }
+.aur-cmd-wrap.open .aur-cmd-back { opacity: 1; }
+.aur-cmd-wrap.open .aur-cmd { transform: none; opacity: 1; }
+.aur-cmd-top { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.aur-cmd-top .ico svg { width: 20px; height: 20px; color: var(--accent-ink); }
+.aur-cmd-top input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 600 17px var(--font-ui); color: var(--ink); }
+.aur-cmd-top input::placeholder { color: var(--muted); }
+.aur-cmd-list { max-height: min(56vh, 420px); overflow-y: auto; padding: 8px; overscroll-behavior: contain; }
+.aur-cmd-group { font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); padding: 10px 12px 6px; }
+.aur-cmd-item { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; border: 0; background: none; color: var(--ink); text-align: left; padding: 10px 12px; border-radius: 13px; font-weight: 600; font-size: 14.5px; }
+.aur-cmd-item .emo { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--surface-3); font-size: 17px; flex: none; }
+.aur-cmd-item small { margin-left: auto; color: var(--muted); font-weight: 600; font-size: 12px; }
+.aur-cmd-item.on { background: var(--accent-soft); box-shadow: 0 0 0 1px var(--rim-2) inset; }
+.aur-cmd-item.on .emo { background: var(--grad); }
+.aur-cmd-item mark { background: none; color: var(--accent-ink); font-weight: 800; }
+.aur-cmd-empty { padding: 26px 12px; text-align: center; color: var(--muted); font-weight: 600; }
+.aur-cmd-foot { display: flex; gap: 14px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); font-weight: 600; }
+.aur-cmd-foot span { display: inline-flex; align-items: center; gap: 6px; }
+@media (max-width: 600px) { .aur-cmd-wrap { padding-top: 10px; } .aur-cmd-foot { display: none; } }
+
+/* ── Appearance: the two styles side by side ── */
+.style-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.style-card { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 10px 10px 14px; border-radius: 20px; border: 2px solid var(--line); background: var(--surface-2); color: var(--ink); text-align: left; transition: border-color .2s, transform .45s var(--spring), box-shadow .25s; }
+.style-card:hover { border-color: var(--line-2); }
+.style-card:active { transform: scale(.97); }
+.style-card.on { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.style-prev { position: relative; height: 112px; border-radius: 13px; overflow: hidden; }
+.style-prev i { position: absolute; display: block; }
+.style-name { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 800; font-size: 15.5px; padding: 0 4px; }
+.style-note { font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 0 4px; margin-top: -6px; line-height: 1.4; }
+.style-check { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 900; }
+
+/* gentle on people who asked for less motion */
+@media (prefers-reduced-motion: reduce) {
+  [data-skin="aurora"] body::before, [data-skin="aurora"] .month-card::after, [data-skin="aurora"] .dock-add::after,
+  [data-skin="aurora"] :is(.page-title, .home-title), [data-skin="aurora"] .aur-stagger > * { animation: none !important; }
+  :root[data-skin="aurora"]::view-transition-old(root), :root[data-skin="aurora"]::view-transition-new(root) { animation: none !important; }
+  .aur-ind { transition: none; }
+}
