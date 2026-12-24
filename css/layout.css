@@ -100,7 +100,7 @@ main { max-width: 1120px; margin: 0 auto; min-width: 0; overflow-x: clip; paddin
 .more-row { display: flex; gap: 10px; margin-top: 14px; }
 .more-row .btn { flex: 1; }
 
-/* page changes: a short cross fade with a small rise (View Transitions where the browser has them) */
+/* changing the style or light and dark: a short cross fade. Page changes use the gear, see gear.css */
 ::view-transition-old(root) { animation: vtOut .16s ease-in both; }
 ::view-transition-new(root) { animation: vtIn .34s var(--ease-out) both; }
 @keyframes vtOut { to { opacity: 0; } }
@@ -109,6 +109,3 @@ main { max-width: 1120px; margin: 0 auto; min-width: 0; overflow-x: clip; paddin
 /* the menu never cross fades: show the live menu at once, never a squeezed picture of the old one */
 ::view-transition-old(rail), ::view-transition-old(dock) { display: none; }
 ::view-transition-new(rail), ::view-transition-new(dock) { animation: none; }
-/* while a page changes the mouse is "under" the animation, so the menu would think it lost the hover. Hold it open */
-:root[data-skin="aurora"].rail-hold .rail { width: 260px; }
-:root[data-skin="aurora"].rail-hold .rail :is(.rail-user, #btnSignOutRail) { opacity: 1; }

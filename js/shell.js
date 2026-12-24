@@ -78,6 +78,7 @@ document.currentScript.insertAdjacentHTML('beforebegin', `
   'core/rates.js',
   'ui/theme.js',
   'ui/mint.js',
+  'ui/gear.js',
   'ui/toast.js',
   'ui/sheet.js',
   'ui/charts.js',

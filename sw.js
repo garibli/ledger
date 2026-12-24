@@ -1,6 +1,6 @@
 // FD Finance service worker: makes the app open fast and lets Android install it.
 // Your money data is never stored here. It always comes live from Supabase.
-const VERSION = 'fdfinance-v3'; // new name means phones start with a clean copy
+const VERSION = 'fdfinance-v4'; // new name means phones start with a clean copy
 const SHELL = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/fd-mark.png'];
 /* saved for opening the app offline */
 const PARTS = [
@@ -30,6 +30,7 @@ const PARTS = [
   './css/pass.css',
   './css/pickers.css',
   './css/welcome.css',
+  './css/gear.css',
   './js/start.js',
   './js/shell.js',
   './js/core/config.js',
@@ -41,6 +42,7 @@ const PARTS = [
   './js/core/rates.js',
   './js/ui/theme.js',
   './js/ui/mint.js',
+  './js/ui/gear.js',
   './js/ui/toast.js',
   './js/ui/sheet.js',
   './js/ui/charts.js',

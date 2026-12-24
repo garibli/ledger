@@ -5,6 +5,7 @@ import { $, clear, h } from './dom.js';
 import { save } from './storage.js';
 import { openAppearanceSheet } from '../ui/theme.js';
 import { aurora } from '../ui/mint.js';
+import { gearBusy, gearChange, stopGear } from '../ui/gear.js';
 import { hideTip } from '../ui/toast.js';
 import { closeSheet, openSheet, openSheetEl } from '../ui/sheet.js';
 import { countUp } from '../ui/charts.js';
@@ -74,22 +75,30 @@ function openMoreSheet() {
       h('button', { class: 'btn btn-ghost', onclick: () => { closeSheet(); openAccountSheet(); } }, 'Account'),
       h('button', { class: 'btn btn-ghost', onclick: () => db.auth.signOut() }, 'Sign out'))));
 }
+/* light up the page in the menu */
+function markMenu(name) {
+  document.querySelectorAll('[data-nav]').forEach(b => {
+    const on = b.dataset.nav === name;
+    b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
+  /* pages in the More sheet light up More in the dock */
+  $('dockMore')?.classList.toggle('active', !['home', 'expenses', 'analysis'].includes(name));
+}
+let nextView = null;   // the page the gear is bringing
 export function showView(name, { intro = true } = {}) {
   if (!VIEWS[name]) name = 'home';
-  const changed = ui.view !== name;
-  const swap = () => {
+  if (nextView === name) return;                      // already on its way
+  const changed = ui.view !== name, old = $('view-' + ui.view);
+  const swap = geared => {
     ui.view = name; save('ledger.view', name);
+    nextView = null;
     if (stalePages.has(name)) renderView(name);
-    document.querySelectorAll('[data-nav]').forEach(b => {
-      const on = b.dataset.nav === name;
-      b.classList.toggle('active', on);
-      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-    });
-    /* pages in the More sheet light up More in the dock */
-    $('dockMore')?.classList.toggle('active', !['home', 'expenses', 'analysis'].includes(name));
+    markMenu(name);
     document.querySelectorAll('.view').forEach(v => { v.hidden = v.id !== 'view-' + name; });
     const v = $('view-' + name);
-    v.classList.remove('view-enter'); void v.offsetWidth; v.classList.add('view-enter');
+    v.classList.remove('view-enter');
+    if (!geared) { void v.offsetWidth; v.classList.add('view-enter'); }
     if (changed) window.scrollTo({ top: 0 });
     going = null;
     /* show this page's own address, so reload, bookmarks and the Back button work */
@@ -99,20 +108,17 @@ export function showView(name, { intro = true } = {}) {
     hideTip();
     paintPrimary();
     if (intro) playIntro(name);
-    aurora.enter(changed ? v : null);
+    aurora.enter(changed && !geared ? v : null);
+    return v;
   };
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (changed && document.startViewTransition && !calm && !document.hidden) {
-    const root = document.documentElement, rail = document.querySelector('.rail');
-    const hold = !!rail && rail.matches(':hover');
-    if (hold) root.classList.add('rail-hold');
-    try {
-      const vt = document.startViewTransition(swap);
-      if (hold) vt.finished.finally(() => root.classList.remove('rail-hold'));
-      return;
-    } catch { root.classList.remove('rail-hold'); /* fall back */ }
-  }
-  swap();
+  /* pressed another page while the gear is turning: go there at once, no second wait */
+  const hurry = gearBusy();
+  if (hurry) { stopGear(); nextView = null; }
+  if (!changed || hurry || calm || document.hidden || !old?.animate || !document.timeline) { swap(false); return; }
+  nextView = name;
+  markMenu(name); aurora.enter(null); hideTip();      // the menu answers right away
+  gearChange(old, () => swap(true)).catch(err => { console.error(err); stopGear(); if (nextView === name) swap(false); });
 }
 export function playIntro(name) {
   if (!animateNext.has(name)) return;
