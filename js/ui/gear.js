@@ -2,7 +2,7 @@
    new page is built, then it throws the blocks of the new page to their places. */
 
 /* times in milliseconds. All together about 2.2 seconds. Make them smaller for a faster change */
-const COLLECT = 550, TURN = 250, SCATTER = 950;
+const COLLECT = 550, TURN = 170, SCATTER = 550;
 const TEETH = 10, TAU = Math.PI * 2;
 const SVGNS = 'http://www.w3.org/2000/svg';
 
